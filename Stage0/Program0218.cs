@@ -3,12 +3,12 @@ partial class Program
 {
     private static void Main(string[] args)
     {
-        WelcomeXXX();
+        Welcome0218();
         Console.ReadKey();
     }
-    static partial void WelcomeYYY();
+    static partial void Welcome5988();
 
-    private static void WelcomeXXX()
+    private static void Welcome0218()
     {
         Console.WriteLine("enter new name");
         string userName = Console.ReadLine()!;
