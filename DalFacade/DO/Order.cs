@@ -14,20 +14,19 @@
 /// <param name="OrderDate">Date and time the order was placed</param>
 public record Order
 (   int Id,
-     string? Description,
+    OrderType OrderType,
+    string? Description,
     string FullAddress,
     double Latitude,
     double Longitude,
     string CustomerName,
     string CustomerPhone,
-    double? WeightVolume=null,
-    DateTime? OrderDate = null,
-    OrderType? OrderType = null
-
+    double? WeightVolume,
+    DateTime OrderDate
 )
 {
     /// <summary>
     /// Default empty constructor.
     /// </summary>
-    public Order():this(0,"","",0d,0d,"","") {}
+    public Order() : this(0, OrderType.Normal, null, "", 0.0, 0.0, "", "", null, DateTime.MinValue) { }
 }

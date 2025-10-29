@@ -38,7 +38,7 @@ public enum OrderType
     /// <summary>
     /// Normal order type.
     /// </summary>
-    Normal,
+    standard,
 
     /// <summary>
     /// Express order type.
@@ -46,9 +46,42 @@ public enum OrderType
     Express,
 
     /// <summary>
-    /// Priority order type.
+    /// PickupPoint order type.
     /// </summary>
-    Priority
+    PickupPoint
+}
+
+// Module DeliveryEndType.cs
+
+/// <summary>
+/// Represents the completion type of a delivery.
+/// </summary>
+public enum DeliveryEndType
+{
+    /// <summary>
+    /// The order was delivered and closed.
+    /// </summary>
+    Delivered,
+
+    /// <summary>
+    /// Customer refused to accept; the order returns to the company and is closed.
+    /// </summary>
+    Refused,
+
+    /// <summary>
+    /// The order was cancelled by the manager.
+    /// </summary>
+    Cancelled,
+
+    /// <summary>
+    /// Customer was not at home; the order returns to the company.
+    /// </summary>
+    NotAtHome,
+
+    /// <summary>
+    /// Delivery failed (e.g., route/distance calculation problem).
+    /// </summary>
+    Failed
 }
 
 
