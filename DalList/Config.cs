@@ -1,0 +1,85 @@
+﻿
+namespace Dal;
+
+internal static class Config
+{
+    // ====================
+    // Running IDs
+    // ====================
+
+    // Order ID
+    internal const int startOrderId = 1000;
+    private static int nextOrderId = startOrderId;
+    internal static int NextOrderID { get => nextOrderId++; }
+
+    // Delivery ID
+    internal const int startDeliveryId = 1000;
+    private static int nextDeliveryId = startDeliveryId;
+    internal static int NextDeliveryID { get => nextDeliveryId++; }
+
+    // ====================
+    // Other configuration variables
+    // ====================
+
+    // System clock
+    internal static DateTime Clock { get; set; } = DateTime.Now;
+
+    // Admin credentials
+    internal static int AdminID { get; set; } = 0;
+    internal static string AdminPassword { get; set; } = "";
+
+    // Default delivery address and location
+    internal static string? FullAddress { get; set; } = null;
+    internal static double? Latitude { get; set; } = null;
+    internal static double? Longitude { get; set; } = null;
+
+    // Maximum distance for delivery (km)
+    internal static double? MaxRange { get; set; } = null;
+
+    // Average speed per transport type (km/h)
+    internal static double AverageSpeedCar { get; set; } = 50.0;
+    internal static double AverageSpeedMotorcycle { get; set; } = 40.0;
+    internal static double AverageSpeedBicycle { get; set; } = 15.0;
+    internal static double AverageSpeedWalking { get; set; } = 5.0;
+
+    // Maximum delivery time
+    internal static TimeSpan MaxDeliveryTime { get; set; } = TimeSpan.FromHours(2);
+
+    // Risk range (e.g., late delivery tolerance)
+    internal static TimeSpan RiskRange { get; set; } = TimeSpan.FromMinutes(30);
+
+    // Inactivity range (e.g., courier inactivity threshold)
+    internal static TimeSpan InactivityRange { get; set; } = TimeSpan.FromHours(1);
+
+    // ====================
+    // Reset method
+    // ====================
+    internal static void Reset()
+    {
+        // Reset running IDs
+        nextOrderId = startOrderId;
+        nextDeliveryId = startDeliveryId;
+
+        // Reset system variables
+        Clock = DateTime.Now;
+
+        AdminID = 0;
+        AdminPassword = "";
+
+        FullAddress = null;
+        Latitude = null;
+        Longitude = null;
+
+        MaxRange = null;
+
+        AverageSpeedCar = 50.0;
+        AverageSpeedMotorcycle = 40.0;
+        AverageSpeedBicycle = 15.0;
+        AverageSpeedWalking = 5.0;
+
+        MaxDeliveryTime = TimeSpan.FromHours(2);
+        RiskRange = TimeSpan.FromMinutes(30);
+        InactivityRange = TimeSpan.FromHours(1);
+    }
+}
+
