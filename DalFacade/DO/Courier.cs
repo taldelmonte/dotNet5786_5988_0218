@@ -13,7 +13,7 @@
 /// <param name="StartWorkDate">Date the courier started working in the company</param>
 public record Courier
 (
-    int ID,
+    int Id,
     string FullName,
     string Phone,
     string Email,

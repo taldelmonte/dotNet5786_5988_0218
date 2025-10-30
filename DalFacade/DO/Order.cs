@@ -28,5 +28,5 @@ public record Order
     /// <summary>
     /// Default empty constructor.
     /// </summary>
-    public Order() : this(0, OrderType.Normal, null, "", 0.0, 0.0, "", "", null, DateTime.MinValue) { }
+    public Order() : this(0, OrderType.standard, null, "", 0.0, 0.0, "", "", null, DateTime.MinValue) { }
 }
