@@ -149,8 +149,13 @@ private static void createOrders()
             int maxDaysAfterOrder = 10; // up to 10 days after the order
             DateTime startTime = start.AddDays(s_rand.Next(maxDaysAfterOrder));
 
-            // Actual distance traveled (km) between 1 and 30
-            double? actualDistance = s_rand.NextDouble() * 29 + 1;
+            // Actual distance traveled (km):
+            // If the courier has a maximum distance limit -> choose a random distance smaller or equal to the limit.
+            // If the courier has no limit (null) -> choose a realistic random distance up to 200 km.
+            double? actualDistance = courier.MaxDeliveryDistance == null
+                ? s_rand.NextDouble() * 199 + 1      // random between 1–200 km
+                : s_rand.NextDouble() * courier.MaxDeliveryDistance.Value + 1; // random smaller or equal than personal max
+
 
             // Randomly choose a delivery end type (can be null)
             DeliveryEndType? endType = endTypes[s_rand.Next(endTypes.Length)];
