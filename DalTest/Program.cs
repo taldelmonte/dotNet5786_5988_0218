@@ -10,10 +10,13 @@ namespace DalTest
         // 11A - Static fields for accessing DAL objects (implemented elsewhere)
         // ============================================================
         // Make sure the class names here match your implementation classes in the Dal project
-        private static ICourier? s_dalCourier = new CourierImplementation();
-        private static IOrder? s_dalOrder = new OrderImplementation();
-        private static IDelivery? s_dalDelivery = new DeliveryImplementation();
-        private static IConfig? s_dalConfig = new ConfigImplementation();
+        //stage 1
+        //private static ICourier? s_dalCourier = new CourierImplementation();
+        //private static IOrder? s_dalOrder = new OrderImplementation();
+        //private static IDelivery? s_dalDelivery = new DeliveryImplementation();
+        //private static IConfig? s_dalConfig = new ConfigImplementation();
+        static readonly IDal s_dal = new DalList(); //stage 2
+
 
         // ============================================================
         // ENUMs for menus (clear and concise according to instructions)
@@ -85,15 +88,15 @@ namespace DalTest
 
                         // For each entity, pass the appropriate DAL and use a general helper method to show the CRUD menu
                         case MainOption.EntityCourier:
-                            ShowEntityCrudMenu(s_dalCourier, "Courier");
+                            ShowEntityCrudMenu(s_dal!.Courier/*s_dalCourier*/, "Courier");
                             break;
 
                         case MainOption.EntityOrder:
-                            ShowEntityCrudMenu(s_dalOrder, "Order");
+                            ShowEntityCrudMenu(s_dal!.Order/*s_dalOrder*/, "Order");
                             break;
 
                         case MainOption.EntityDelivery:
-                            ShowEntityCrudMenu(s_dalDelivery, "Delivery");
+                            ShowEntityCrudMenu(s_dal!.Delivery/*s_dalDelivery*/, "Delivery");
                             break;
 
                         // Dedicated menu for Config (E)
@@ -103,7 +106,7 @@ namespace DalTest
 
                         // Data initialization - calls Initialization.Do as required
                         case MainOption.Initialize:
-                            Initialization.Do(s_dalConfig, s_dalCourier, s_dalDelivery, s_dalOrder);
+                            Initialization.Do(s_dal/*s_dalConfig, s_dalCourier, s_dalDelivery, s_dalOrder*/);
                             Console.WriteLine("Initialization completed.");
                             break;
 
@@ -114,10 +117,10 @@ namespace DalTest
 
                         // Full reset - DeleteAll for each entity + Reset config (A)
                         case MainOption.ResetAll:
-                            s_dalCourier!.DeleteAll();
-                            s_dalOrder!.DeleteAll();
-                            s_dalDelivery!.DeleteAll();
-                            s_dalConfig!.Reset();
+                            /*s_dalCourier!*/s_dal!.Courier.DeleteAll();
+                            /*s_dalOrder!*/  s_dal!.Order.DeleteAll();
+                            /* s_dalDelivery!*/s_dal!.Delivery.DeleteAll();
+                            /*s_dalConfig!*/  s_dal!.Config.Reset();
                             Console.WriteLine("All data deleted and Config reset.");
                             break;
                         case MainOption.DeleteAllEntity:
@@ -142,7 +145,7 @@ namespace DalTest
         private static void ShowEntityCrudMenu(dynamic dal, string entityName)
         {
             // Check that a valid DAL object was passed
-            if (dal == null) throw new NullReferenceException($"{entityName} DAL object cannot be null!");
+            if (dal == null) throw new DalNullReferenceException($"{entityName} DAL object cannot be null!");
 
             bool exit = false;
             while (!exit)
@@ -197,7 +200,7 @@ namespace DalTest
                     }
                 }
                 
-               catch (Exception ex)
+                catch (Exception ex)
                 {
                     // Any exception thrown from DAL calls is caught here and printed
                     Console.WriteLine($"Exception: {ex.Message}");
@@ -218,7 +221,7 @@ namespace DalTest
                     // For Courier: as described, the ID is national ID (non-running) -> ask user for ID
                     Console.Write("Enter ID (Teudat Zehut, numbers only): ");
                     string? idStr = Console.ReadLine();
-                    if (!int.TryParse(idStr, out int courierId)) throw new FormatException("Invalid ID format.");
+                    if (!int.TryParse(idStr, out int courierId)) throw new DalFormatException("Invalid Courier ID format.");
 
                     Console.Write("Enter Full Name: ");
                     string? fullName = Console.ReadLine();
@@ -242,7 +245,7 @@ namespace DalTest
                     if (!string.IsNullOrWhiteSpace(maxDistStr))
                     {
                         if (double.TryParse(maxDistStr, out double md)) maxDist = md;
-                        else throw new FormatException("Max distance format invalid.");
+                        else throw new DalFormatException("Max distance format for Courier invalid.");
                     }
 
                     Console.Write("Delivery type (Car/Motorcycle/Bicycle/Walking): ");
@@ -252,7 +255,7 @@ namespace DalTest
                         dType = Enum.Parse<DeliveryType>(dtype, true);
 
                     // StartWorkDate - set according to Config Clock
-                    DateTime startWorkDate = s_dalConfig!.Clock;
+                    DateTime startWorkDate = /*s_dalConfig!*/s_dal!.Config.Clock;
 
                     // Build the Courier object (PDS fields as defined)
                     Courier courier = new Courier
@@ -287,10 +290,10 @@ namespace DalTest
                     string? addr = Console.ReadLine();
 
                     Console.Write("Enter Latitude (double): ");
-                    if (!double.TryParse(Console.ReadLine(), out double lat)) throw new FormatException("Latitude invalid.");
+                    if (!double.TryParse(Console.ReadLine(), out double lat)) throw new DalFormatException("Order Latitude invalid.");
 
                     Console.Write("Enter Longitude (double): ");
-                    if (!double.TryParse(Console.ReadLine(), out double lon)) throw new FormatException("Longitude invalid.");
+                    if (!double.TryParse(Console.ReadLine(), out double lon)) throw new DalFormatException("Order Longitude invalid.");
 
                     Console.Write("Enter Customer Name: ");
                     string? custName = Console.ReadLine();
@@ -304,11 +307,11 @@ namespace DalTest
                     if (!string.IsNullOrWhiteSpace(wvStr))
                     {
                         if (double.TryParse(wvStr, out double tmpW)) wv = tmpW;
-                        else throw new FormatException("Weight/Volume invalid.");
+                        else throw new DalFormatException("Order Weight/Volume invalid.");
                     }
 
                     // OrderDate - set according to Config Clock
-                    DateTime orderDate = s_dalConfig!.Clock;
+                    DateTime orderDate = /*s_dalConfig!*/s_dal!.Config.Clock;
 
                     // Build the Order and send to DAL with Id=0 (running ID generated in DAL)
                     Order order = new Order
@@ -332,18 +335,18 @@ namespace DalTest
                 case "Delivery":
                     // Manual check: ask only for OrderID and CourierID
                     Console.Write("Enter Order ID to assign: ");
-                    if (!int.TryParse(Console.ReadLine(), out int ordId)) throw new FormatException("Order ID invalid.");
+                    if (!int.TryParse(Console.ReadLine(), out int ordId)) throw new DalFormatException("Order ID invalid.");
 
                     Console.Write("Enter Courier ID to assign: ");
-                    if (!int.TryParse(Console.ReadLine(), out int courId)) throw new FormatException("Courier ID invalid.");
+                    if (!int.TryParse(Console.ReadLine(), out int courId)) throw new DalFormatException("Courier ID invalid.");
 
                     // Set DeliveryType according to chosen Courier
-                    var courierObj = s_dalCourier!.Read(courId);
-                    if (courierObj == null) throw new KeyNotFoundException($"Courier with ID {courId} not found.");
+                    var courierObj = /*s_dalCourier!*/s_dal!.Courier.Read(courId);
+                    if (courierObj == null) throw new DalDoesNotExistException($"Courier with ID {courId} not found.");
                     DeliveryType delType = courierObj.DeliveryType;
 
                     // StartTime according to Clock
-                    DateTime startTime = s_dalConfig!.Clock;
+                    DateTime startTime = /*s_dalConfig!*/s_dal!.Config.Clock;
 
                     Console.Write("Enter Actual Distance (leave blank for null): ");
                     string? actDistStr = Console.ReadLine();
@@ -351,7 +354,7 @@ namespace DalTest
                     if (!string.IsNullOrWhiteSpace(actDistStr))
                     {
                         if (double.TryParse(actDistStr, out double tmpd)) actDist = tmpd;
-                        else throw new FormatException("Actual distance invalid.");
+                        else throw new DalFormatException("Delivery Actual distance invalid.");
                     }
 
                     // DeliveryEndType - can remain null
@@ -368,7 +371,7 @@ namespace DalTest
                         string? et = Console.ReadLine();
                         if (!string.IsNullOrWhiteSpace(et))
                         {
-                            if (!DateTime.TryParse(et, out DateTime parsed)) throw new FormatException("EndTime invalid.");
+                            if (!DateTime.TryParse(et, out DateTime parsed)) throw new DalFormatException("Delivery EndTime invalid.");
                             endTime = parsed;
                         }
                         else
@@ -394,7 +397,7 @@ namespace DalTest
                     break;
 
                 default:
-                    throw new InvalidOperationException($"Unknown entity: {entityName}");
+                    throw new DalInvalidOperationException($"Unknown entity: {entityName}");
             }
         }
 
@@ -405,7 +408,7 @@ namespace DalTest
         private static void ReadEntity(dynamic dal, string entityName)
         {
             Console.Write("Enter ID to read: ");
-            if (!int.TryParse(Console.ReadLine(), out int id)) throw new FormatException("ID invalid.");
+            if (!int.TryParse(Console.ReadLine(), out int id)) throw new DalFormatException($"{entityName} ID invalid.");
 
             var obj = dal.Read(id);
             if (obj == null)
@@ -435,7 +438,7 @@ namespace DalTest
         private static void UpdateEntity(dynamic dal, string entityName)
         {
             Console.Write("Enter ID to update: ");
-            if (!int.TryParse(Console.ReadLine(), out int id)) throw new FormatException("ID invalid.");
+            if (!int.TryParse(Console.ReadLine(), out int id)) throw new DalFormatException($"{entityName} ID invalid.");
 
             var obj = dal.Read(id);
             if (obj == null)
@@ -523,7 +526,7 @@ namespace DalTest
                     break;
 
                 default:
-                    throw new InvalidOperationException($"Unknown entity: {entityName}");
+                    throw new DalInvalidOperationException($"Unknown entity: {entityName}");
             }
         }
 
@@ -534,7 +537,7 @@ namespace DalTest
         private static void DeleteEntity(dynamic dal, string entityName)
         {
             Console.Write("Enter ID to delete: ");
-            if (!int.TryParse(Console.ReadLine(), out int id)) throw new FormatException("ID invalid.");
+            if (!int.TryParse(Console.ReadLine(), out int id)) throw new DalFormatException($"{entityName} ID invalid.");
 
             dal.Delete(id); // Will catch exception if not exists according to DAL rules
             Console.WriteLine($"{entityName} with ID {id} deleted.");
@@ -557,15 +560,15 @@ namespace DalTest
             switch (choice)
             {
                 case 1:
-                    s_dalCourier!.DeleteAll();
+                    /*s_dalCourier!*/ s_dal!.Courier.DeleteAll();
                     Console.WriteLine("All Couriers deleted.");
                     break;
                 case 2:
-                    s_dalOrder!.DeleteAll();
+                    /*s_dalOrder!*/s_dal!.Order.DeleteAll();
                     Console.WriteLine("All Orders deleted.");
                     break;
                 case 3:
-                    s_dalDelivery!.DeleteAll();
+                    /*s_dalDelivery!*/s_dal!.Delivery.DeleteAll();
                     Console.WriteLine("All Deliveries deleted.");
                     break;
                 default:
@@ -581,7 +584,7 @@ namespace DalTest
         // ============================================================
         private static void ShowConfigMenu()
         {
-            if (s_dalConfig == null) throw new NullReferenceException("Config DAL cannot be null!");
+            if (/*s_dalConfig*/s_dal!.Config == null) throw new DalNullReferenceException("Config DAL cannot be null!");
 
             bool exit = false;
             while (!exit)
@@ -612,34 +615,34 @@ namespace DalTest
                             exit = true;
                             break;
                         case 1:
-                            Console.WriteLine($"Clock: {s_dalConfig.Clock}");
+                            Console.WriteLine($"Clock: {/*s_dalConfig*/s_dal!.Config.Clock}");
                             break;
                         case 2:
-                            s_dalConfig.Clock = s_dalConfig.Clock.AddMinutes(1);
-                            Console.WriteLine($"Clock advanced: {s_dalConfig.Clock}");
+                            /*s_dalConfig*/s_dal!.Config.Clock = /*s_dalConfig*/s_dal!.Config.Clock.AddMinutes(1);
+                            Console.WriteLine($"Clock advanced: {/*s_dalConfig*/s_dal!.Config.Clock}");
                             break;
                         case 3:
-                            s_dalConfig.Clock = s_dalConfig.Clock.AddHours(1);
-                            Console.WriteLine($"Clock advanced: {s_dalConfig.Clock}");
+                            /*s_dalConfig*/s_dal!.Config.Clock = /*s_dalConfig*/s_dal!.Config.Clock.AddHours(1);
+                            Console.WriteLine($"Clock advanced: {/*s_dalConfig*/s_dal!.Config.Clock}");
                             break;
                         case 4:
                             Console.Write("Enter new date/time (dd/MM/yyyy HH:mm): ");
                             string? dateStr = Console.ReadLine();
-                            if (!DateTime.TryParse(dateStr, out DateTime newDt)) throw new FormatException("Date/time invalid.");
-                            s_dalConfig.Clock = newDt;
-                            Console.WriteLine($"Clock set to: {s_dalConfig.Clock}");
+                            if (!DateTime.TryParse(dateStr, out DateTime newDt)) throw new DalFormatException("Date/time invalid.");
+                            /*s_dalConfig*/s_dal!.Config.Clock = newDt;
+                            Console.WriteLine($"Clock set to: {/*s_dalConfig*/s_dal!.Config.Clock}");
                             break;
                         case 5:
-                            Console.WriteLine($"MaxRange: {s_dalConfig.MaxRange}");
+                            Console.WriteLine($"MaxRange: {/*s_dalConfig*/s_dal!.Config.MaxRange}");
                             break;
                         case 6:
                             Console.Write("Enter MaxRange in km (integer): ");
-                            if (!int.TryParse(Console.ReadLine(), out int mr)) throw new FormatException("MaxRange invalid.");
-                            s_dalConfig.MaxRange = mr;
-                            Console.WriteLine($"MaxRange set to: {s_dalConfig.MaxRange} km");
+                            if (!int.TryParse(Console.ReadLine(), out int mr)) throw new DalFormatException("MaxRange invalid.");
+                            /*s_dalConfig*/s_dal!.Config.MaxRange = mr;
+                            Console.WriteLine($"MaxRange set to: {/*s_dalConfig*/s_dal!.Config.MaxRange} km");
                             break;
                         case 7:
-                            s_dalConfig.Reset();
+                            /*s_dalConfig*/s_dal!.Config.Reset();
                             Console.WriteLine("Config reset to defaults.");
                             break;
                         default:
@@ -661,13 +664,13 @@ namespace DalTest
         private static void ShowAllData()
         {
             Console.WriteLine("\n=== All Couriers ===");
-            foreach (var c in s_dalCourier!.ReadAll()) Console.WriteLine(c);
+            foreach (var c in /*s_dalCourier!*/s_dal!.Courier.ReadAll()) Console.WriteLine(c);
 
             Console.WriteLine("\n=== All Orders ===");
-            foreach (var o in s_dalOrder!.ReadAll()) Console.WriteLine(o);
+            foreach (var o in /*s_dalOrder!*/s_dal!.Order.ReadAll()) Console.WriteLine(o);
 
             Console.WriteLine("\n=== All Deliveries ===");
-            foreach (var d in s_dalDelivery!.ReadAll()) Console.WriteLine(d);
+            foreach (var d in /*s_dalDelivery!*/s_dal!.Delivery.ReadAll()) Console.WriteLine(d);
         }
     }
 }

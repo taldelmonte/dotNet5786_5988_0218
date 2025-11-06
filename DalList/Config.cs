@@ -29,12 +29,12 @@ internal static class Config
     internal static string AdminPassword { get; set; } = "";
 
     // Default delivery address and location
-    internal static string? FullAddress { get; set; } = null;
-    internal static double? Latitude { get; set; } = null;
-    internal static double? Longitude { get; set; } = null;
+    internal static string? FullAddress { get; set; } = "HaMasger St 20, Tel Aviv-Yafo, Israel";
+    internal static double? Latitude { get; set; } = 32.061897;
+    internal static double? Longitude { get; set; } = 34.780524;
 
     // Maximum distance for delivery (km)
-    internal static double? MaxRange { get; set; } = null;
+    internal static double? MaxRange { get; set; } = 20.0;
 
     // Average speed per transport type (km/h)
     internal static double AverageSpeedCar { get; set; } = 50.0;
@@ -66,11 +66,11 @@ internal static class Config
         AdminID = 0;
         AdminPassword = "";
 
-        FullAddress = null;
-        Latitude = null;
-        Longitude = null;
+        FullAddress = "HaMasger St 20, Tel Aviv-Yafo, Israel";
+        Latitude = 32.061897;
+        Longitude = 34.780524;
 
-        MaxRange = null;
+        MaxRange = 20.0;
 
         AverageSpeedCar = 50.0;
         AverageSpeedMotorcycle = 40.0;

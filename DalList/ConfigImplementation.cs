@@ -6,7 +6,7 @@ namespace Dal;
 /// <summary>
 /// Implementation of IConfig interface that connects upper layers to DAL configuration.
 /// </summary>
-public class ConfigImplementation : IConfig
+internal class ConfigImplementation : IConfig
 {
     /// <summary>
     /// System clock.

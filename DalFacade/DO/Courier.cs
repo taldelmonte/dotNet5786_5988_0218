@@ -27,5 +27,5 @@ public record Courier
     /// <summary>
     /// Default constructor for stage 3.
     /// </summary>
-    public Courier() : this(0, "", "", "", "", false, null, DeliveryType.Car, DateTime.MinValue) { }
+    public Courier() : this(0, "", "", "", "", false, null, DeliveryType.Car, DateTime.Now) { }
 }
