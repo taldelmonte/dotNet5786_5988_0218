@@ -1,6 +1,4 @@
-﻿
-
-namespace Dal;
+﻿namespace Dal;
 using DalApi;
 using DO;
 using System.Collections.Generic;
@@ -66,11 +64,7 @@ internal class OrderImplementation : IOrder
     /// <summary>
     /// Reads all orders.
     /// </summary>
-    /// <returns>A new list of all orders.</returns>
-    public List<Order> ReadAll()
-    {
-        return new List<Order>(DataSource.Orders);
-    }
+    /// <returns>A new list of all orders with optional filter.</returns>
     public IEnumerable<Order> ReadAll(Func<Order, bool>? filter = null) //stage 2
   => filter == null
      ? DataSource.Orders.Select(item => item)

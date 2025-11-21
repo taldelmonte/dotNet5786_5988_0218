@@ -15,7 +15,9 @@ namespace DalTest
         //private static IOrder? s_dalOrder = new OrderImplementation();
         //private static IDelivery? s_dalDelivery = new DeliveryImplementation();
         //private static IConfig? s_dalConfig = new ConfigImplementation();
-        static readonly IDal s_dal = new DalList(); //stage 2
+        
+        //static readonly IDal s_dal = new DalList(); //stage 2
+        static readonly IDal s_dal = new DalXml(); //stage 3
 
 
         // ============================================================
@@ -142,7 +144,7 @@ namespace DalTest
         // - Receives 'dal' dynamically (of the appropriate interface type) and the entity name
         // - Follows section 11D rules: all CRUD operations covered, exceptions caught
         // ============================================================
-        private static void ShowEntityCrudMenu(dynamic dal, string entityName)
+        private static void ShowEntityCrudMenu<T>(ICrud<T> dal, string entityName) where T: class
         {
             // Check that a valid DAL object was passed
             if (dal == null) throw new DalNullReferenceException($"{entityName} DAL object cannot be null!");
@@ -178,20 +180,20 @@ namespace DalTest
                             break;
                         case CrudOption.Create:
                             // Call a single helper function for Create (C)
-                            CreateEntity(dal, entityName);
+                            CreateEntity<T>(dal, entityName);
                             break;
                         case CrudOption.Read:
                             // Call a single helper function for Read (D)
-                            ReadEntity(dal, entityName);
+                            ReadEntity<T>(dal, entityName);
                             break;
                         case CrudOption.ReadAll:
-                            ReadAllEntities(dal, entityName);
+                            ReadAllEntities<T>(dal, entityName);
                             break;
                         case CrudOption.Update:
-                            UpdateEntity(dal, entityName);
+                            UpdateEntity<T>(dal, entityName);
                             break;
                         case CrudOption.Delete:
-                            DeleteEntity(dal, entityName);
+                            DeleteEntity<T>(dal, entityName);
                             break;
                         case CrudOption.DeleteAll:
                             dal.DeleteAll();
@@ -213,7 +215,7 @@ namespace DalTest
         // - Implements only input reading and DAL Create call
         // - Does not perform validation except for TryParse where necessary
         // ============================================================
-        private static void CreateEntity(dynamic dal, string entityName)
+        private static void CreateEntity<T>(ICrud<T> dal, string entityName) where T : class
         {
             switch (entityName)
             {
@@ -272,7 +274,7 @@ namespace DalTest
                     };
 
                     // Call DAL only (no validation)
-                    dal.Create(courier);
+                    ((ICrud<Courier>)dal).Create(courier);
                     Console.WriteLine("Courier created.");
                     break;
 
@@ -328,7 +330,7 @@ namespace DalTest
                         OrderDate = orderDate
                     };
 
-                    dal.Create(order);
+                    ((ICrud<Order>)dal).Create(order);
                     Console.WriteLine("Order created.");
                     break;
 
@@ -392,7 +394,7 @@ namespace DalTest
                         EndTime = endTime
                     };
 
-                    dal.Create(delivery);
+                    ((ICrud<Delivery>)dal).Create(delivery);
                     Console.WriteLine("Delivery created.");
                     break;
 
@@ -405,7 +407,7 @@ namespace DalTest
         // ReadEntity - Request an object by ID (D)
         // - Read ID, call DAL Read, and print
         // ============================================================
-        private static void ReadEntity(dynamic dal, string entityName)
+        private static void ReadEntity<T>(ICrud<T> dal, string entityName) where T: class
         {
             Console.Write("Enter ID to read: ");
             if (!int.TryParse(Console.ReadLine(), out int id)) throw new DalFormatException($"{entityName} ID invalid.");
@@ -420,7 +422,7 @@ namespace DalTest
         // ============================================================
         // ReadAllEntities - Read all objects of a type and display them
         // ============================================================
-        private static void ReadAllEntities(dynamic dal, string entityName)
+        private static void ReadAllEntities<T>(ICrud<T> dal, string entityName) where T : class
         {
             var list = dal.ReadAll();
             // According to instructions, use foreach only
@@ -435,7 +437,7 @@ namespace DalTest
         // - Get ID, fetch object from DAL, print it, read new values (can leave empty),
         //   then send the updated object to dal.Update(...)
         // ============================================================
-        private static void UpdateEntity(dynamic dal, string entityName)
+        private static void UpdateEntity<T>(ICrud<T> dal, string entityName) where T : class
         {
             Console.Write("Enter ID to update: ");
             if (!int.TryParse(Console.ReadLine(), out int id)) throw new DalFormatException($"{entityName} ID invalid.");
@@ -466,16 +468,16 @@ namespace DalTest
                     string? newPw = Console.ReadLine();
 
                     // Create a new copy with new values or keep existing ones
-                    Courier courierObj = (Courier)obj;
+                    Courier courierObj = (Courier)(object)obj;
                     var updatedCourier = courierObj with
                     {
-                        FullName = string.IsNullOrWhiteSpace(newName) ? obj.FullName : newName,
-                        Phone = string.IsNullOrWhiteSpace(newPhone) ? obj.Phone : newPhone,
-                        Email = string.IsNullOrWhiteSpace(newEmail) ? obj.Email : newEmail,
-                        Password = string.IsNullOrWhiteSpace(newPw) ? obj.Password : newPw
+                        FullName = string.IsNullOrWhiteSpace(newName) ? courierObj.FullName : newName,
+                        Phone = string.IsNullOrWhiteSpace(newPhone) ? courierObj.Phone : newPhone,
+                        Email = string.IsNullOrWhiteSpace(newEmail) ? courierObj.Email : newEmail,
+                        Password = string.IsNullOrWhiteSpace(newPw) ? courierObj.Password : newPw
                     };
 
-                    dal.Update(updatedCourier);
+                    ((ICrud<Courier>)dal).Update(updatedCourier);
                     Console.WriteLine("Courier updated.");
                     break;
 
@@ -489,15 +491,15 @@ namespace DalTest
                     Console.Write("New CustomerName (leave empty to keep): ");
                     string? cn = Console.ReadLine();
 
-                    Order orderObj= (Order)obj;
+                    Order orderObj= (Order)(object)obj;
                     var updatedOrder = orderObj with
                     {
-                        Description = string.IsNullOrWhiteSpace(nd) ? obj.Description : nd,
-                        FullAddress = string.IsNullOrWhiteSpace(na) ? obj.FullAddress : na,
-                        CustomerName = string.IsNullOrWhiteSpace(cn) ? obj.CustomerName : cn
+                        Description = string.IsNullOrWhiteSpace(nd) ? orderObj.Description : nd,
+                        FullAddress = string.IsNullOrWhiteSpace(na) ? orderObj.FullAddress : na,
+                        CustomerName = string.IsNullOrWhiteSpace(cn) ? orderObj.CustomerName : cn
                     };
 
-                    dal.Update(updatedOrder);
+                    ((ICrud<Order>)dal).Update(updatedOrder);
                     Console.WriteLine("Order updated.");
                     break;
 
@@ -511,17 +513,17 @@ namespace DalTest
                     Console.Write("New EndTime (dd/MM/yyyy HH:mm) (leave empty to keep): ");
                     string? netime = Console.ReadLine();
 
-                    Delivery deliveryObj= (Delivery)obj;
+                    Delivery deliveryObj= (Delivery)(object)obj;
                     var updatedDelivery = deliveryObj with 
                     {
-                        ActualDistance = string.IsNullOrWhiteSpace(ndist) ? obj.ActualDistance : double.Parse(ndist),
+                        ActualDistance = string.IsNullOrWhiteSpace(ndist) ? deliveryObj.ActualDistance : double.Parse(ndist),
                         DeliveryEndType = string.IsNullOrWhiteSpace(net)
-                            ? obj.DeliveryEndType
+                            ? deliveryObj.DeliveryEndType
                             : net.Equals("null", StringComparison.OrdinalIgnoreCase) ? null : Enum.Parse<DeliveryEndType>(net, true),
-                        EndTime = string.IsNullOrWhiteSpace(netime) ? obj.EndTime : DateTime.Parse(netime)
+                        EndTime = string.IsNullOrWhiteSpace(netime) ? deliveryObj.EndTime : DateTime.Parse(netime)
                     };
 
-                    dal.Update(updatedDelivery);
+                    ((ICrud<Delivery>)dal).Update(updatedDelivery);
                     Console.WriteLine("Delivery updated.");
                     break;
 
@@ -534,7 +536,7 @@ namespace DalTest
         // ============================================================
         // DeleteEntity - Delete object by ID
         // ============================================================
-        private static void DeleteEntity(dynamic dal, string entityName)
+        private static void DeleteEntity<T>(ICrud<T> dal, string entityName) where T : class
         {
             Console.Write("Enter ID to delete: ");
             if (!int.TryParse(Console.ReadLine(), out int id)) throw new DalFormatException($"{entityName} ID invalid.");
@@ -628,7 +630,13 @@ namespace DalTest
                         case 4:
                             Console.Write("Enter new date/time (dd/MM/yyyy HH:mm): ");
                             string? dateStr = Console.ReadLine();
-                            if (!DateTime.TryParse(dateStr, out DateTime newDt)) throw new DalFormatException("Date/time invalid.");
+                            if (!DateTime.TryParseExact(
+                                    dateStr,
+                                    "dd/MM/yyyy HH:mm",
+                                    System.Globalization.CultureInfo.InvariantCulture,
+                                    System.Globalization.DateTimeStyles.None,
+                                    out DateTime newDt))
+                                throw new DalFormatException("Date/time invalid.");
                             /*s_dalConfig*/s_dal!.Config.Clock = newDt;
                             Console.WriteLine($"Clock set to: {/*s_dalConfig*/s_dal!.Config.Clock}");
                             break;

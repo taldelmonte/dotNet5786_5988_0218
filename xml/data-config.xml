@@ -1,3 +1,19 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <config>
+  <NextOrderId>1000</NextOrderId>
+  <NextDeliveryId>1000</NextDeliveryId>
+  <Clock>12/22/2026 1:06:00 AM</Clock>
+  <AdminID>0</AdminID>
+  <AdminPassword></AdminPassword>
+  <FullAddress>HaMasger St 20, Tel Aviv-Yafo, Israel</FullAddress>
+  <Latitude>32.061897</Latitude>
+  <Longitude>34.780524</Longitude>
+  <MaxRange>20</MaxRange>
+  <AverageSpeedCar>50</AverageSpeedCar>
+  <AverageSpeedMotorcycle>40</AverageSpeedMotorcycle>
+  <AverageSpeedBicycle>15</AverageSpeedBicycle>
+  <AverageSpeedWalking>5</AverageSpeedWalking>
+  <MaxDeliveryTime>02:00:00</MaxDeliveryTime>
+  <RiskRange>00:30:00</RiskRange>
+  <InactivityRange>01:00:00</InactivityRange>
 </config>
