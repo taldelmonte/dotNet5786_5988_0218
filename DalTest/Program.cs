@@ -1,6 +1,7 @@
 ﻿using Dal;
 using DalApi;
 using DO;
+using System.Diagnostics;
 
 namespace DalTest
 {
@@ -15,9 +16,12 @@ namespace DalTest
         //private static IOrder? s_dalOrder = new OrderImplementation();
         //private static IDelivery? s_dalDelivery = new DeliveryImplementation();
         //private static IConfig? s_dalConfig = new ConfigImplementation();
-        
+
         //static readonly IDal s_dal = new DalList(); //stage 2
-        static readonly IDal s_dal = new DalXml(); //stage 3
+        //static readonly IDal s_dal = new DalXml(); //stage 3
+        static readonly IDal s_dal = Factory.Get;// stage 4
+
+
 
 
         // ============================================================
@@ -108,7 +112,7 @@ namespace DalTest
 
                         // Data initialization - calls Initialization.Do as required
                         case MainOption.Initialize:
-                            Initialization.Do(s_dal/*s_dalConfig, s_dalCourier, s_dalDelivery, s_dalOrder*/);
+                            Initialization.Do();
                             Console.WriteLine("Initialization completed.");
                             break;
 

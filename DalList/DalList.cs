@@ -2,8 +2,18 @@
 using DalApi;
 
 // Main DAL implementation using in-memory lists
-sealed public class DalList : IDal
+sealed internal class DalList : IDal
 {
+    // Lazy + Thread Safe Singleton
+
+    private static readonly Lazy<IDal> _instance =
+            new Lazy<IDal>(() => new DalList(), LazyThreadSafetyMode.ExecutionAndPublication);
+
+    public static IDal Instance => _instance.Value;
+
+    // Private constructor to prevent external instantiation
+    private DalList() { }
+
     // Provides access to configuration data
     public IConfig Config { get; } = new ConfigImplementation();
 

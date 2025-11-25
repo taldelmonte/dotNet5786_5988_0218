@@ -1,9 +1,19 @@
 ﻿using DalApi;
+using System.Diagnostics;
 namespace Dal;
 
 // Stage 3 – DAL implementation using XML storage
-sealed public class DalXml : IDal
+sealed internal class DalXml : IDal
 {
+    // Lazy + Thread Safe Singleton
+
+    private static readonly Lazy<IDal> _instance =
+            new Lazy<IDal>(() => new DalXml(), LazyThreadSafetyMode.ExecutionAndPublication);
+
+    public static IDal Instance => _instance.Value;
+
+    // Private constructor to prevent external instantiation
+    private DalXml() { }
     // Provides access to configuration data (XML)
     public IConfig Config { get; } = new ConfigImplementation();
 
