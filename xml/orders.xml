@@ -2,602 +2,422 @@
 <ArrayOfOrder xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
   <Order>
     <Id>1000</Id>
-    <OrderType>standard</OrderType>
-    <Description>Delivery for Dani Katz, approx. 0.4 km away</Description>
-    <FullAddress>HaRakevet St 58, Tel Aviv-Yafo, Israel</FullAddress>
-    <Latitude>32.060211</Latitude>
-    <Longitude>34.784548</Longitude>
-    <CustomerName>Dani Katz</CustomerName>
-    <CustomerPhone>0593731998</CustomerPhone>
-    <WeightVolume>9.707791772767235</WeightVolume>
-    <OrderDate>2025-06-21T00:00:00</OrderDate>
+    <OrderType>Express</OrderType>
+    <Description>Delivery for Rami Hazan, approx. 3.1 km away</Description>
+    <FullAddress>Ayalon Mall, Givatayim, Israel</FullAddress>
+    <Latitude>32.072233</Latitude>
+    <Longitude>34.811459</Longitude>
+    <CustomerName>Rami Hazan</CustomerName>
+    <CustomerPhone>0587372299</CustomerPhone>
+    <WeightVolume>4.937992936875081</WeightVolume>
+    <OrderDate>2025-01-24T00:00:00</OrderDate>
   </Order>
   <Order>
     <Id>1001</Id>
-    <OrderType>standard</OrderType>
-    <Description>Delivery for Rami Amar, approx. 1.5 km away</Description>
-    <FullAddress>Menachem Begin Rd 121, Tel Aviv-Yafo, Israel</FullAddress>
-    <Latitude>32.070388</Latitude>
-    <Longitude>34.792217</Longitude>
-    <CustomerName>Rami Amar</CustomerName>
-    <CustomerPhone>0530434267</CustomerPhone>
-    <WeightVolume>3.598780622966127</WeightVolume>
-    <OrderDate>2024-03-12T00:00:00</OrderDate>
-  </Order>
-  <Order>
-    <Id>1002</Id>
     <OrderType>Express</OrderType>
-    <Description>Delivery for Omer Shahar, approx. 1.7 km away</Description>
+    <Description>Delivery for Yair Gabay, approx. 1.7 km away</Description>
     <FullAddress>Dizengoff Center, Tel Aviv-Yafo, Israel</FullAddress>
     <Latitude>32.075781</Latitude>
     <Longitude>34.774222</Longitude>
-    <CustomerName>Omer Shahar</CustomerName>
-    <CustomerPhone>0554163291</CustomerPhone>
-    <WeightVolume>9.03641073572893</WeightVolume>
-    <OrderDate>2024-11-08T00:00:00</OrderDate>
+    <CustomerName>Yair Gabay</CustomerName>
+    <CustomerPhone>0530048046</CustomerPhone>
+    <WeightVolume>2.6149067667510173</WeightVolume>
+    <OrderDate>2024-05-21T00:00:00</OrderDate>
+  </Order>
+  <Order>
+    <Id>1002</Id>
+    <OrderType>PickupPoint</OrderType>
+    <Description>Delivery for Lior Levy, approx. 1.7 km away</Description>
+    <FullAddress>Dizengoff Center, Tel Aviv-Yafo, Israel</FullAddress>
+    <Latitude>32.075781</Latitude>
+    <Longitude>34.774222</Longitude>
+    <CustomerName>Lior Levy</CustomerName>
+    <CustomerPhone>0539220974</CustomerPhone>
+    <WeightVolume>9.269442406646785</WeightVolume>
+    <OrderDate>2025-01-02T00:00:00</OrderDate>
   </Order>
   <Order>
     <Id>1003</Id>
-    <OrderType>Express</OrderType>
-    <Description>Delivery for Gal Levy, approx. 2.7 km away</Description>
-    <FullAddress>Derech Hashalom 5, Givatayim, Israel</FullAddress>
-    <Latitude>32.070091</Latitude>
-    <Longitude>34.807432</Longitude>
-    <CustomerName>Gal Levy</CustomerName>
-    <CustomerPhone>0547957342</CustomerPhone>
-    <WeightVolume>6.7105513212734165</WeightVolume>
-    <OrderDate>2024-12-28T00:00:00</OrderDate>
+    <OrderType>PickupPoint</OrderType>
+    <Description>Delivery for Ronen Ben-David, approx. 0.1 km away</Description>
+    <FullAddress>HaMasger St 10, Tel Aviv-Yafo, Israel</FullAddress>
+    <Latitude>32.062937</Latitude>
+    <Longitude>34.781312</Longitude>
+    <CustomerName>Ronen Ben-David</CustomerName>
+    <CustomerPhone>0541856789</CustomerPhone>
+    <WeightVolume>0.6667937015497433</WeightVolume>
+    <OrderDate>2024-01-05T00:00:00</OrderDate>
   </Order>
   <Order>
     <Id>1004</Id>
     <OrderType>PickupPoint</OrderType>
-    <Description>Delivery for Shir Mor, approx. 0.1 km away</Description>
+    <Description>Delivery for Noa Katz, approx. 0.1 km away</Description>
     <FullAddress>HaMasger St 10, Tel Aviv-Yafo, Israel</FullAddress>
     <Latitude>32.062937</Latitude>
     <Longitude>34.781312</Longitude>
-    <CustomerName>Shir Mor</CustomerName>
-    <CustomerPhone>0554762638</CustomerPhone>
-    <WeightVolume>5.590168566363306</WeightVolume>
-    <OrderDate>2025-02-11T00:00:00</OrderDate>
+    <CustomerName>Noa Katz</CustomerName>
+    <CustomerPhone>0526353791</CustomerPhone>
+    <WeightVolume>5.452722014672599</WeightVolume>
+    <OrderDate>2024-08-15T00:00:00</OrderDate>
   </Order>
   <Order>
     <Id>1005</Id>
-    <OrderType>Express</OrderType>
-    <Description>Delivery for Omer Bar, approx. 1.6 km away</Description>
-    <FullAddress>Yigal Alon St 65, Tel Aviv-Yafo, Israel</FullAddress>
-    <Latitude>32.072799</Latitude>
-    <Longitude>34.79157</Longitude>
-    <CustomerName>Omer Bar</CustomerName>
-    <CustomerPhone>0585193541</CustomerPhone>
-    <WeightVolume>9.120342612740645</WeightVolume>
-    <OrderDate>2025-03-10T00:00:00</OrderDate>
+    <OrderType>PickupPoint</OrderType>
+    <Description>Delivery for Dani Shahar, approx. 1.7 km away</Description>
+    <FullAddress>Dizengoff Center, Tel Aviv-Yafo, Israel</FullAddress>
+    <Latitude>32.075781</Latitude>
+    <Longitude>34.774222</Longitude>
+    <CustomerName>Dani Shahar</CustomerName>
+    <CustomerPhone>0524115269</CustomerPhone>
+    <WeightVolume>3.139005589295449</WeightVolume>
+    <OrderDate>2025-09-07T00:00:00</OrderDate>
   </Order>
   <Order>
     <Id>1006</Id>
-    <OrderType>standard</OrderType>
-    <Description>Delivery for Dina Shahar, approx. 2.7 km away</Description>
-    <FullAddress>Derech Hashalom 5, Givatayim, Israel</FullAddress>
-    <Latitude>32.070091</Latitude>
-    <Longitude>34.807432</Longitude>
-    <CustomerName>Dina Shahar</CustomerName>
-    <CustomerPhone>0598668659</CustomerPhone>
-    <WeightVolume>8.339736055354859</WeightVolume>
-    <OrderDate>2025-07-23T00:00:00</OrderDate>
+    <OrderType>Express</OrderType>
+    <Description>Delivery for Michal Levy, approx. 1.8 km away</Description>
+    <FullAddress>Azrieli Center, Tel Aviv-Yafo, Israel</FullAddress>
+    <Latitude>32.074049</Latitude>
+    <Longitude>34.792819</Longitude>
+    <CustomerName>Michal Levy</CustomerName>
+    <CustomerPhone>0594656928</CustomerPhone>
+    <WeightVolume>6.9363031405905895</WeightVolume>
+    <OrderDate>2025-08-13T00:00:00</OrderDate>
   </Order>
   <Order>
     <Id>1007</Id>
-    <OrderType>PickupPoint</OrderType>
-    <Description>Delivery for Tal Klein, approx. 1.6 km away</Description>
-    <FullAddress>Yigal Alon St 65, Tel Aviv-Yafo, Israel</FullAddress>
-    <Latitude>32.072799</Latitude>
-    <Longitude>34.79157</Longitude>
-    <CustomerName>Tal Klein</CustomerName>
-    <CustomerPhone>0558051201</CustomerPhone>
-    <WeightVolume>8.268485338009802</WeightVolume>
-    <OrderDate>2025-04-01T00:00:00</OrderDate>
+    <OrderType>standard</OrderType>
+    <Description>Delivery for Noa Aviv, approx. 0.4 km away</Description>
+    <FullAddress>HaRakevet St 58, Tel Aviv-Yafo, Israel</FullAddress>
+    <Latitude>32.060211</Latitude>
+    <Longitude>34.784548</Longitude>
+    <CustomerName>Noa Aviv</CustomerName>
+    <CustomerPhone>0564013898</CustomerPhone>
+    <WeightVolume>7.257551655811035</WeightVolume>
+    <OrderDate>2024-05-17T00:00:00</OrderDate>
   </Order>
   <Order>
     <Id>1008</Id>
     <OrderType>standard</OrderType>
-    <Description>Delivery for Shir Peretz, approx. 1.5 km away</Description>
+    <Description>Delivery for Lior Rosen, approx. 1.5 km away</Description>
     <FullAddress>Menachem Begin Rd 121, Tel Aviv-Yafo, Israel</FullAddress>
     <Latitude>32.070388</Latitude>
     <Longitude>34.792217</Longitude>
-    <CustomerName>Shir Peretz</CustomerName>
-    <CustomerPhone>0513872519</CustomerPhone>
-    <WeightVolume>1.767262113790884</WeightVolume>
-    <OrderDate>2024-07-12T00:00:00</OrderDate>
+    <CustomerName>Lior Rosen</CustomerName>
+    <CustomerPhone>0567916715</CustomerPhone>
+    <WeightVolume>2.648428290242241</WeightVolume>
+    <OrderDate>2024-05-12T00:00:00</OrderDate>
   </Order>
   <Order>
     <Id>1009</Id>
     <OrderType>standard</OrderType>
-    <Description>Delivery for Ariela Peretz, approx. 0.1 km away</Description>
-    <FullAddress>HaMasger St 10, Tel Aviv-Yafo, Israel</FullAddress>
-    <Latitude>32.062937</Latitude>
-    <Longitude>34.781312</Longitude>
-    <CustomerName>Ariela Peretz</CustomerName>
-    <CustomerPhone>0581295715</CustomerPhone>
-    <WeightVolume>5.791622835286534</WeightVolume>
-    <OrderDate>2024-09-01T00:00:00</OrderDate>
+    <Description>Delivery for Tamar Cohen, approx. 1.7 km away</Description>
+    <FullAddress>Dizengoff Center, Tel Aviv-Yafo, Israel</FullAddress>
+    <Latitude>32.075781</Latitude>
+    <Longitude>34.774222</Longitude>
+    <CustomerName>Tamar Cohen</CustomerName>
+    <CustomerPhone>0545811796</CustomerPhone>
+    <WeightVolume>8.686145976427625</WeightVolume>
+    <OrderDate>2024-03-07T00:00:00</OrderDate>
   </Order>
   <Order>
     <Id>1010</Id>
-    <OrderType>Express</OrderType>
-    <Description>Delivery for Ronen Shahar, approx. 1.8 km away</Description>
-    <FullAddress>Azrieli Center, Tel Aviv-Yafo, Israel</FullAddress>
-    <Latitude>32.074049</Latitude>
-    <Longitude>34.792819</Longitude>
-    <CustomerName>Ronen Shahar</CustomerName>
-    <CustomerPhone>0582011933</CustomerPhone>
-    <WeightVolume>4.1105253838570786</WeightVolume>
-    <OrderDate>2024-06-14T00:00:00</OrderDate>
-  </Order>
-  <Order>
-    <Id>1011</Id>
-    <OrderType>standard</OrderType>
-    <Description>Delivery for Omer Gabay, approx. 1.6 km away</Description>
-    <FullAddress>Yigal Alon St 65, Tel Aviv-Yafo, Israel</FullAddress>
-    <Latitude>32.072799</Latitude>
-    <Longitude>34.79157</Longitude>
-    <CustomerName>Omer Gabay</CustomerName>
-    <CustomerPhone>0514298722</CustomerPhone>
-    <WeightVolume>5.633805898165336</WeightVolume>
-    <OrderDate>2025-05-09T00:00:00</OrderDate>
-  </Order>
-  <Order>
-    <Id>1012</Id>
-    <OrderType>standard</OrderType>
-    <Description>Delivery for Lior Aviv, approx. 0.9 km away</Description>
+    <OrderType>PickupPoint</OrderType>
+    <Description>Delivery for Tal Mor, approx. 0.9 km away</Description>
     <FullAddress>Tel Aviv HaHagana Railway Station, Tel Aviv-Yafo, Israel</FullAddress>
     <Latitude>32.054388</Latitude>
     <Longitude>34.784588</Longitude>
-    <CustomerName>Lior Aviv</CustomerName>
-    <CustomerPhone>0559365602</CustomerPhone>
-    <WeightVolume>1.5238894365868676</WeightVolume>
-    <OrderDate>2025-11-17T00:00:00</OrderDate>
+    <CustomerName>Tal Mor</CustomerName>
+    <CustomerPhone>0582617040</CustomerPhone>
+    <WeightVolume>2.6108511385336395</WeightVolume>
+    <OrderDate>2024-02-27T00:00:00</OrderDate>
+  </Order>
+  <Order>
+    <Id>1011</Id>
+    <OrderType>PickupPoint</OrderType>
+    <Description>Delivery for Yair Mor, approx. 0.4 km away</Description>
+    <FullAddress>HaRakevet St 58, Tel Aviv-Yafo, Israel</FullAddress>
+    <Latitude>32.060211</Latitude>
+    <Longitude>34.784548</Longitude>
+    <CustomerName>Yair Mor</CustomerName>
+    <CustomerPhone>0585515721</CustomerPhone>
+    <WeightVolume>3.2803651741713784</WeightVolume>
+    <OrderDate>2024-11-15T00:00:00</OrderDate>
+  </Order>
+  <Order>
+    <Id>1012</Id>
+    <OrderType>Express</OrderType>
+    <Description>Delivery for Gal Levy, approx. 0.4 km away</Description>
+    <FullAddress>HaRakevet St 58, Tel Aviv-Yafo, Israel</FullAddress>
+    <Latitude>32.060211</Latitude>
+    <Longitude>34.784548</Longitude>
+    <CustomerName>Gal Levy</CustomerName>
+    <CustomerPhone>0564519971</CustomerPhone>
+    <WeightVolume>4.366171764628127</WeightVolume>
+    <OrderDate>2024-06-28T00:00:00</OrderDate>
   </Order>
   <Order>
     <Id>1013</Id>
-    <OrderType>Express</OrderType>
-    <Description>Delivery for Shir Gabay, approx. 1.6 km away</Description>
-    <FullAddress>Yigal Alon St 65, Tel Aviv-Yafo, Israel</FullAddress>
-    <Latitude>32.072799</Latitude>
-    <Longitude>34.79157</Longitude>
-    <CustomerName>Shir Gabay</CustomerName>
-    <CustomerPhone>0579269719</CustomerPhone>
-    <WeightVolume>4.914977404618594</WeightVolume>
-    <OrderDate>2024-06-13T00:00:00</OrderDate>
+    <OrderType>PickupPoint</OrderType>
+    <Description>Delivery for Noa Rosen, approx. 1.8 km away</Description>
+    <FullAddress>Azrieli Center, Tel Aviv-Yafo, Israel</FullAddress>
+    <Latitude>32.074049</Latitude>
+    <Longitude>34.792819</Longitude>
+    <CustomerName>Noa Rosen</CustomerName>
+    <CustomerPhone>0581591845</CustomerPhone>
+    <WeightVolume>5.8165380135788</WeightVolume>
+    <OrderDate>2025-11-06T00:00:00</OrderDate>
   </Order>
   <Order>
     <Id>1014</Id>
     <OrderType>standard</OrderType>
-    <Description>Delivery for Lior Hazan, approx. 1.5 km away</Description>
-    <FullAddress>Menachem Begin Rd 121, Tel Aviv-Yafo, Israel</FullAddress>
-    <Latitude>32.070388</Latitude>
-    <Longitude>34.792217</Longitude>
-    <CustomerName>Lior Hazan</CustomerName>
-    <CustomerPhone>0589094872</CustomerPhone>
-    <WeightVolume>3.436109578771995</WeightVolume>
-    <OrderDate>2024-02-11T00:00:00</OrderDate>
-  </Order>
-  <Order>
-    <Id>1015</Id>
-    <OrderType>standard</OrderType>
-    <Description>Delivery for Shir Aviv, approx. 3.1 km away</Description>
-    <FullAddress>Ayalon Mall, Givatayim, Israel</FullAddress>
-    <Latitude>32.072233</Latitude>
-    <Longitude>34.811459</Longitude>
-    <CustomerName>Shir Aviv</CustomerName>
-    <CustomerPhone>0592189973</CustomerPhone>
-    <WeightVolume>6.7592042522577005</WeightVolume>
-    <OrderDate>2025-07-27T00:00:00</OrderDate>
-  </Order>
-  <Order>
-    <Id>1016</Id>
-    <OrderType>Express</OrderType>
-    <Description>Delivery for Ariela Bar, approx. 1.7 km away</Description>
-    <FullAddress>Dizengoff Center, Tel Aviv-Yafo, Israel</FullAddress>
-    <Latitude>32.075781</Latitude>
-    <Longitude>34.774222</Longitude>
-    <CustomerName>Ariela Bar</CustomerName>
-    <CustomerPhone>0578013717</CustomerPhone>
-    <WeightVolume>6.879507425966548</WeightVolume>
-    <OrderDate>2025-09-20T00:00:00</OrderDate>
-  </Order>
-  <Order>
-    <Id>1017</Id>
-    <OrderType>PickupPoint</OrderType>
-    <Description>Delivery for Dani Katz, approx. 1.7 km away</Description>
-    <FullAddress>Dizengoff Center, Tel Aviv-Yafo, Israel</FullAddress>
-    <Latitude>32.075781</Latitude>
-    <Longitude>34.774222</Longitude>
-    <CustomerName>Dani Katz</CustomerName>
-    <CustomerPhone>0522816085</CustomerPhone>
-    <WeightVolume>0.9249329620943009</WeightVolume>
-    <OrderDate>2025-05-07T00:00:00</OrderDate>
-  </Order>
-  <Order>
-    <Id>1018</Id>
-    <OrderType>PickupPoint</OrderType>
-    <Description>Delivery for Ronen Aviv, approx. 0.1 km away</Description>
-    <FullAddress>HaMasger St 10, Tel Aviv-Yafo, Israel</FullAddress>
-    <Latitude>32.062937</Latitude>
-    <Longitude>34.781312</Longitude>
-    <CustomerName>Ronen Aviv</CustomerName>
-    <CustomerPhone>0545592017</CustomerPhone>
-    <WeightVolume>4.689575720544197</WeightVolume>
-    <OrderDate>2025-03-23T00:00:00</OrderDate>
-  </Order>
-  <Order>
-    <Id>1019</Id>
-    <OrderType>standard</OrderType>
-    <Description>Delivery for Lior Klein, approx. 3.1 km away</Description>
-    <FullAddress>Ayalon Mall, Givatayim, Israel</FullAddress>
-    <Latitude>32.072233</Latitude>
-    <Longitude>34.811459</Longitude>
-    <CustomerName>Lior Klein</CustomerName>
-    <CustomerPhone>0523442737</CustomerPhone>
-    <WeightVolume>4.7478076770834585</WeightVolume>
-    <OrderDate>2025-06-22T00:00:00</OrderDate>
-  </Order>
-  <Order>
-    <Id>1020</Id>
-    <OrderType>Express</OrderType>
-    <Description>Delivery for Omer Klein, approx. 1.5 km away</Description>
-    <FullAddress>Menachem Begin Rd 121, Tel Aviv-Yafo, Israel</FullAddress>
-    <Latitude>32.070388</Latitude>
-    <Longitude>34.792217</Longitude>
-    <CustomerName>Omer Klein</CustomerName>
-    <CustomerPhone>0545726482</CustomerPhone>
-    <WeightVolume>5.529256439603814</WeightVolume>
-    <OrderDate>2024-01-05T00:00:00</OrderDate>
-  </Order>
-  <Order>
-    <Id>1021</Id>
-    <OrderType>Express</OrderType>
-    <Description>Delivery for Omer Bar, approx. 1.7 km away</Description>
-    <FullAddress>Dizengoff Center, Tel Aviv-Yafo, Israel</FullAddress>
-    <Latitude>32.075781</Latitude>
-    <Longitude>34.774222</Longitude>
-    <CustomerName>Omer Bar</CustomerName>
-    <CustomerPhone>0594369383</CustomerPhone>
-    <WeightVolume>4.782102022281208</WeightVolume>
-    <OrderDate>2025-05-21T00:00:00</OrderDate>
-  </Order>
-  <Order>
-    <Id>1022</Id>
-    <OrderType>standard</OrderType>
-    <Description>Delivery for Dani Amar, approx. 0.1 km away</Description>
-    <FullAddress>HaMasger St 10, Tel Aviv-Yafo, Israel</FullAddress>
-    <Latitude>32.062937</Latitude>
-    <Longitude>34.781312</Longitude>
-    <CustomerName>Dani Amar</CustomerName>
-    <CustomerPhone>0521927550</CustomerPhone>
-    <WeightVolume>2.3628170877221972</WeightVolume>
-    <OrderDate>2024-03-23T00:00:00</OrderDate>
-  </Order>
-  <Order>
-    <Id>1023</Id>
-    <OrderType>Express</OrderType>
-    <Description>Delivery for Michal Levin, approx. 2.7 km away</Description>
+    <Description>Delivery for Noa Ben-David, approx. 2.7 km away</Description>
     <FullAddress>Derech Hashalom 5, Givatayim, Israel</FullAddress>
     <Latitude>32.070091</Latitude>
     <Longitude>34.807432</Longitude>
-    <CustomerName>Michal Levin</CustomerName>
-    <CustomerPhone>0595924733</CustomerPhone>
-    <WeightVolume>5.717634408270754</WeightVolume>
-    <OrderDate>2025-03-22T00:00:00</OrderDate>
-  </Order>
-  <Order>
-    <Id>1024</Id>
-    <OrderType>Express</OrderType>
-    <Description>Delivery for Dina Cohen, approx. 2.7 km away</Description>
-    <FullAddress>Derech Hashalom 5, Givatayim, Israel</FullAddress>
-    <Latitude>32.070091</Latitude>
-    <Longitude>34.807432</Longitude>
-    <CustomerName>Dina Cohen</CustomerName>
-    <CustomerPhone>0592642986</CustomerPhone>
-    <WeightVolume>9.202027871721736</WeightVolume>
-    <OrderDate>2024-08-01T00:00:00</OrderDate>
-  </Order>
-  <Order>
-    <Id>1025</Id>
-    <OrderType>Express</OrderType>
-    <Description>Delivery for Ronen Katz, approx. 1.6 km away</Description>
-    <FullAddress>Yigal Alon St 65, Tel Aviv-Yafo, Israel</FullAddress>
-    <Latitude>32.072799</Latitude>
-    <Longitude>34.79157</Longitude>
-    <CustomerName>Ronen Katz</CustomerName>
-    <CustomerPhone>0567092987</CustomerPhone>
-    <WeightVolume>7.656249520233381</WeightVolume>
-    <OrderDate>2025-11-05T00:00:00</OrderDate>
-  </Order>
-  <Order>
-    <Id>1026</Id>
-    <OrderType>Express</OrderType>
-    <Description>Delivery for Dani Amar, approx. 1.8 km away</Description>
-    <FullAddress>Azrieli Center, Tel Aviv-Yafo, Israel</FullAddress>
-    <Latitude>32.074049</Latitude>
-    <Longitude>34.792819</Longitude>
-    <CustomerName>Dani Amar</CustomerName>
-    <CustomerPhone>0534189590</CustomerPhone>
-    <WeightVolume>1.8448509631061212</WeightVolume>
-    <OrderDate>2025-02-01T00:00:00</OrderDate>
-  </Order>
-  <Order>
-    <Id>1027</Id>
-    <OrderType>Express</OrderType>
-    <Description>Delivery for Lior Aviv, approx. 2.7 km away</Description>
-    <FullAddress>Derech Hashalom 5, Givatayim, Israel</FullAddress>
-    <Latitude>32.070091</Latitude>
-    <Longitude>34.807432</Longitude>
-    <CustomerName>Lior Aviv</CustomerName>
-    <CustomerPhone>0561002020</CustomerPhone>
-    <WeightVolume>5.967454370042311</WeightVolume>
+    <CustomerName>Noa Ben-David</CustomerName>
+    <CustomerPhone>0542148031</CustomerPhone>
+    <WeightVolume>8.421683627032</WeightVolume>
     <OrderDate>2025-01-12T00:00:00</OrderDate>
   </Order>
   <Order>
-    <Id>1028</Id>
-    <OrderType>Express</OrderType>
-    <Description>Delivery for Rami Klein, approx. 0.8 km away</Description>
-    <FullAddress>Rothschild Blvd 22, Tel Aviv-Yafo, Israel</FullAddress>
-    <Latitude>32.063445</Latitude>
-    <Longitude>34.772229</Longitude>
-    <CustomerName>Rami Klein</CustomerName>
-    <CustomerPhone>0587331938</CustomerPhone>
-    <WeightVolume>8.572883818141527</WeightVolume>
-    <OrderDate>2025-08-28T00:00:00</OrderDate>
-  </Order>
-  <Order>
-    <Id>1029</Id>
-    <OrderType>standard</OrderType>
-    <Description>Delivery for Michal Levy, approx. 0.8 km away</Description>
-    <FullAddress>Rothschild Blvd 22, Tel Aviv-Yafo, Israel</FullAddress>
-    <Latitude>32.063445</Latitude>
-    <Longitude>34.772229</Longitude>
-    <CustomerName>Michal Levy</CustomerName>
-    <CustomerPhone>0565816151</CustomerPhone>
-    <WeightVolume>5.298984914381988</WeightVolume>
-    <OrderDate>2024-12-18T00:00:00</OrderDate>
-  </Order>
-  <Order>
-    <Id>1030</Id>
+    <Id>1015</Id>
     <OrderType>PickupPoint</OrderType>
-    <Description>Delivery for Shir Aviv, approx. 0.8 km away</Description>
-    <FullAddress>Rothschild Blvd 22, Tel Aviv-Yafo, Israel</FullAddress>
-    <Latitude>32.063445</Latitude>
-    <Longitude>34.772229</Longitude>
-    <CustomerName>Shir Aviv</CustomerName>
-    <CustomerPhone>0548260379</CustomerPhone>
-    <WeightVolume>8.483897227911871</WeightVolume>
-    <OrderDate>2024-09-25T00:00:00</OrderDate>
+    <Description>Delivery for Lior Levy, approx. 1.7 km away</Description>
+    <FullAddress>Dizengoff Center, Tel Aviv-Yafo, Israel</FullAddress>
+    <Latitude>32.075781</Latitude>
+    <Longitude>34.774222</Longitude>
+    <CustomerName>Lior Levy</CustomerName>
+    <CustomerPhone>0528076678</CustomerPhone>
+    <WeightVolume>1.2136852595244987</WeightVolume>
+    <OrderDate>2025-02-11T00:00:00</OrderDate>
   </Order>
   <Order>
-    <Id>1031</Id>
-    <OrderType>standard</OrderType>
-    <Description>Delivery for Dani Cohen, approx. 0.9 km away</Description>
-    <FullAddress>Tel Aviv HaHagana Railway Station, Tel Aviv-Yafo, Israel</FullAddress>
-    <Latitude>32.054388</Latitude>
-    <Longitude>34.784588</Longitude>
-    <CustomerName>Dani Cohen</CustomerName>
-    <CustomerPhone>0531884874</CustomerPhone>
-    <WeightVolume>3.152990077203711</WeightVolume>
-    <OrderDate>2024-05-15T00:00:00</OrderDate>
-  </Order>
-  <Order>
-    <Id>1032</Id>
-    <OrderType>Express</OrderType>
-    <Description>Delivery for Yair Klein, approx. 0.8 km away</Description>
-    <FullAddress>Rothschild Blvd 22, Tel Aviv-Yafo, Israel</FullAddress>
-    <Latitude>32.063445</Latitude>
-    <Longitude>34.772229</Longitude>
-    <CustomerName>Yair Klein</CustomerName>
-    <CustomerPhone>0526491047</CustomerPhone>
-    <WeightVolume>0.6140452016472946</WeightVolume>
-    <OrderDate>2024-06-10T00:00:00</OrderDate>
-  </Order>
-  <Order>
-    <Id>1033</Id>
+    <Id>1016</Id>
     <OrderType>PickupPoint</OrderType>
-    <Description>Delivery for Noa Gabay, approx. 1.5 km away</Description>
-    <FullAddress>Menachem Begin Rd 121, Tel Aviv-Yafo, Israel</FullAddress>
-    <Latitude>32.070388</Latitude>
-    <Longitude>34.792217</Longitude>
-    <CustomerName>Noa Gabay</CustomerName>
-    <CustomerPhone>0595781051</CustomerPhone>
-    <WeightVolume>3.2699284206168766</WeightVolume>
-    <OrderDate>2025-06-09T00:00:00</OrderDate>
-  </Order>
-  <Order>
-    <Id>1034</Id>
-    <OrderType>standard</OrderType>
-    <Description>Delivery for Yair Hazan, approx. 0.9 km away</Description>
-    <FullAddress>Tel Aviv HaHagana Railway Station, Tel Aviv-Yafo, Israel</FullAddress>
-    <Latitude>32.054388</Latitude>
-    <Longitude>34.784588</Longitude>
-    <CustomerName>Yair Hazan</CustomerName>
-    <CustomerPhone>0574427484</CustomerPhone>
-    <WeightVolume>4.0934783535258115</WeightVolume>
-    <OrderDate>2025-05-27T00:00:00</OrderDate>
-  </Order>
-  <Order>
-    <Id>1035</Id>
-    <OrderType>PickupPoint</OrderType>
-    <Description>Delivery for Rami Bar, approx. 1.5 km away</Description>
-    <FullAddress>Menachem Begin Rd 121, Tel Aviv-Yafo, Israel</FullAddress>
-    <Latitude>32.070388</Latitude>
-    <Longitude>34.792217</Longitude>
-    <CustomerName>Rami Bar</CustomerName>
-    <CustomerPhone>0544374986</CustomerPhone>
-    <WeightVolume>8.398196176468142</WeightVolume>
-    <OrderDate>2025-10-11T00:00:00</OrderDate>
-  </Order>
-  <Order>
-    <Id>1036</Id>
-    <OrderType>standard</OrderType>
-    <Description>Delivery for Lior Peretz, approx. 0.9 km away</Description>
-    <FullAddress>Tel Aviv HaHagana Railway Station, Tel Aviv-Yafo, Israel</FullAddress>
-    <Latitude>32.054388</Latitude>
-    <Longitude>34.784588</Longitude>
-    <CustomerName>Lior Peretz</CustomerName>
-    <CustomerPhone>0599872554</CustomerPhone>
-    <WeightVolume>7.4877399614994316</WeightVolume>
-    <OrderDate>2024-07-01T00:00:00</OrderDate>
-  </Order>
-  <Order>
-    <Id>1037</Id>
-    <OrderType>PickupPoint</OrderType>
-    <Description>Delivery for Michal Aviv, approx. 0.4 km away</Description>
-    <FullAddress>HaRakevet St 58, Tel Aviv-Yafo, Israel</FullAddress>
-    <Latitude>32.060211</Latitude>
-    <Longitude>34.784548</Longitude>
-    <CustomerName>Michal Aviv</CustomerName>
-    <CustomerPhone>0568800944</CustomerPhone>
-    <WeightVolume>6.3240096995474335</WeightVolume>
-    <OrderDate>2025-06-06T00:00:00</OrderDate>
-  </Order>
-  <Order>
-    <Id>1038</Id>
-    <OrderType>Express</OrderType>
-    <Description>Delivery for Gal Ben-David, approx. 3.1 km away</Description>
-    <FullAddress>Ayalon Mall, Givatayim, Israel</FullAddress>
-    <Latitude>32.072233</Latitude>
-    <Longitude>34.811459</Longitude>
-    <CustomerName>Gal Ben-David</CustomerName>
-    <CustomerPhone>0590899177</CustomerPhone>
-    <WeightVolume>2.433156304839036</WeightVolume>
-    <OrderDate>2025-11-11T00:00:00</OrderDate>
-  </Order>
-  <Order>
-    <Id>1039</Id>
-    <OrderType>Express</OrderType>
-    <Description>Delivery for Omer Gabay, approx. 1.8 km away</Description>
-    <FullAddress>Azrieli Center, Tel Aviv-Yafo, Israel</FullAddress>
-    <Latitude>32.074049</Latitude>
-    <Longitude>34.792819</Longitude>
-    <CustomerName>Omer Gabay</CustomerName>
-    <CustomerPhone>0586292166</CustomerPhone>
-    <WeightVolume>9.871182801930157</WeightVolume>
-    <OrderDate>2025-09-05T00:00:00</OrderDate>
-  </Order>
-  <Order>
-    <Id>1040</Id>
-    <OrderType>Express</OrderType>
-    <Description>Delivery for Rami Mor, approx. 0.1 km away</Description>
-    <FullAddress>HaMasger St 10, Tel Aviv-Yafo, Israel</FullAddress>
-    <Latitude>32.062937</Latitude>
-    <Longitude>34.781312</Longitude>
-    <CustomerName>Rami Mor</CustomerName>
-    <CustomerPhone>0582796881</CustomerPhone>
-    <WeightVolume>9.956294915512704</WeightVolume>
-    <OrderDate>2025-01-16T00:00:00</OrderDate>
-  </Order>
-  <Order>
-    <Id>1041</Id>
-    <OrderType>standard</OrderType>
-    <Description>Delivery for Rami Levin, approx. 0.4 km away</Description>
-    <FullAddress>HaRakevet St 58, Tel Aviv-Yafo, Israel</FullAddress>
-    <Latitude>32.060211</Latitude>
-    <Longitude>34.784548</Longitude>
-    <CustomerName>Rami Levin</CustomerName>
-    <CustomerPhone>0566976772</CustomerPhone>
-    <WeightVolume>3.1301111386892155</WeightVolume>
-    <OrderDate>2024-09-19T00:00:00</OrderDate>
-  </Order>
-  <Order>
-    <Id>1042</Id>
-    <OrderType>standard</OrderType>
-    <Description>Delivery for Rami Bar, approx. 0.9 km away</Description>
-    <FullAddress>Tel Aviv HaHagana Railway Station, Tel Aviv-Yafo, Israel</FullAddress>
-    <Latitude>32.054388</Latitude>
-    <Longitude>34.784588</Longitude>
-    <CustomerName>Rami Bar</CustomerName>
-    <CustomerPhone>0524376795</CustomerPhone>
-    <WeightVolume>8.691324099746142</WeightVolume>
-    <OrderDate>2025-10-11T00:00:00</OrderDate>
-  </Order>
-  <Order>
-    <Id>1043</Id>
-    <OrderType>PickupPoint</OrderType>
-    <Description>Delivery for Michal Shahar, approx. 1.5 km away</Description>
-    <FullAddress>Menachem Begin Rd 121, Tel Aviv-Yafo, Israel</FullAddress>
-    <Latitude>32.070388</Latitude>
-    <Longitude>34.792217</Longitude>
-    <CustomerName>Michal Shahar</CustomerName>
-    <CustomerPhone>0549816347</CustomerPhone>
-    <WeightVolume>5.864334610659898</WeightVolume>
-    <OrderDate>2024-10-31T00:00:00</OrderDate>
-  </Order>
-  <Order>
-    <Id>1044</Id>
-    <OrderType>Express</OrderType>
-    <Description>Delivery for Shir Aviv, approx. 1.6 km away</Description>
-    <FullAddress>Yigal Alon St 65, Tel Aviv-Yafo, Israel</FullAddress>
-    <Latitude>32.072799</Latitude>
-    <Longitude>34.79157</Longitude>
-    <CustomerName>Shir Aviv</CustomerName>
-    <CustomerPhone>0557182647</CustomerPhone>
-    <WeightVolume>8.145785276919549</WeightVolume>
-    <OrderDate>2025-09-29T00:00:00</OrderDate>
-  </Order>
-  <Order>
-    <Id>1045</Id>
-    <OrderType>PickupPoint</OrderType>
-    <Description>Delivery for Michal Bar, approx. 3.1 km away</Description>
-    <FullAddress>Ayalon Mall, Givatayim, Israel</FullAddress>
-    <Latitude>32.072233</Latitude>
-    <Longitude>34.811459</Longitude>
-    <CustomerName>Michal Bar</CustomerName>
-    <CustomerPhone>0563008565</CustomerPhone>
-    <WeightVolume>3.071495238506411</WeightVolume>
-    <OrderDate>2024-05-14T00:00:00</OrderDate>
-  </Order>
-  <Order>
-    <Id>1046</Id>
-    <OrderType>Express</OrderType>
     <Description>Delivery for Tamar Mor, approx. 2.7 km away</Description>
     <FullAddress>Derech Hashalom 5, Givatayim, Israel</FullAddress>
     <Latitude>32.070091</Latitude>
     <Longitude>34.807432</Longitude>
     <CustomerName>Tamar Mor</CustomerName>
-    <CustomerPhone>0582403200</CustomerPhone>
-    <WeightVolume>9.43549857728169</WeightVolume>
-    <OrderDate>2024-11-24T00:00:00</OrderDate>
+    <CustomerPhone>0598319368</CustomerPhone>
+    <WeightVolume>2.2695795122529843</WeightVolume>
+    <OrderDate>2024-01-21T00:00:00</OrderDate>
   </Order>
   <Order>
-    <Id>1047</Id>
+    <Id>1017</Id>
     <OrderType>PickupPoint</OrderType>
-    <Description>Delivery for Eli Peretz, approx. 0.8 km away</Description>
-    <FullAddress>Rothschild Blvd 22, Tel Aviv-Yafo, Israel</FullAddress>
-    <Latitude>32.063445</Latitude>
-    <Longitude>34.772229</Longitude>
-    <CustomerName>Eli Peretz</CustomerName>
-    <CustomerPhone>0572961660</CustomerPhone>
-    <WeightVolume>9.249772310862397</WeightVolume>
-    <OrderDate>2025-05-04T00:00:00</OrderDate>
+    <Description>Delivery for Dani Gabay, approx. 1.7 km away</Description>
+    <FullAddress>Dizengoff Center, Tel Aviv-Yafo, Israel</FullAddress>
+    <Latitude>32.075781</Latitude>
+    <Longitude>34.774222</Longitude>
+    <CustomerName>Dani Gabay</CustomerName>
+    <CustomerPhone>0532297053</CustomerPhone>
+    <WeightVolume>3.5561159380426304</WeightVolume>
+    <OrderDate>2024-09-06T00:00:00</OrderDate>
   </Order>
   <Order>
-    <Id>1048</Id>
+    <Id>1018</Id>
     <OrderType>standard</OrderType>
-    <Description>Delivery for Michal Hazan, approx. 0.8 km away</Description>
-    <FullAddress>Rothschild Blvd 22, Tel Aviv-Yafo, Israel</FullAddress>
-    <Latitude>32.063445</Latitude>
-    <Longitude>34.772229</Longitude>
-    <CustomerName>Michal Hazan</CustomerName>
-    <CustomerPhone>0567204037</CustomerPhone>
-    <WeightVolume>0.5623335336687507</WeightVolume>
-    <OrderDate>2025-06-28T00:00:00</OrderDate>
+    <Description>Delivery for Lior Mor, approx. 0.4 km away</Description>
+    <FullAddress>HaRakevet St 58, Tel Aviv-Yafo, Israel</FullAddress>
+    <Latitude>32.060211</Latitude>
+    <Longitude>34.784548</Longitude>
+    <CustomerName>Lior Mor</CustomerName>
+    <CustomerPhone>0542871362</CustomerPhone>
+    <WeightVolume>7.7554189923236425</WeightVolume>
+    <OrderDate>2024-02-16T00:00:00</OrderDate>
   </Order>
   <Order>
-    <Id>1049</Id>
+    <Id>1019</Id>
     <OrderType>PickupPoint</OrderType>
-    <Description>Delivery for Ronen Bar, approx. 1.8 km away</Description>
+    <Description>Delivery for Ariela Cohen, approx. 3.1 km away</Description>
+    <FullAddress>Ayalon Mall, Givatayim, Israel</FullAddress>
+    <Latitude>32.072233</Latitude>
+    <Longitude>34.811459</Longitude>
+    <CustomerName>Ariela Cohen</CustomerName>
+    <CustomerPhone>0557179764</CustomerPhone>
+    <WeightVolume>9.061326319832894</WeightVolume>
+    <OrderDate>2025-07-21T00:00:00</OrderDate>
+  </Order>
+  <Order>
+    <Id>1020</Id>
+    <OrderType>Express</OrderType>
+    <Description>Delivery for Shir Ben-David, approx. 1.6 km away</Description>
+    <FullAddress>Yigal Alon St 65, Tel Aviv-Yafo, Israel</FullAddress>
+    <Latitude>32.072799</Latitude>
+    <Longitude>34.79157</Longitude>
+    <CustomerName>Shir Ben-David</CustomerName>
+    <CustomerPhone>0519973752</CustomerPhone>
+    <WeightVolume>0.9364566941921413</WeightVolume>
+    <OrderDate>2025-01-07T00:00:00</OrderDate>
+  </Order>
+  <Order>
+    <Id>1021</Id>
+    <OrderType>Express</OrderType>
+    <Description>Delivery for Omer Katz, approx. 1.5 km away</Description>
+    <FullAddress>Menachem Begin Rd 121, Tel Aviv-Yafo, Israel</FullAddress>
+    <Latitude>32.070388</Latitude>
+    <Longitude>34.792217</Longitude>
+    <CustomerName>Omer Katz</CustomerName>
+    <CustomerPhone>0598278864</CustomerPhone>
+    <WeightVolume>5.636212614672067</WeightVolume>
+    <OrderDate>2024-08-08T00:00:00</OrderDate>
+  </Order>
+  <Order>
+    <Id>1022</Id>
+    <OrderType>standard</OrderType>
+    <Description>Delivery for Shir Ben-David, approx. 0.9 km away</Description>
+    <FullAddress>Tel Aviv HaHagana Railway Station, Tel Aviv-Yafo, Israel</FullAddress>
+    <Latitude>32.054388</Latitude>
+    <Longitude>34.784588</Longitude>
+    <CustomerName>Shir Ben-David</CustomerName>
+    <CustomerPhone>0529617012</CustomerPhone>
+    <WeightVolume>2.926314369187177</WeightVolume>
+    <OrderDate>2024-01-27T00:00:00</OrderDate>
+  </Order>
+  <Order>
+    <Id>1023</Id>
+    <OrderType>standard</OrderType>
+    <Description>Delivery for Ariela Ben-David, approx. 1.8 km away</Description>
     <FullAddress>Azrieli Center, Tel Aviv-Yafo, Israel</FullAddress>
     <Latitude>32.074049</Latitude>
     <Longitude>34.792819</Longitude>
-    <CustomerName>Ronen Bar</CustomerName>
-    <CustomerPhone>0584892919</CustomerPhone>
-    <WeightVolume>9.022299084996538</WeightVolume>
-    <OrderDate>2024-07-05T00:00:00</OrderDate>
+    <CustomerName>Ariela Ben-David</CustomerName>
+    <CustomerPhone>0531326559</CustomerPhone>
+    <WeightVolume>9.68055538476516</WeightVolume>
+    <OrderDate>2025-02-04T00:00:00</OrderDate>
+  </Order>
+  <Order>
+    <Id>1024</Id>
+    <OrderType>PickupPoint</OrderType>
+    <Description>Delivery for Gal Shahar, approx. 0.9 km away</Description>
+    <FullAddress>Tel Aviv HaHagana Railway Station, Tel Aviv-Yafo, Israel</FullAddress>
+    <Latitude>32.054388</Latitude>
+    <Longitude>34.784588</Longitude>
+    <CustomerName>Gal Shahar</CustomerName>
+    <CustomerPhone>0561282806</CustomerPhone>
+    <WeightVolume>2.9742439267512033</WeightVolume>
+    <OrderDate>2024-08-08T00:00:00</OrderDate>
+  </Order>
+  <Order>
+    <Id>1025</Id>
+    <OrderType>Express</OrderType>
+    <Description>Delivery for Ariela Katz, approx. 0.8 km away</Description>
+    <FullAddress>Rothschild Blvd 22, Tel Aviv-Yafo, Israel</FullAddress>
+    <Latitude>32.063445</Latitude>
+    <Longitude>34.772229</Longitude>
+    <CustomerName>Ariela Katz</CustomerName>
+    <CustomerPhone>0544274896</CustomerPhone>
+    <WeightVolume>6.16562535021624</WeightVolume>
+    <OrderDate>2025-05-27T00:00:00</OrderDate>
+  </Order>
+  <Order>
+    <Id>1026</Id>
+    <OrderType>Express</OrderType>
+    <Description>Delivery for Michal Peretz, approx. 0.4 km away</Description>
+    <FullAddress>HaRakevet St 58, Tel Aviv-Yafo, Israel</FullAddress>
+    <Latitude>32.060211</Latitude>
+    <Longitude>34.784548</Longitude>
+    <CustomerName>Michal Peretz</CustomerName>
+    <CustomerPhone>0567167173</CustomerPhone>
+    <WeightVolume>5.077705452122811</WeightVolume>
+    <OrderDate>2025-09-10T00:00:00</OrderDate>
+  </Order>
+  <Order>
+    <Id>1027</Id>
+    <OrderType>PickupPoint</OrderType>
+    <Description>Delivery for Dani Rosen, approx. 2.7 km away</Description>
+    <FullAddress>Derech Hashalom 5, Givatayim, Israel</FullAddress>
+    <Latitude>32.070091</Latitude>
+    <Longitude>34.807432</Longitude>
+    <CustomerName>Dani Rosen</CustomerName>
+    <CustomerPhone>0542246396</CustomerPhone>
+    <WeightVolume>8.08239396674956</WeightVolume>
+    <OrderDate>2024-03-16T00:00:00</OrderDate>
+  </Order>
+  <Order>
+    <Id>1028</Id>
+    <OrderType>PickupPoint</OrderType>
+    <Description>Delivery for Rami Ben-David, approx. 1.5 km away</Description>
+    <FullAddress>Menachem Begin Rd 121, Tel Aviv-Yafo, Israel</FullAddress>
+    <Latitude>32.070388</Latitude>
+    <Longitude>34.792217</Longitude>
+    <CustomerName>Rami Ben-David</CustomerName>
+    <CustomerPhone>0590620293</CustomerPhone>
+    <WeightVolume>5.743198490402571</WeightVolume>
+    <OrderDate>2025-05-03T00:00:00</OrderDate>
+  </Order>
+  <Order>
+    <Id>1029</Id>
+    <OrderType>Express</OrderType>
+    <Description>Delivery for Eli Peretz, approx. 3.1 km away</Description>
+    <FullAddress>Ayalon Mall, Givatayim, Israel</FullAddress>
+    <Latitude>32.072233</Latitude>
+    <Longitude>34.811459</Longitude>
+    <CustomerName>Eli Peretz</CustomerName>
+    <CustomerPhone>0513022118</CustomerPhone>
+    <WeightVolume>6.848295175496395</WeightVolume>
+    <OrderDate>2025-01-12T00:00:00</OrderDate>
+  </Order>
+  <Order>
+    <Id>1030</Id>
+    <OrderType>standard</OrderType>
+    <Description>Delivery for Gal Hazan, approx. 0.1 km away</Description>
+    <FullAddress>HaMasger St 10, Tel Aviv-Yafo, Israel</FullAddress>
+    <Latitude>32.062937</Latitude>
+    <Longitude>34.781312</Longitude>
+    <CustomerName>Gal Hazan</CustomerName>
+    <CustomerPhone>0538034158</CustomerPhone>
+    <WeightVolume>9.19601974319368</WeightVolume>
+    <OrderDate>2025-02-21T00:00:00</OrderDate>
+  </Order>
+  <Order>
+    <Id>1031</Id>
+    <OrderType>Express</OrderType>
+    <Description>Delivery for Dina Mor, approx. 0.8 km away</Description>
+    <FullAddress>Rothschild Blvd 22, Tel Aviv-Yafo, Israel</FullAddress>
+    <Latitude>32.063445</Latitude>
+    <Longitude>34.772229</Longitude>
+    <CustomerName>Dina Mor</CustomerName>
+    <CustomerPhone>0581348008</CustomerPhone>
+    <WeightVolume>7.584328745809056</WeightVolume>
+    <OrderDate>2025-05-17T00:00:00</OrderDate>
+  </Order>
+  <Order>
+    <Id>1032</Id>
+    <OrderType>standard</OrderType>
+    <Description>Delivery for Shir Shahar, approx. 1.7 km away</Description>
+    <FullAddress>Dizengoff Center, Tel Aviv-Yafo, Israel</FullAddress>
+    <Latitude>32.075781</Latitude>
+    <Longitude>34.774222</Longitude>
+    <CustomerName>Shir Shahar</CustomerName>
+    <CustomerPhone>0543440735</CustomerPhone>
+    <WeightVolume>6.075479824211898</WeightVolume>
+    <OrderDate>2024-11-01T00:00:00</OrderDate>
+  </Order>
+  <Order>
+    <Id>1033</Id>
+    <OrderType>PickupPoint</OrderType>
+    <Description>Delivery for Tamar Rosen, approx. 1.8 km away</Description>
+    <FullAddress>Azrieli Center, Tel Aviv-Yafo, Israel</FullAddress>
+    <Latitude>32.074049</Latitude>
+    <Longitude>34.792819</Longitude>
+    <CustomerName>Tamar Rosen</CustomerName>
+    <CustomerPhone>0589936293</CustomerPhone>
+    <WeightVolume>6.0123589793720695</WeightVolume>
+    <OrderDate>2025-02-07T00:00:00</OrderDate>
+  </Order>
+  <Order>
+    <Id>1034</Id>
+    <OrderType>standard</OrderType>
+    <Description>Delivery for Shir Mor, approx. 3.1 km away</Description>
+    <FullAddress>Ayalon Mall, Givatayim, Israel</FullAddress>
+    <Latitude>32.072233</Latitude>
+    <Longitude>34.811459</Longitude>
+    <CustomerName>Shir Mor</CustomerName>
+    <CustomerPhone>0595430051</CustomerPhone>
+    <WeightVolume>3.488746562714777</WeightVolume>
+    <OrderDate>2025-01-25T00:00:00</OrderDate>
   </Order>
 </ArrayOfOrder>

@@ -1,8 +1,8 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <config>
-  <NextOrderId>1000</NextOrderId>
+  <NextOrderId>1036</NextOrderId>
   <NextDeliveryId>1000</NextDeliveryId>
-  <Clock>12/22/2026 1:06:00 AM</Clock>
+  <Clock>11/25/2025 6:37:27 PM</Clock>
   <AdminID>0</AdminID>
   <AdminPassword></AdminPassword>
   <FullAddress>HaMasger St 20, Tel Aviv-Yafo, Israel</FullAddress>

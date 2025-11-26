@@ -17,9 +17,9 @@ public record Delivery
     int CourierID,
     DeliveryType DeliveryType,
     DateTime StartTime,
-    double? ActualDistance,
-    DeliveryEndType? DeliveryEndType,
-    DateTime? EndTime
+    double? ActualDistance = null,
+    DeliveryEndType? DeliveryEndType = null,
+    DateTime? EndTime = null
 )
 {
     /// <summary>
@@ -27,5 +27,5 @@ public record Delivery
     /// Initializes the record with default values.
     /// </summary>
     public Delivery()
-        : this(0, 0, 0, DeliveryType.Car, DateTime.MinValue, null, null, null) { }
+        : this(0, 0, 0, DeliveryType.Car, DateTime.MinValue) { }
 }
