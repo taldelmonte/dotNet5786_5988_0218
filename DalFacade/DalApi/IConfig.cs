@@ -8,6 +8,8 @@ using DO;
 /// </summary>
 public interface IConfig
 {
+    int AdminID { get; }
+    string AdminPassword { get; set; }
     /// <summary>
     /// System clock.
     /// </summary>
@@ -47,6 +49,8 @@ public interface IConfig
     /// Inactivity range threshold.
     /// </summary>
     TimeSpan InactivityRange { get; set; }
+
+
 
     /// <summary>
     /// Resets configuration to default values.

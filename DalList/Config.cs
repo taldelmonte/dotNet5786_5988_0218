@@ -43,13 +43,13 @@ internal static class Config
     internal static double AverageSpeedWalking { get; set; } = 5.0;
 
     // Maximum delivery time
-    internal static TimeSpan MaxDeliveryTime { get; set; } = TimeSpan.FromHours(2);
+    internal static TimeSpan MaxDeliveryTime { get; set; } = TimeSpan.FromDays(14);
 
     // Risk range (e.g., late delivery tolerance)
-    internal static TimeSpan RiskRange { get; set; } = TimeSpan.FromMinutes(30);
+    internal static TimeSpan RiskRange { get; set; } = TimeSpan.FromDays(10);
 
     // Inactivity range (e.g., courier inactivity threshold)
-    internal static TimeSpan InactivityRange { get; set; } = TimeSpan.FromHours(1);
+    internal static TimeSpan InactivityRange { get; set; } = TimeSpan.FromDays(20);
 
     // ====================
     // Reset method

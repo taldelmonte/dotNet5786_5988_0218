@@ -2,7 +2,7 @@
 /// <summary>
 /// Delivery Entity represents the assignment of an order to a courier and tracks its progress.
 /// </summary>
-/// <param name="ID">Unique ID of the delivery</param>
+/// <param name="Id">Unique Id of the delivery</param>
 /// <param name="OrderID">ID of the assigned order</param>
 /// <param name="CourierID">ID of the assigned courier</param>
 /// <param name="DeliveryType">Type of delivery</param>

@@ -116,3 +116,90 @@ public enum DeliveryEndType
 }
 
 
+
+/// <summary>
+/// Represents the role of a user in the system.
+/// Used to differentiate between administrators and couriers for access control.
+/// </summary>
+public enum UserRole
+{ /// <summary>
+  /// Administrator role with full access to system management features.
+  /// </summary>
+    Admin,
+    /// <summary>
+    /// Courier role with access limited to order handling and delivery tasks.
+    /// </summary>
+    Courier
+}
+
+/// <summary>
+/// Enum representing the fields by which a CourierInList can be sorted.
+/// </summary>
+public enum CourierSortBy
+{
+    Id,
+    Name,
+    IsActive,
+    DeliveryType,
+    StartWorkDate,
+    TotalDeliveredOnTime,
+    TotalDeliveredLate
+}
+
+/// <summary>
+/// Enum representing fields by which OrderInList can be filtered or sorted.
+/// </summary>
+public enum OrderInListSortBy
+{
+    DeliveryId,
+    OrderId,
+    OrderType,
+    AirDistance,
+    Status,
+    ScheduleStatus,
+    TimeLeft,
+    TotalProcessingTime,
+    TotalDeliveries
+}
+/// <summary>
+/// Enum representing fields by which ClosedDeliveryInList can be filtered or sorted.
+/// </summary>
+public enum ClosedDeliveryInListSortBy
+{
+    DeliveryId,
+    OrderId,
+    OrderType,
+    Address,
+    DeliveryType,
+    ActualDistance,
+    TotalTime,
+    DeliveryEndType
+}
+/// <summary>
+/// Enum representing fields by which OpenOrderInList can be filtered or sorted.
+/// </summary>
+public enum OpenOrderInListSortBy
+{
+    CourierId,
+    OrderId,
+    OrderType,
+    Attributes,
+    Address,
+    AirDistance,
+    ActualDistance,
+    ActualEstimatedTime,
+    ScheduleStatus,
+    TimeLeft,
+    MaxDeliveryTime
+}
+/// <summary>
+/// Represents units of time used to advance the system clock.
+/// </summary>
+public enum TimeUnit
+{
+    Minute,
+    Hour,
+    Day,
+    Month,
+    Year
+}

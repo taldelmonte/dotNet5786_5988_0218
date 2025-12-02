@@ -1,16 +1,16 @@
 ﻿namespace DO;
 /// <summary>
-/// Courier Entity represents a delivery courier with all its properties.
+/// Courier Entity represents a delivery courier in the system
 /// </summary>
-/// <param name="ID">Unique ID of the courier (Teudat Zehut)</param>
+/// <param name="Id">Unique personal Id of the courier</param>
 /// <param name="FullName">Full name of the courier</param>
-/// <param name="Phone">Courier's mobile phone number</param>
-/// <param name="Email">Courier's email address</param>
-/// <param name="Password">Courier's account password</param>
+/// <param name="Phone">Mobile phone number of the courier</param>
+/// <param name="Email">Email address of the courier</param>
+/// <param name="Password">Login password of the courier</param>
 /// <param name="IsActive">Indicates whether the courier is currently active</param>
-/// <param name="MaxDeliveryDistance">Maximum delivery distance (nullable)</param>
-/// <param name="DeliveryType">Type of delivery (Car, Motorcycle, Bicycle, Walking)</param>
-/// <param name="StartWorkDate">Date the courier started working in the company</param>
+/// <param name="DeliveryType">Type of delivery vehicle used by the courier</param>
+/// <param name="StartWorkDate">Date when the courier started working</param>
+/// <param name="MaxDeliveryDistance">Maximum delivery distance allowed (default empty)</param>
 public record Courier
 (
     int Id,
@@ -19,13 +19,14 @@ public record Courier
     string Email,
     string Password,
     bool IsActive,
-    double? MaxDeliveryDistance,
     DeliveryType DeliveryType,
-    DateTime StartWorkDate
+    DateTime StartWorkDate,
+    double? MaxDeliveryDistance = null
+
 )
 {
     /// <summary>
     /// Default constructor for stage 3.
     /// </summary>
-    public Courier() : this(0, "", "", "", "", false, null, DeliveryType.Car, DateTime.Now) { }
+    public Courier() : this(0, "", "", "", "", true ,DeliveryType.Car, DateTime.Now) { }
 }

@@ -8,6 +8,9 @@ namespace Dal;
 /// </summary>
 internal class ConfigImplementation : IConfig
 {
+    public int AdminID => Config.AdminID;
+    string IConfig.AdminPassword { get => Config.AdminPassword; set => Config.AdminPassword=value; }
+
     /// <summary>
     /// System clock.
     /// </summary>

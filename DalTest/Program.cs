@@ -272,9 +272,10 @@ namespace DalTest
                         Email = email ?? "",
                         Password = password ?? "",
                         IsActive = isActive,
-                        MaxDeliveryDistance = maxDist,
                         DeliveryType = dType,
-                        StartWorkDate = startWorkDate
+                        StartWorkDate = startWorkDate,
+                        MaxDeliveryDistance = maxDist
+
                     };
 
                     // Call DAL only (no validation)
@@ -324,14 +325,14 @@ namespace DalTest
                     {
                         Id = 0,
                         OrderType = oType,
-                        Description = string.IsNullOrWhiteSpace(desc) ? null : desc,
                         FullAddress = addr ?? "",
                         Latitude = lat,
                         Longitude = lon,
                         CustomerName = custName ?? "",
                         CustomerPhone = custPhone ?? "",
-                        WeightVolume = wv,
-                        OrderDate = orderDate
+                        OrderDate = orderDate,
+                        Description = string.IsNullOrWhiteSpace(desc) ? null : desc,
+                        WeightVolume = wv
                     };
 
                     ((ICrud<Order>)dal).Create(order);

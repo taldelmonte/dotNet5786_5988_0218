@@ -8,6 +8,20 @@ namespace Dal;
 internal class ConfigImplementation : IConfig
 {
     /// <summary>
+    /// Admin ID.
+    /// </summary>
+    public int AdminID { get => Config.AdminID; }
+
+    /// <summary>
+    /// Admin Password.
+    /// </summary>
+    public string AdminPassword
+    {
+        get => Config.AdminPassword;
+        set => Config.AdminPassword = value;
+    }
+
+    /// <summary>
     /// System clock.
     /// </summary>
     public DateTime Clock
@@ -79,6 +93,7 @@ internal class ConfigImplementation : IConfig
         set => Config.InactivityRange = value;
     }
 
+    
     /// <summary>
     /// Resets configuration values to default.
     /// </summary>
