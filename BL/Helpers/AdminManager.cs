@@ -39,9 +39,8 @@ internal static class AdminManager //stage 4
         //TO_DO: //stage 4
         //StudentManager.PeriodicStudentsUpdates(oldClock, newClock); //stage 4. to be removed in stage 7 and replaced as below
         //...
-        CourierManager.PeriodicCouriersUpdates(oldClock, newClock);
-        OrderManager.PeriodicOrdersUpdates(oldClock, newClock); 
-        DeliveryManager.PeriodicDeliveriesUpdates(oldClock, newClock);
+        // This method needs to be implemented in CourierManager (see next step)
+        CourierManager.UpdateInactiveCouriers(oldClock, newClock);
 
         //TO_DO: //stage 7
         //if (_periodicTask is null || _periodicTask.IsCompleted) //stage 7
@@ -197,13 +196,13 @@ internal static class AdminManager //stage 4
         {
             UpdateClock(Now.AddMinutes(s_interval));
 
-            //TO_DO: //stage 7
-            //Add calls here to any logic simulation that was required in stage 7
-            //for example: course registration simulation
-            if (_simulateTask is null || _simulateTask.IsCompleted)//stage 7
-                _simulateTask = Task.Run(() => StudentManager.SimulateCourseRegistrationAndGrade());
+            ////TO_DO: //stage 7
+            ////Add calls here to any logic simulation that was required in stage 7
+            ////for example: course registration simulation
+            //if (_simulateTask is null || _simulateTask.IsCompleted)//stage 7
+            //    _simulateTask = Task.Run(() => StudentManager.SimulateCourseRegistrationAndGrade());
 
-            //etc...
+            ////etc...
 
             try
             {

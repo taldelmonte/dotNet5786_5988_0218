@@ -1,6 +1,8 @@
 ﻿
 using BO;
 using DalApi;
+using System.Globalization;
+using System.Linq;
 
 namespace Helpers
 {
@@ -158,43 +160,1063 @@ namespace Helpers
         }
 
 
-        ///// <summary>
-        ///// Retrieves a full Logical Order object (BO).
-        ///// Uses helper methods to populate calculated properties.
-        ///// </summary>
-        ///// <param name="orderId">Order ID</param>
-        ///// <returns>BO.Order object</returns>
-        //internal static BO.Order GetOrder(int orderId)
-        //{
-        //    // 1. Get DO entity
-        //    DO.Order? doOrder = s_dal.Order.Read(orderId);
-        //    if (doOrder == null)
-        //        throw new BO.BlDoesNotExistException($"Order {orderId} not found");
+        /// <summary>
+        /// Calculates the maximum delivery time (deadline) for an order.
+        /// Logic: Order Creation Date + Company's Max Supply Time (from configuration).
+        /// </summary>
+        /// <param name="orderDate">The date and time the order
+        internal static DateTime GetMaxDeliveryTime(DateTime orderDate)
+        {
+            TimeSpan maxSupplyTime = s_dal.Config.MaxDeliveryTime;
 
-        //    // 2. Calculate dynamic statuses
-        //    BO.OrderStatus status = GetOrderStatus(orderId);
-        //    BO.ScheduleStatus scheduleStatus = GetScheduleStatus(orderId);
+            return orderDate + maxSupplyTime;
+        }
 
-        //    // 3. Build and return BO entity
-        //    return new BO.Order()
-        //    {
-        //        Id = doOrder.Id,
-        //        CustomerName = doOrder.CustomerName,
-        //        CustomerEmail = doOrder.CustomerEmail,
-        //        CustomerAddress = doOrder.CustomerAddress,
-        //        OrderDate = doOrder.OrderDate,
+        /// <summary>
+        /// Calculates the remaining time until the delivery deadline.
+        /// Logic: Max Delivery Time - Current System Clock (AdminManager.Now).
+        /// </summary>
+        /// <param name="maxDeliveryTime">The absolute deadline for the order</param>
+        /// <returns>TimeSpan representing time left (negative value indicates the order is overdue)</returns>
+        internal static TimeSpan GetTimeRemaining(DateTime maxDeliveryTime)
+        {
+            return maxDeliveryTime - AdminManager.Now;
+        }
 
-        //        // Calculated fields:
-        //        Status = status,
-        //        ScheduleStatus = scheduleStatus,
+        /// <summary>
+        /// Calculates the total processing time of an order.
+        /// Logic: If the order is still open/in progress (no end time for the last delivery), returns 00:00:00.
+        /// Otherwise, calculates the difference between the delivery end time and the order creation time.
+        /// </summary>
+        /// <param name="orderCreationDate">The date and time the order was created</param>
+        /// <param name="lastDeliveryEndTime">The time the last delivery ended (if exists)</param>
+        /// <returns>TimeSpan representing the processing duration</returns>
+        internal static TimeSpan CalculateTotalProcessingTime(DateTime orderCreationDate, DateTime? lastDeliveryEndTime)
+        {
+            // If there is no end time (null), it means the processing is not yet finished
+            if (lastDeliveryEndTime == null)
+            {
+                return TimeSpan.Zero;
+            }
 
-        //        // Static fields (example):
-        //        PaymentStatus = BO.PaymentStatus.Paid, // Assumed or read from DO if exists
+            // Calculate the difference: End time minus Start time
+            return lastDeliveryEndTime.Value - orderCreationDate;
+        }
 
-        //        // Note: If BO.Order contains a list of items/deliveries, populate them here as well
-        //        // Deliveries = .
+        /// <summary>
+        /// Returns a 2D array summary of orders count by Status and Schedule Status.
+        /// Only Admin is allowed to perform this action.
+        /// </summary>
+        /// <param name="requesterId">The ID of the user making the request</param>
+        /// <returns>A 2D integer array [OrderStatus, ScheduleStatus]</returns>
+        internal static int[,] GetOrdersSummary(int requesterId)
+        {
+            // 1. Permission Check: Only Admin can view orders summary.
+            if (requesterId != s_dal.Config.AdminID)
+            {
+                throw new System.Security.SecurityException("Access Denied: Only Admin can view orders summary.");
+            }
 
-        //    }
-        //}     
+            // 2. Retrieve all orders from DAL
+            IEnumerable<DO.Order> allOrders = s_dal.Order.ReadAll();
+
+            // 3. GroupBy Logic (Mandatory per requirements)
+            // We calculate the statuses for each order and then group them by the pair of statuses.
+            var groups = from order in allOrders
+                             // Calculate statuses for each order (using internal helper methods)
+                         let oStatus = GetOrderStatus(order.Id)
+                         let sStatus = GetScheduleStatus(order.Id)
+
+                         // Group by a composite key (Status pair)
+                         group order by new { OrderStatus = oStatus, ScheduleStatus = sStatus } into g
+
+                         select new
+                         {
+                             Status = g.Key.OrderStatus,
+                             Schedule = g.Key.ScheduleStatus,
+                             Count = g.Count()
+                         };
+
+            // 4. Create the 2D Array
+            // The array size is determined dynamically based on the number of Enum values
+            // (This ensures it works even if new statuses are added in the future).
+            int maxOrderStatus = Enum.GetValues(typeof(BO.OrderStatus)).Length;
+            int maxScheduleStatus = Enum.GetValues(typeof(BO.ScheduleStatus)).Length;
+
+            int[,] summaryMatrix = new int[maxOrderStatus, maxScheduleStatus];
+
+            // 5. Populate the Array
+            // The array is initialized with zeros by default; we only update cells where groups exist.
+            foreach (var item in groups)
+            {
+                // Cast Enum to integer (index) to map into the matrix coordinates
+                int rowIndex = (int)item.Status;
+                int colIndex = (int)item.Schedule;
+
+                summaryMatrix[rowIndex, colIndex] = item.Count;
+            }
+
+            return summaryMatrix;
+        }
+
+        /// <summary>
+        /// Retrieves a list of orders for the management screen with optional filtering and sorting.
+        /// Includes logic for calculating statuses, remaining time, and processing time.
+        /// Only accessible by the Admin.
+        /// </summary>
+        /// <param name="requesterId">The ID of the user making the request</param>
+        /// <param name="filterField">The field to filter by (optional)</param>
+        /// <param name="filterValue">The value to match for the filter (optional)</param>
+        /// <param name="sortField">The field to sort by (optional)</param>
+        /// <returns>Collection of OrderInList objects</returns>
+        internal static IEnumerable<OrderInList> GetOrdersList(int requesterId, OrderInListSortBy? filterField, object? filterValue, OrderInListSortBy? sortField)
+        {
+            // 1. Permission Check: Only Admin can view the full orders list
+            if (requesterId != s_dal.Config.AdminID)
+            {
+                throw new System.Security.SecurityException("Access Denied: Only Admin can view the orders list.");
+            }
+
+            // 2. Retrieve Data: Fetch all orders from DAL
+            IEnumerable<DO.Order> doOrders = s_dal.Order.ReadAll();
+
+            // 3. Projection (DO -> BO)
+            // Create the logical list and calculate properties for each order
+            var query = from doOrder in doOrders
+                            // A. Get all deliveries related to this order
+                        let deliveries = s_dal.Delivery.ReadAll(d => d.OrderID == doOrder.Id)
+
+                        // B. Find the last delivery (if exists), assuming higher ID means later creation
+                        let lastDelivery = deliveries.OrderByDescending(d => d.Id).FirstOrDefault()
+
+                        // C. Calculate Logic Statuses using internal helpers
+                        let oStatus = GetOrderStatus(doOrder.Id)
+                        let sStatus = GetScheduleStatus(doOrder.Id)
+
+                        // D. Calculate Max Delivery Time (Deadline)
+                        let maxDeliveryTime = GetMaxDeliveryTime(doOrder.OrderDate)
+
+                        // Check if the order is closed (Delivered/Refused/Cancelled) to determine if we should count remaining time
+                        let isClosed = (oStatus == BO.OrderStatus.Delivered || oStatus == BO.OrderStatus.Refused || oStatus == BO.OrderStatus.Cancelled)
+
+                        // Calculate Air Distance
+                        let dist = CalculateAirDistance(doOrder.Latitude, doOrder.Longitude, s_dal.Config.Latitude, s_dal.Config.Longitude)
+
+                        select new BO.OrderInList
+                        {
+                            OrderId = doOrder.Id, // Maps to OrderId
+                            DeliveryId = lastDelivery?.Id, // Nullable if no delivery exists
+                            OrderType = (BO.OrderType)doOrder.OrderType,
+
+                            AirDistance = dist,
+                            Status = oStatus,
+                            ScheduleStatus = sStatus,
+
+                            // --- Calculation: Total Deliveries ---
+                            // We count the number of delivery attempts found in the 'deliveries' collection
+                            TotalDeliveries = deliveries.Count(),
+
+                            // --- Calculation: Time Remaining ---
+                            // If closed -> 0. Otherwise -> Deadline minus Current Time.
+                            TimeLeft = isClosed ? TimeSpan.Zero : GetTimeRemaining(maxDeliveryTime),
+
+                            // --- Calculation: Total Processing Time ---
+                            // If still open -> 0. Otherwise -> End Time minus Start Time.
+                            TotalProcessingTime = CalculateTotalProcessingTime(doOrder.OrderDate, lastDelivery?.EndTime)
+                        };
+
+            // Materialize to list in memory to allow dynamic filtering/sorting
+            IEnumerable<BO.OrderInList> boOrders = query.ToList();
+
+            // 4. Filtering Logic
+            // Only apply filter if both the field type and the value are provided
+            if (filterField != null && filterValue != null)
+            {
+                switch (filterField)
+                {
+                    // Enum: Status -> BO Property: OrderStatus
+                    case BO.OrderInListSortBy.Status:
+                        if (filterValue is BO.OrderStatus oStatusVal)
+                            boOrders = boOrders.Where(o => o.Status == oStatusVal);
+                        else throw new ArgumentException("Filter type mismatch: Expected OrderStatus");
+                        break;
+
+                    case BO.OrderInListSortBy.ScheduleStatus:
+                        if (filterValue is BO.ScheduleStatus sStatusVal)
+                            boOrders = boOrders.Where(o => o.ScheduleStatus == sStatusVal);
+                        else throw new ArgumentException("Filter type mismatch: Expected ScheduleStatus");
+                        break;
+
+                    case BO.OrderInListSortBy.OrderType:
+                        if (filterValue is BO.OrderType typeVal)
+                            boOrders = boOrders.Where(o => o.OrderType == typeVal);
+                        else throw new ArgumentException("Filter type mismatch: Expected OrderType");
+                        break;
+
+                    // Numeric Filters
+                    case BO.OrderInListSortBy.OrderId:
+                        if (filterValue is int idVal) boOrders = boOrders.Where(o => o.OrderId == idVal);
+                        else throw new ArgumentException("Filter type mismatch: Expected int for OrderId");
+                        break;
+
+                    case BO.OrderInListSortBy.DeliveryId:
+                        if (filterValue is int delId) boOrders = boOrders.Where(o => o.DeliveryId == delId);
+                        else throw new ArgumentException("Filter type mismatch: Expected int for DeliveryId");
+                        break;
+
+                    // Enum: TotalDeliveries -> BO Property: AmountOfDeliveries
+                    case BO.OrderInListSortBy.TotalDeliveries:
+                        if (filterValue is int amount) boOrders = boOrders.Where(o => o.TotalDeliveries == amount);
+                        else throw new ArgumentException("Filter type mismatch: Expected int for TotalDeliveries");
+                        break;
+
+                    case BO.OrderInListSortBy.AirDistance:
+                        if (filterValue is double distVal) boOrders = boOrders.Where(o => Math.Abs(o.AirDistance - distVal) < 0.1);
+                        else throw new ArgumentException("Filter type mismatch: Expected double for AirDistance");
+                        break;
+
+                        // Add other cases if needed (e.g. TimeLeft) based on specific requirements
+                }
+            }
+
+            // 5. Sorting Logic
+            // Default sort: By OrderStatus (if sortField is null)
+            if (sortField == null)
+            {
+                boOrders = boOrders.OrderBy(o => o.Status);
+            }
+            else
+            {
+                switch (sortField)
+                {
+                    case BO.OrderInListSortBy.OrderId:
+                        boOrders = boOrders.OrderBy(o => o.OrderId);
+                        break;
+                    case BO.OrderInListSortBy.DeliveryId:
+                        boOrders = boOrders.OrderBy(o => o.DeliveryId);
+                        break;
+                    case BO.OrderInListSortBy.OrderType:
+                        boOrders = boOrders.OrderBy(o => o.OrderType);
+                        break;
+                    case BO.OrderInListSortBy.AirDistance:
+                        boOrders = boOrders.OrderBy(o => o.AirDistance);
+                        break;
+                    case BO.OrderInListSortBy.Status:
+                        boOrders = boOrders.OrderBy(o => o.Status);
+                        break;
+                    case BO.OrderInListSortBy.ScheduleStatus:
+                        boOrders = boOrders.OrderBy(o => o.ScheduleStatus);
+                        break;
+
+                    // Enum: TimeLeft -> BO Property: TimeRemaining
+                    case BO.OrderInListSortBy.TimeLeft:
+                        boOrders = boOrders.OrderBy(o => o.TimeLeft);
+                        break;
+
+                    // Enum: TotalProcessingTime -> BO Property: TimeProcessing
+                    case BO.OrderInListSortBy.TotalProcessingTime:
+                        boOrders = boOrders.OrderBy(o => o.TotalProcessingTime);
+                        break;
+
+                    // Enum: TotalDeliveries -> BO Property: AmountOfDeliveries
+                    case BO.OrderInListSortBy.TotalDeliveries:
+                        boOrders = boOrders.OrderByDescending(o => o.TotalDeliveries);
+                        break;
+
+                    default:
+                        boOrders = boOrders.OrderBy(o => o.Status);
+                        break;
+                }
+            }
+
+            return boOrders;
+        }
+
+        /// <summary>
+        /// Retrieves the full details of a specific order (for "Single Order Management" screen).
+        /// Calculates statuses, retrieves assigned courier info, and returns the full BO object.
+        /// Accessible only by the Admin.
+        /// </summary>
+        /// <param name="requesterId">The ID of the user making the request</param>
+        /// <param name="orderId">The ID of the order to retrieve</param>
+        /// <returns>Full BO.Order object</returns>
+        internal static Order GetOrder(int requesterId, int orderId)
+        {
+            // 1. Permission Check
+            // Only the Admin is allowed to view full order details.
+            if (requesterId != s_dal.Config.AdminID)
+            {
+                throw new System.Security.SecurityException("Access Denied: Only Admin can view order details.");
+            }
+
+            // 2. Retrieve Order Data from DAL (DO)
+            DO.Order? doOrder = s_dal.Order.Read(orderId);
+
+            // Strict Check: If the order does not exist, throw a specific exception.
+            if (doOrder == null)
+            {
+                throw new Exception($"Order with ID {orderId} does not exist.");
+            }
+
+            // 3. Retrieve Related Data (Deliveries)
+            // Fetch all deliveries associated with this order ID.
+            var doDeliveries = s_dal.Delivery.ReadAll(d => d.OrderID == orderId);
+
+            // 4. Calculate Logic Values (Status, Distance, Times)
+
+            // Calculate logical statuses using internal helper methods
+            BO.OrderStatus oStatus = GetOrderStatus(orderId);
+            BO.ScheduleStatus sStatus = GetScheduleStatus(orderId);
+
+            // Calculate Air Distance between Company and Customer
+            double dist = CalculateAirDistance(doOrder.Latitude, doOrder.Longitude, s_dal.Config.Latitude, s_dal.Config.Longitude);
+
+            // Calculate Max Delivery Time (Deadline)
+            DateTime maxDeliveryTime = GetMaxDeliveryTime(doOrder.OrderDate);
+
+            // Determine if the order is closed (Delivered, Refused, or Cancelled) to stop the timer.
+            bool isClosed = (oStatus == BO.OrderStatus.Delivered || oStatus == BO.OrderStatus.Refused || oStatus == BO.OrderStatus.Cancelled);
+
+            // Calculate Remaining Time: If closed -> 0, otherwise -> Deadline minus Current Time.
+            TimeSpan remainingTime = isClosed ? TimeSpan.Zero : GetTimeRemaining(maxDeliveryTime);
+
+            // 5. Build the List of Deliveries (With Strict Data Integrity)
+            // Map each DO.Delivery to BO.DeliveryPerOrderInList
+            List<BO.DeliveryPerOrderInList> deliveriesList = doDeliveries.Select(d =>
+            {
+                // Initialize defaults based on requirements:
+                // CourierId can be null.
+                int? courierId = null;
+                // CourierName cannot be null (must be string), defaulting to empty if not assigned.
+                string courierName = "";
+
+                // Check if a courier is assigned to this delivery (ID is not 0)
+                if (d.CourierID != 0)
+                {
+                    courierId = d.CourierID;
+
+                    // Attempt to read the courier from DAL
+                    DO.Courier? c = s_dal.Courier.Read(d.CourierID);
+
+                    // === STRICT DATA INTEGRITY CHECK ===
+                    // If the delivery record points to a courier ID that does not exist in the DB,
+                    // this is a critical data error. We must throw an exception.
+                    if (c == null)
+                    {
+                        throw new Exception($"Data Integrity Error: Delivery {d.Id} points to non-existent Courier {d.CourierID}");
+                    }
+
+                    // Courier exists, so we populate the name
+                    courierName = c.FullName;
+                }
+
+                return new BO.DeliveryPerOrderInList
+                {
+                    // Map fields according to BO definition:
+                    DeliveryId = d.Id,
+
+                    CourierId = courierId,      // Nullable int
+                    CourierName = courierName,  // String (never null)
+
+                    DeliveryType = (BO.DeliveryType)d.DeliveryType,
+                    StartTime = d.StartTime,
+
+                    // Map EndType (Nullable Enum)
+                    EndType = (BO.DeliveryEndType?)d.DeliveryEndType,
+
+                    EndTime = d.EndTime
+                };
+            }).ToList();
+
+            // 6. Create and Return the final BO.Order object
+            return new BO.Order
+            {
+                // Identifiers & Type
+                Id = doOrder.Id,
+                Type = (BO.OrderType)doOrder.OrderType,
+                Description = doOrder.Description,
+
+                // Address & Location (Mapped from DO)
+                Address = doOrder.FullAddress,
+                Latitude = doOrder.Latitude,
+                Longitude = doOrder.Longitude,
+
+                // Calculated Distance
+                AirDistance = dist,
+
+                // Customer Details
+                CustomerName = doOrder.CustomerName,
+                CustomerPhone = doOrder.CustomerPhone,
+
+                // Attributes (Not present in DO, initialized to null)
+                Attributes = null,
+
+                // Dates & Times
+                OpenTime = doOrder.OrderDate,         // Mapped to OpenTime property
+                MaxDeliveryTime = maxDeliveryTime,    // Calculated above
+                ExpectedDeliveryTime = null,          // Logic not specified, set to null
+                RemainingTime = remainingTime,        // Calculated above
+
+                // Statuses
+                Status = oStatus,
+                ScheduleStatus = sStatus,
+
+                // List of Deliveries
+                Deliveries = deliveriesList
+            };
+        }
+
+        /// <summary>
+        /// Updates order details (Name, Phone, Address).
+        /// Re-calculates coordinates if the address changes.
+        /// Allowed only for Admin and only if the order is not closed.
+        /// </summary>
+        /// <param name="requesterId">The ID of the user requesting the update</param>
+        /// <param name="order">The BO.Order object containing updated values</param>
+        internal static void UpdateOrder(int requesterId, Order order)
+        {
+            // 1. Permission Check: Only Admin can update orders 
+            if (requesterId != s_dal.Config.AdminID)
+            {
+                throw new System.Security.SecurityException("Access Denied: Only Admin can update order details.");
+            }
+
+            // Assuming we can access the internal helpers in CourierManager:
+            CourierManager.TestValidName(order.CustomerName);
+            CourierManager.TestValidPhone(order.CustomerPhone);
+
+            // 3. Retrieve Existing Order from DAL
+            DO.Order? doOrderOld = s_dal.Order.Read(order.Id);
+            if (doOrderOld == null)
+            {
+                throw new Exception($"Order with ID {order.Id} does not exist.");
+            }
+
+            // 4. Logical Check: Can the order be updated?
+            // "Update order details - only if the order is open" 
+            // We verify the current status based on the database state.
+            BO.OrderStatus currentStatus = GetOrderStatus(order.Id);
+            if (currentStatus == BO.OrderStatus.Delivered ||
+                currentStatus == BO.OrderStatus.Refused ||
+                currentStatus == BO.OrderStatus.Cancelled)
+            {
+                throw new Exception("Cannot update an order that is already closed (Delivered, Refused, or Cancelled).");
+            }
+
+            // 5. Address Logic
+            // Check if the address has changed compared to the DB record
+            string finalAddress = doOrderOld.FullAddress;
+            double finalLat = doOrderOld.Latitude;
+            double finalLon = doOrderOld.Longitude;
+
+            if (order.Address != doOrderOld.FullAddress)
+            {
+                // If address changed, we must re-calculate coordinates 
+                if (string.IsNullOrWhiteSpace(order.Address))
+                    throw new ArgumentException("Address cannot be empty.");
+
+                // Use the helper from DeliveryManager you provided
+                var coords = DeliveryManager.GetCoordinates(order.Address);
+
+                if (coords == null)
+                {
+                    throw new Exception($"The address '{order.Address}' could not be found or verified.");
+                }
+
+                finalAddress = order.Address;
+                finalLat = coords.Value.lat;
+                finalLon = coords.Value.lon;
+            }
+
+            // 6. Mapping (BO -> DO)
+            // Use 'with' to create a new record based on the old one, updating only allowed fields.
+            // OrderDate (OpenTime) and ID generally do not change.
+            DO.Order doOrderNew = doOrderOld with
+            {
+                CustomerName = order.CustomerName,
+                CustomerPhone = order.CustomerPhone,
+                FullAddress = finalAddress,
+                Latitude = finalLat,
+                Longitude = finalLon,
+                Description = order.Description // Optional update if BO has it
+            };
+
+            // 7. Persist Update to DAL
+            try
+            {
+                s_dal.Order.Update(doOrderNew);
+            }
+            catch (DO.DalDoesNotExistException ex)
+            {
+                throw new Exception($"Failed to update: Order {order.Id} not found.", ex);
+            }
+        }
+
+        /// <summary>
+        /// Cancels an order.
+        /// Logic depends on the order status:
+        /// 1. Open: Creates a "dummy delivery" with CourierID=0 to mark it as cancelled.
+        /// 2. InProgress: Updates the current delivery status to Cancelled and sets the end time.
+        /// </summary>
+        /// <param name="requesterId">The ID of the user requesting the cancellation (Admin)</param>
+        /// <param name="orderId">The ID of the order to cancel</param>
+        internal static void CancelOrder(int requesterId, int orderId)
+        {
+            // 1. Permission Check: Only Admin can cancel orders via this screen
+            if (requesterId != s_dal.Config.AdminID)
+            {
+                throw new System.Security.SecurityException("Access Denied: Only Admin can cancel orders.");
+            }
+
+            // 2. Verify Order Exists
+            DO.Order? orderDo = s_dal.Order.Read(orderId);
+            if (orderDo == null)
+                throw new Exception($"Order with ID {orderId} does not exist.");
+
+            // 3. Check Status
+            // We need to know if it's Open, InProgress, or already Closed.
+            BO.OrderStatus currentStatus = GetOrderStatus(orderId);
+
+            // If already closed (Delivered, Refused, or already Cancelled), we cannot cancel again.
+            if (currentStatus == BO.OrderStatus.Delivered ||
+                currentStatus == BO.OrderStatus.Refused ||
+                currentStatus == BO.OrderStatus.Cancelled)
+            {
+                throw new Exception($"Cannot cancel order {orderId} because it is already closed ({currentStatus}).");
+            }
+
+            // 4. Handle Logic based on Status
+            DateTime now = AdminManager.Now; // Use System Clock
+
+            if (currentStatus == BO.OrderStatus.Open)
+            {
+                // CASE A: Order is Open (No delivery started yet)
+                // Logic: Create a "Dummy Delivery" 
+                // CourierId = 0
+                // StartTime = EndTime = Now
+                // EndType = Cancelled
+
+                DO.Delivery dummyDelivery = new DO.Delivery
+                {
+                    OrderID = orderId,
+                    CourierID = 0, // Indicates no real courier assigned
+                    StartTime = now,
+                    EndTime = now,
+                    DeliveryEndType = DO.DeliveryEndType.Cancelled,
+
+                    // Optional: Initialize other fields to defaults if required
+                    DeliveryType = DO.DeliveryType.Walking, // Default, doesn't matter for dummy
+                    ActualDistance = 0
+                };
+
+                s_dal.Delivery.Create(dummyDelivery);
+            }
+            else if (currentStatus == BO.OrderStatus.InProgress)
+            {
+                // CASE B: Order is In Progress (Assigned to a courier)
+                // Logic: Update the existing active delivery 
+
+                // Find the active delivery (the one with no EndTime)
+                DO.Delivery? activeDelivery = s_dal.Delivery.ReadAll(d => d.OrderID == orderId && d.EndTime == null)
+                                                            .FirstOrDefault();
+
+                if (activeDelivery == null)
+                {
+                    // This is an edge case: Status says InProgress but no active delivery found.
+                    // Could happen if data is corrupted. We treat it as an error or fallback to dummy.
+                    throw new Exception("Data Inconsistency: Order is InProgress but no active delivery found.");
+                }
+
+                // Update the delivery
+                DO.Delivery updatedDelivery = activeDelivery with
+                {
+                    EndTime = now,
+                    DeliveryEndType = DO.DeliveryEndType.Cancelled
+                };
+
+                s_dal.Delivery.Update(updatedDelivery);
+            }
+        }
+
+        /// <summary>
+        /// Attempts to delete an order from the system.
+        /// According to project requirements, this action is strictly forbidden for all users (including Admin).
+        /// This method will always throw a specific exception.
+        /// </summary>
+        /// <param name="requesterId">The ID of the user requesting the deletion</param>
+        /// <param name="orderId">The ID of the order to delete</param>
+        internal static void DeleteOrder(int requesterId, int orderId)
+        {
+            // 1. Permission Check (Optional, but good for consistency)
+            // Even though the action is forbidden, we first check who is asking.
+            if (requesterId != s_dal.Config.AdminID)
+            {
+                throw new Exception("Access Denied: Only Admin can access this function.");
+            }
+
+            // 2. Implement Restriction: Block deletion completely
+            // No need to check if the order exists in DAL, because deletion is forbidden regardless.
+            throw new Exception("System Error: Orders cannot be deleted from the database. Use 'Cancel Order' instead.");
+        }
+
+        /// <summary>
+        /// Adds a new order to the system.
+        /// This method validates the input, calculates the geographic coordinates (GeoCoding) for the address,
+        /// sets the creation time based on the system clock, and sends the data to the DAL.
+        /// Note: The ID is generated automatically by the DAL.
+        /// </summary>
+        /// <param name="requesterId">The ID of the user requesting the add (Must be Admin).</param>
+        /// <param name="order">The logical order object containing details (Name, Phone, Address).</param>
+        /// <exception cref="System.Security.SecurityException">Thrown if the requester is not the Admin.</exception>
+        /// <exception cref="ArgumentException">Thrown if data validation fails.</exception>
+        internal static void AddOrder(int requesterId, Order order)
+        {
+            // 1. Permission Check: Only the Admin is allowed to add new orders.
+            if (requesterId != s_dal.Config.AdminID)
+            {
+                throw new System.Security.SecurityException("Access Denied: Only Admin can add new orders.");
+            }
+
+            // 2. Data Validation
+            if (order == null) throw new ArgumentNullException(nameof(order));
+
+            // Validate Name and Phone using existing helpers in CourierManager to avoid code duplication.
+            CourierManager.TestValidName(order.CustomerName);
+            CourierManager.TestValidPhone(order.CustomerPhone);
+
+            // Validate Address presence
+            if (string.IsNullOrWhiteSpace(order.Address))
+            {
+                throw new ArgumentException("Address is required.");
+            }
+
+            // 3. Calculate Coordinates (GeoCoding)
+            // It is mandatory to resolve the address to Latitude/Longitude for future distance calculations.
+            // We use the helper method from DeliveryManager.
+            var coords = DeliveryManager.GetCoordinates(order.Address);
+            if (coords == null)
+            {
+                throw new Exception($"The address '{order.Address}' could not be found or verified.");
+            }
+
+            // 4. Map BO to DO (Create Data Object)
+            DO.Order doOrder = new DO.Order
+            {
+                // ID is not set here; it will be auto-generated by the DAL.
+                CustomerName = order.CustomerName,
+                CustomerPhone = order.CustomerPhone,
+                FullAddress = order.Address,
+
+                // Set the calculated coordinates
+                Latitude = coords.Value.lat,
+                Longitude = coords.Value.lon,
+
+                // Set creation time using the Simulation Clock (AdminManager.Now), not the real computer time.
+                OrderDate = AdminManager.Now,
+
+                // Optional description
+                Description = order.Description
+            };
+
+            // 5. Save to Database (DAL)
+            try
+            {
+                // Call the DAL to create the order.
+                // Since the DAL method is void, we do not get the new ID back immediately.
+                s_dal.Order.Create(doOrder);
+            }
+            catch (Exception ex)
+            {
+                // Wrap DAL exceptions in a generic logical exception or rethrow
+                throw new Exception("Failed to save the order in the database.", ex);
+            }
+        }
+
+        /// <summary>
+        /// Marks a specific delivery as completed (Delivered).
+        /// This action is performed by the courier via the "Main Courier Screen".
+        /// </summary>
+        /// <param name="requesterId">The ID of the user making the request (Must be the Courier).</param>
+        /// <param name="courierId">The ID of the courier performing the delivery.</param>
+        /// <param name="deliveryId">The ID of the delivery to complete.</param>
+        internal static void CompleteOrderDelivery(int requesterId, int courierId, int deliveryId)
+        {
+            // 1. Validation: Verify the requester is the courier associated with the operation [cite: 1746]
+            if (requesterId != courierId)
+            {
+                throw new System.Security.SecurityException("Access Denied: You can only complete deliveries assigned to you.");
+            }
+
+            // 2. Retrieve the Delivery record from DAL
+            DO.Delivery? delivery = s_dal.Delivery.Read(deliveryId);
+            if (delivery == null)
+            {
+                throw new Exception($"Delivery with ID {deliveryId} does not exist.");
+            }
+
+            // 3. Logical Validation: Ensure this delivery actually belongs to this courier [cite: 1746]
+            if (delivery.CourierID != courierId)
+            {
+                throw new Exception("Data Mismatch: This delivery is not assigned to the requesting courier.");
+            }
+
+            // 4. Logical Validation: Ensure the delivery is not already closed
+            if (delivery.EndTime != null)
+            {
+                throw new Exception("This delivery has already been completed or closed.");
+            }
+
+            // 5. Update the Delivery entity [cite: 1746]
+            // Set EndType to 'Delivered' and EndTime to the current Simulation Clock.
+            DO.Delivery updatedDelivery = delivery with
+            {
+            DeliveryEndType = DO.DeliveryEndType.Delivered, // [cite: 1747]
+            EndTime = AdminManager.Now // [cite: 1747]
+            };
+
+            // 6. Persist the update to the DAL
+            try
+            {
+                s_dal.Delivery.Update(updatedDelivery);
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Failed to update delivery {deliveryId}.", ex);
+            }
+        }
+
+        /// <summary>
+        /// Implementation of the "Choose Order for Processing" action (AssignOrderToCourier).
+        /// The function verifies that the courier is available (no active delivery), 
+        /// that the order is available (Open), and creates a new delivery record.
+        /// </summary>
+        /// <param name="requesterId">ID of the requester (Must be the courier)</param>
+        /// <param name="courierId">ID of the courier (Must match requester)</param>
+        /// <param name="orderId">ID of the selected order</param>
+        internal static void AssignOrderToCourier(int requesterId, int courierId, int orderId)
+        {
+            // 1. Permission Check: This action is intended for a courier choosing an order for themselves.
+            // Therefore, the requester must be the courier.
+            if (requesterId != courierId)
+            {
+                throw new System.Security.SecurityException("Access Denied: You cannot assign an order to another courier.");
+            }
+
+            // 2. Basic Entity Verification
+            DO.Courier? courier = s_dal.Courier.Read(courierId);
+            if (courier == null)
+                throw new Exception($"Courier with ID {courierId} was not found.");
+
+            DO.Order? order = s_dal.Order.Read(orderId);
+            if (order == null)
+                throw new Exception($"Order with ID {orderId} was not found.");
+
+            // 3. Critical Check: Is the courier already busy?
+            // We search in the DAL for any delivery associated with this courier that has no EndTime yet.
+            // If one exists, the courier cannot take a new order.
+            var activeDelivery = s_dal.Delivery.ReadAll(d => d.CourierID == courierId && d.EndTime == null).FirstOrDefault();
+
+            if (activeDelivery != null)
+            {
+                // Blocking the possibility of handling two orders simultaneously [cite: 16]
+                throw new Exception("Action Blocked: You are currently handling another active order. You must complete it before choosing a new one.");
+            }
+
+            // 4. Order Status Check
+            // Verify that no other courier snatched this order just now.
+            BO.OrderStatus status = GetOrderStatus(orderId);
+            if (status != BO.OrderStatus.Open)
+            {
+                throw new Exception($"The order is not open for collection (Current Status: {status}). It may have been taken by another courier.");
+            }
+
+            // 5. Create the Delivery Object (DO)
+            DO.Delivery newDelivery = new DO.Delivery
+            {
+                // ID is auto-generated in DAL
+                OrderID = orderId,
+                CourierID = courierId,
+
+                // Set start time according to Simulation Clock
+                StartTime = AdminManager.Now,
+
+                // Initialize end fields to null (not yet finished)
+                EndTime = null,
+                DeliveryEndType = null,
+
+                // Copy the vehicle type from the courier profile to the delivery record
+                // (Essential for future travel time calculations)
+                DeliveryType = courier.DeliveryType,
+
+                // Actual distance will be calculated asynchronously in Stage 7.
+                // For now, initialized to 0 or calculated synchronously if required.
+                ActualDistance = 0
+            };
+
+            // 6. Save to DAL
+            try
+            {
+                s_dal.Delivery.Create(newDelivery);
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Error saving the delivery record to the database.", ex);
+            }
+        }
+
+        /// <summary>
+        /// Retrieves the list of closed deliveries (history) for a specific courier.
+        /// Supports filtering by Order Type and sorting by various fields.
+        /// </summary>
+        /// <param name="requesterId">The ID of the user requesting the list (Must be the specific Courier or Admin).</param>
+        /// <param name="courierId">The ID of the courier whose history is being retrieved.</param>
+        /// <param name="filterType">Optional filter for Order Type (null means no filter).</param>
+        /// <param name="sortBy">Optional sort field (null defaults to sorting by End Status).</param>
+        /// <returns>A collection of BO.ClosedDeliveryInList objects.</returns>
+        internal static IEnumerable<ClosedDeliveryInList> GetClosedDeliveries(int requesterId, int courierId, OrderType? filterField, ClosedDeliveryInListSortBy? sortField)
+        {
+            // 1. Permission Check
+            // A courier can only view their own history. Admin can view anyone's history.
+            if (requesterId != s_dal.Config.AdminID && requesterId != courierId)
+            {
+                throw new System.Security.SecurityException("Access Denied: You cannot view another courier's history.");
+            }
+
+            // 2. Retrieve Data from DAL
+            // Fetch only deliveries that belong to this courier and are already closed (EndTime is not null).
+            var closedDeliveriesDO = s_dal.Delivery.ReadAll(d => d.CourierID == courierId && d.EndTime != null);
+
+            // 3. Projection (DO -> BO)
+            var boDeliveries = from d in closedDeliveriesDO
+                               let order = s_dal.Order.Read(d.OrderID)
+                               // Ensure order exists (Data integrity check)
+                               where order != null
+                               select new BO.ClosedDeliveryInList
+                               {
+                                   DeliveryId = d.Id,
+                                   OrderId = d.OrderID,
+                                   OrderType = (BO.OrderType)order.OrderType,
+                                   Address = order.FullAddress,
+                                   DeliveryType = (BO.DeliveryType)d.DeliveryType,
+                                   ActualDistance = d.ActualDistance, // The distance saved when the delivery was completed
+
+                                   // Calculate total processing time: EndTime - StartTime
+                                   // We are guaranteed EndTime is not null due to the filter in step 2.
+                                   TotalTime = (d.EndTime!.Value - d.StartTime),
+
+                                   // Map the End Status
+                                   DeliveryEndType = (BO.DeliveryEndType)d.DeliveryEndType!
+                               };
+
+            // 4. Filtering
+            // Apply filter only if a specific type was selected.
+            if (filterField != null)
+            {
+                boDeliveries = boDeliveries.Where(d => d.OrderType == filterField);
+            }
+
+            // 5. Sorting
+            // If no sort criterion is provided, default to sorting by Status.
+            if (sortField == null)
+            {
+                return boDeliveries.OrderBy(d => d.DeliveryEndType);
+            }
+
+            // Map the sort enum to the corresponding property
+            switch (sortField)
+            {
+                case BO.ClosedDeliveryInListSortBy.DeliveryId:
+                    return boDeliveries.OrderBy(d => d.DeliveryId);
+
+                case BO.ClosedDeliveryInListSortBy.OrderId:
+                    return boDeliveries.OrderBy(d => d.OrderId);
+
+                case BO.ClosedDeliveryInListSortBy.OrderType:
+                    return boDeliveries.OrderBy(d => d.OrderType);
+
+                case BO.ClosedDeliveryInListSortBy.Address:
+                    return boDeliveries.OrderBy(d => d.Address);
+
+                case BO.ClosedDeliveryInListSortBy.DeliveryType:
+                    return boDeliveries.OrderBy(d => d.DeliveryType);
+
+                case BO.ClosedDeliveryInListSortBy.ActualDistance:
+                    return boDeliveries.OrderBy(d => d.ActualDistance);
+
+                case BO.ClosedDeliveryInListSortBy.TotalTime:
+                    return boDeliveries.OrderBy(d => d.TotalTime);
+
+                case BO.ClosedDeliveryInListSortBy.DeliveryEndType:
+                    return boDeliveries.OrderBy(d => d.DeliveryEndType);
+
+                default:
+                    // Fallback to default sort
+                    return boDeliveries.OrderBy(d => d.DeliveryEndType);
+            }
+        }
+        /// <summary>
+        /// Retrieves a list of open orders available for a specific courier to choose.
+        /// Filters orders by status (Open) and by the courier's personal max distance (Air Distance).
+        /// Calculates actual distance and estimated time based on the courier's vehicle type.
+        /// </summary>
+        /// <param name="requesterId">The ID of the user requesting the list (Must be the specific Courier).</param>
+        /// <param name="courierId">The ID of the courier looking for orders.</param>
+        /// <param name="filterType">Optional filter for Order Type.</param>
+        /// <param name="sortBy">Optional sort field (Default: ScheduleStatus).</param>
+        /// <returns>List of OpenOrderInList objects.</returns>
+        internal static IEnumerable<OpenOrderInList> GetOpenOrdersForCourier(int requesterId, int courierId, OrderType? filterField, OpenOrderInListSortBy? sortField)
+        {
+            // 1. Permission Check
+            // Only the courier themselves can request their "potential orders" list.
+            if (requesterId != courierId)
+            {
+                throw new System.Security.SecurityException("Access Denied: You cannot view available orders for another courier.");
+            }
+
+            // 2. Retrieve Courier Data
+            // We need the courier's MaxDistance and VehicleType for calculations.
+            DO.Courier? courier = s_dal.Courier.Read(courierId);
+            if (courier == null)
+            {
+                throw new Exception($"Courier with ID {courierId} not found.");
+            }
+
+            // If MaxDeliveryDistance is null, we assume there is no limit (Infinite distance).
+            double courierMaxDistance = courier.MaxDeliveryDistance ?? double.MaxValue;
+            BO.DeliveryType vehicleType = (BO.DeliveryType)courier.DeliveryType;
+
+            // 3. Retrieve All Orders
+            IEnumerable<DO.Order> allOrders = s_dal.Order.ReadAll();
+
+            // 4. Projection & Filtering (DO -> BO)
+            // We use a query to filter and calculate complex fields.
+            var openOrdersQuery = from o in allOrders
+                                      // A. Calculate Status first to filter efficiently
+                                  let status = GetOrderStatus(o.Id)
+
+                                  // Filter: Only Open orders (Not handled by anyone yet, not closed)
+                                  where status == BO.OrderStatus.Open
+
+                                  // B. Calculate Air Distance (Required for initial filtering)
+                                  let airDist = CalculateAirDistance(o.Latitude, o.Longitude, s_dal.Config.Latitude, s_dal.Config.Longitude)
+
+                                  // C. Filter by Distance
+                                  // The order must be within the courier's personal max distance relative to the company.
+                                  where airDist <= courierMaxDistance
+
+                                  // D. Calculate Max Delivery Time & Time Left
+                                  let maxTime = GetMaxDeliveryTime(o.OrderDate)
+                                  let timeLeft = GetTimeRemaining(maxTime)
+
+                                  // E. Calculate Actual Distance (Travel Distance)
+                                  // Note: In Stage 4 this is Sync. In Stage 7 this will be Async.
+                                  // We use the helper from DeliveryManager to query external maps (OSRM/Google).
+                                  let actualDist = DeliveryManager.GetActualDistance(s_dal.Config.FullAddress, o.FullAddress, vehicleType)
+
+                                  // F. Calculate Estimated Time (TimeSpan)
+                                  // Logic: Distance / Speed (based on vehicle type)
+                                  let estimatedTime = CalculateTravelTime(actualDist, vehicleType)
+
+                                  select new BO.OpenOrderInList
+                                  {
+                                      CourierId = courierId, // The ID of the courier looking at the list
+                                      OrderId = o.Id,
+                                      OrderType = (BO.OrderType)o.OrderType,
+                                      Attributes = "", // Optional: Custom attributes logic
+                                      Address = o.FullAddress,
+
+                                      // Distance Data
+                                      AirDistance = airDist,
+                                      ActualDistance = actualDist, // Can be null if calculation fails
+
+                                      // Time Data
+                                      ActualEstimatedTime = estimatedTime, // Calculated travel time
+                                      MaxDeliveryTime = maxTime,           // Deadline
+                                      TimeLeft = timeLeft,                 // Time remaining until deadline
+
+                                      // Statuses
+                                      ScheduleStatus = GetScheduleStatus(o.Id) // Late / InRisk / OnTime
+                                  };
+
+            // 5. Apply Optional Filter (OrderType)
+            if (filterField != null)
+            {
+                openOrdersQuery = openOrdersQuery.Where(o => o.OrderType == filterField);
+            }
+
+            // 6. Sorting
+            // Default sort: By ScheduleStatus (Urgency: Late orders first)
+            if (sortField == null)
+            {
+                return openOrdersQuery.OrderBy(o => o.ScheduleStatus);
+            }
+
+            switch (sortField)
+            {
+                case BO.OpenOrderInListSortBy.CourierId:
+                    return openOrdersQuery.OrderBy(o => o.CourierId);
+
+                case BO.OpenOrderInListSortBy.OrderId:
+                    return openOrdersQuery.OrderBy(o => o.OrderId);
+
+                case BO.OpenOrderInListSortBy.OrderType:
+                    return openOrdersQuery.OrderBy(o => o.OrderType);
+
+                case BO.OpenOrderInListSortBy.Address:
+                    return openOrdersQuery.OrderBy(o => o.Address);
+
+                case BO.OpenOrderInListSortBy.AirDistance:
+                    return openOrdersQuery.OrderBy(o => o.AirDistance);
+
+                case BO.OpenOrderInListSortBy.ActualDistance:
+                    return openOrdersQuery.OrderBy(o => o.ActualDistance);
+
+                case BO.OpenOrderInListSortBy.ActualEstimatedTime:
+                    return openOrdersQuery.OrderBy(o => o.ActualEstimatedTime);
+
+                case BO.OpenOrderInListSortBy.ScheduleStatus:
+                    return openOrdersQuery.OrderBy(o => o.ScheduleStatus);
+
+                case BO.OpenOrderInListSortBy.TimeLeft:
+                    return openOrdersQuery.OrderBy(o => o.TimeLeft);
+
+                case BO.OpenOrderInListSortBy.MaxDeliveryTime:
+                    return openOrdersQuery.OrderBy(o => o.MaxDeliveryTime);
+
+                default:
+                    return openOrdersQuery.OrderBy(o => o.ScheduleStatus);
+            }
+        }
+
+        /// <summary>
+        /// Helper method to calculate travel time based on distance and vehicle speed.
+        /// Speeds are retrieved from the configuration.
+        /// </summary>
+        /// <param name="distanceKm">The actual distance in Kilometers.</param>
+        /// <param name="vehicle">The type of vehicle used by the courier.</param>
+        /// <returns>TimeSpan representing the travel duration, or null if distance is missing.</returns>
+        internal static TimeSpan? CalculateTravelTime(double? distanceKm, BO.DeliveryType vehicle)
+        {
+            if (distanceKm == null) return null;
+
+            double speed = 0;
+            // Retrieve average speed from Config based on vehicle type
+            switch (vehicle)
+            {
+                case BO.DeliveryType.Car: speed = s_dal.Config.AverageSpeedCar; break;
+                case BO.DeliveryType.Motorcycle: speed = s_dal.Config.AverageSpeedMotorcycle; break;
+                case BO.DeliveryType.Bicycle: speed = s_dal.Config.AverageSpeedBicycle; break;
+                case BO.DeliveryType.Walking: speed = s_dal.Config.AverageSpeedWalking; break;
+            }
+
+            if (speed <= 0) return null; // Protect against division by zero
+
+            // Logic: Time = Distance / Speed
+            // Result is in Hours
+            double hours = distanceKm.Value / speed;
+
+            // Convert hours to TimeSpan
+            return TimeSpan.FromHours(hours);
+        }
     }
 }

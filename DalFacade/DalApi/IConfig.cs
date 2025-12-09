@@ -50,6 +50,12 @@ public interface IConfig
     /// </summary>
     TimeSpan InactivityRange { get; set; }
 
+    //עשיתי לבד בלי לבדוק עם פנינת
+    double AverageSpeedCar { get; }
+    double AverageSpeedMotorcycle { get; }
+    double AverageSpeedBicycle { get; }
+    double AverageSpeedWalking { get; }
+
 
 
     /// <summary>

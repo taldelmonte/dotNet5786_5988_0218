@@ -45,7 +45,7 @@ namespace Helpers
         }
 
         // Checks if the provided password is strong enough
-        private static void TestStrongPassword(string password)
+        internal static void TestStrongPassword(string password)
         {
             // Password must be at least 8 characters long, contain uppercase, lowercase, and a digit
             const string special = "!@#$%^&*()-_=+[]{}";
@@ -60,7 +60,7 @@ namespace Helpers
         }
 
 
-        private static void TestValidId(int id)
+        internal static void TestValidId(int id)
         {
             if (id <= 0)
                 throw new ArgumentException("Courier ID must be a positive number.");
@@ -79,7 +79,7 @@ namespace Helpers
                 throw new ArgumentException("Invalid ID number (checksum failed).");
         }
         // Validates name format (non-empty, letters and spaces only)
-        private static void TestValidName(string fullName)
+        internal static void TestValidName(string fullName)
         {
             if (string.IsNullOrWhiteSpace(fullName))
                 throw new ArgumentException("Full name is required.");
@@ -96,14 +96,14 @@ namespace Helpers
 
 
         // Validates phone number format (10 digits, starts with '0')
-        private static void TestValidPhone(string phone)
+        internal static void TestValidPhone(string phone)
         {
             if (string.IsNullOrEmpty(phone) || phone.Length != 10 || !phone.All(char.IsDigit) || !phone.StartsWith("0"))
                 throw new ArgumentException("Phone number is invalid.");
         }
 
         // Validates email format
-        private static void TestValidEmail(string email)
+        internal static void TestValidEmail(string email)
         {
             if (string.IsNullOrWhiteSpace(email))
                 throw new ArgumentException("Email is required.");
@@ -139,14 +139,14 @@ namespace Helpers
                 throw new ArgumentException("Email contains invalid characters.");
         }
         // Validates delivery type
-        private static void TestValidDeliveryType(BO.DeliveryType deliveryType)
+        internal static void TestValidDeliveryType(BO.DeliveryType deliveryType)
         {
             if (!Enum.IsDefined(typeof(BO.DeliveryType), deliveryType))
                 throw new ArgumentException("Invalid delivery type.");
         }
 
         // Validates maximum delivery distance
-        private static void TestValidMaxDistance(double? maxDist)
+        internal static void TestValidMaxDistance(double? maxDist)
         {
             if (maxDist <= 0)
                 throw new ArgumentException("Max delivery distance must be a positive number.");
@@ -215,104 +215,7 @@ namespace Helpers
             }
         }
 
-        //// Retrieves a courier by ID
-        //internal static BO.Courier GetCourier(int id)
-        //{
-        //    // Fetch the courier from DAL; throw if not exists
-        //    DO.Courier doCourier = s_dal.Courier.Read(id)
-        //        ?? throw new Exception($"Courier with ID={id} does not exist.");
-
-        //    // Map DO object to BO object
-        //    return new BO.Courier
-        //    {
-        //        Id = doCourier.Id,
-        //        Name = doCourier.FullName,
-        //        Phone = doCourier.Phone,
-        //        Email = doCourier.Email,
-        //        Password = doCourier.Password,
-        //        IsActive = doCourier.IsActive,
-        //        MaxDistance = doCourier.MaxDeliveryDistance,
-        //        DeliveryType = (BO.DeliveryType)doCourier.DeliveryType,
-        //        StartWorkingDate = doCourier.StartWorkDate
-        //    };
-        //}
-
-        //// Returns a list of couriers, with optional filtering and sorting
-        //internal static IEnumerable<BO.CourierInList> GetAllCouriers(int requesterId, bool? isActive = null, BO.CourierSortBy? sortBy = null)
-        //{
-        //    var list = s_dal.Courier.ReadAll();
-
-        //    // Filter by active status if provided
-        //    if (isActive.HasValue)
-        //        list = list.Where(c => c.IsActive == isActive.Value);
-        //    // Map to BO list object
-        //    var result = list.Select(c => new BO.CourierInList
-        //    {
-        //        Id = c.Id,
-        //        Name = c.FullName,
-        //        IsActive = c.IsActive,
-        //        DeliveryType = (BO.DeliveryType)c.DeliveryType,
-        //        StartWorkDate = c.StartWorkDate,
-        //        TotalDeliveredOnTime = 0,
-        //        TotalDeliveredLate = 0,
-        //        OrderInProgressId = null
-        //    });
-
-        //    return result;
-        //}
-
-        //// Updates courier information
-        //internal static void UpdateCourier(BO.Courier boCourier)
-        //{
-        //    // Fetch existing courier; throw if not found
-        //    var doCourierOld = s_dal.Courier.Read(boCourier.Id)
-        //        ?? throw new Exception($"Courier with ID={boCourier.Id} does not exist.");
-
-        //    // Validate format
-        //    TestValidPhone(boCourier.Phone);
-        //    TestValidEmail(boCourier.Email);
-
-        //    // Encrypt password if changed
-        //    if (!string.IsNullOrEmpty(boCourier.Password))
-        //    {
-        //        TestStrongPassword(boCourier.Password);
-        //        boCourier.Password = hashPassword(boCourier.Password);
-        //    }
-
-        //    // Map BO to DO using record "with" syntax
-        //    var doCourierNew = doCourierOld with
-        //    {
-        //        FullName = boCourier.Name,
-        //        Phone = boCourier.Phone,
-        //        Email = boCourier.Email,
-        //        Password = boCourier.Password ?? doCourierOld.Password,
-        //        IsActive = boCourier.IsActive,
-        //        DeliveryType = (DO.DeliveryType)boCourier.DeliveryType,
-        //        StartWorkDate = AdminManager.Now,
-        //        MaxDeliveryDistance = boCourier.MaxDistance
-
-        //    };
-
-        //    // Update in DAL
-        //    s_dal.Courier.Update(doCourierNew);
-        //}
-
-        //// Deletes a courier if there are no active deliveries
-        //internal static void DeleteCourier(int id)
-        //{
-        //    var doCourier = s_dal.Courier.Read(id)
-        //        ?? throw new Exception($"Courier with ID={id} does not exist.");
-
-        //    // Check if courier has active deliveries
-        //    var hasActiveDeliveries = s_dal.Delivery.ReadAll()
-        //        .Any(d => d.CourierID == id && d.DeliveryEndType == null);
-
-        //    if (hasActiveDeliveries)
-        //        throw new Exception("Cannot delete courier with active deliveries.");
-
-        //    // Perform deletion
-        //    s_dal.Courier.Delete(id);
-        //}
+        
 
         /// <summary>
         /// Requests courier details.
@@ -376,26 +279,35 @@ namespace Helpers
                              );
                         BO.ScheduleStatus ScheduleStatus = OrderManager.GetScheduleStatus(orderDo.Id);
 
+                        DateTime expectedDeliveryTime = DeliveryManager.GetExpectedDeliveryTime(activeDeliveryDo.StartTime,
+                            actualDist,
+                            activeDeliveryDo.DeliveryType
+                            );
+
+                        DateTime maxDeliveryTime = OrderManager.GetMaxDeliveryTime(orderDo.OrderDate);
+
+                        TimeSpan timeRemaining = OrderManager.GetTimeRemaining(maxDeliveryTime);
+
 
 
 
                         orderInProgress = new BO.OrderInProgress()
                         {
-                            DeliveryId = 
+                            DeliveryId = activeDeliveryDo.Id,
                             OrderId = orderDo.Id,
-                            OrderType = orderDo.OrderType,
+                            OrderType = (BO.OrderType)orderDo.OrderType,
                             Description= orderDo.Description,
                             AirDistance = airDistance,
                             ActualDistance = actualDist,
                             CustomerName = orderDo.CustomerName,
                             CustomerPhone = orderDo.CustomerPhone,
                             OrderCreated = orderDo.OrderDate,
-                            DeliveryStarted = 
-                            ExpectedDeliveryTime =
-                            MaxDeliveryTime =
+                            DeliveryStarted = activeDeliveryDo.StartTime,
+                            ExpectedDeliveryTime = expectedDeliveryTime,
+                            MaxDeliveryTime = maxDeliveryTime,
                             OrderStatus = derivedStatus,
                             ScheduleStatus = ScheduleStatus,
-                            TimeRemaining = 
+                            TimeRemaining = timeRemaining
 
                         };
                     }
@@ -514,7 +426,7 @@ namespace Helpers
         /// Private helper function for password hashing (SHA256).
         /// Bonus: Encrypted storage in the database.
         /// </summary>
-        private static string hashPassword(string password)
+        internal static string hashPassword(string password)
         {
             using (SHA256 sha256 = SHA256.Create())
             {
@@ -528,7 +440,268 @@ namespace Helpers
             }
         }
 
-    }
+        /// <summary>
+        /// Retrieves a list of couriers with optional filtering and sorting.
+        /// Only accessible by the Admin.
+        /// </summary>
+        /// <param name="requesterId">The ID of the user making the request</param>
+        /// <param name="isActive">Filter by active status (null = no filter)</param>
+        /// <param name="sortBy">Sort criteria</param>
+        /// <returns>Collection of CourierInList objects</returns>
+        internal static IEnumerable<CourierInList> GetCouriersList(int requesterId, bool? isActive, CourierSortBy? sortBy)
+        {
+            // 1. Permission Check: Only Admin can view the full list
+            if (requesterId != s_dal.Config.AdminID)
+            {
+                throw new System.Security.SecurityException("Access Denied: Only Admin can view the couriers list.");
+            }
+
+            // 2. Retrieve all couriers from DAL
+            IEnumerable<DO.Courier> doCouriers = s_dal.Courier.ReadAll();
+
+            // 3. Filter by Active status if provided
+            if (isActive != null)
+            {
+                doCouriers = doCouriers.Where(c => c.IsActive == isActive.Value);
+            }
+
+            // Retrieve Max Delivery Time configuration once (for efficiency)
+            TimeSpan maxSupplyTime = s_dal.Config.MaxDeliveryTime;
+
+            // 4. Projection (Convert DO -> BO)
+            var boCouriers = from doC in doCouriers
+                                 // Get all deliveries for the current courier
+                             let courierDeliveries = s_dal.Delivery.ReadAll(d => d.CourierID == doC.Id)
+
+                             // Filter only successfully DELIVERED orders (ignore cancelled/failed)
+                             // Logic: EndTime exists AND Status is 'Delivered'
+                             let deliveredItems = courierDeliveries.Where(d => d.EndTime != null && d.DeliveryEndType == DO.DeliveryEndType.Delivered)
+
+                             select new BO.CourierInList
+                             {
+                                 Id = doC.Id,
+                                 Name = doC.FullName,
+                                 IsActive = doC.IsActive,
+                                 DeliveryType = (BO.DeliveryType)doC.DeliveryType,
+                                 StartWorkDate = doC.StartWorkDate,
+
+                                 // === Calculation: Total Delivered On Time ===
+                                 // Logic: Delivery Date <= Order Creation Date + Max Supply Time
+                                 TotalDeliveredOnTime = deliveredItems.Count(d =>
+                                 {
+                                     // We must fetch the Order to get the 'OrderDate'
+                                     DO.Order? o = s_dal.Order.Read(d.OrderID);
+
+                                     // Defensive Check: If Order is missing (Data Integrity Issue)
+                                     if (o == null)
+                                     {
+                                         return false; // Skip this item, do not crash.
+
+                                         // --- STRICT MODE (For Reference) ---
+                                         // If you want to enforce strict data integrity, uncomment below:
+                                         // throw new Exception($"Data Integrity Error: Order {d.OrderID} referenced in Delivery {d.Id} does not exist.");
+                                     }
+
+                                     DateTime maxTime = o.OrderDate + maxSupplyTime;
+                                     return d.EndTime <= maxTime; // Check if on time
+                                 }),
+
+                                 // === Calculation: Total Delivered Late ===
+                                 // Logic: Delivery Date > Order Creation Date + Max Supply Time
+                                 TotalDeliveredLate = deliveredItems.Count(d =>
+                                 {
+                                     DO.Order? o = s_dal.Order.Read(d.OrderID);
+
+                                     // Defensive Check
+                                     if (o == null)
+                                     {
+                                         return false;
+                                         // --- STRICT MODE (For Reference) ---
+                                         // throw new Exception($"Data Integrity Error: Order {d.OrderID} referenced in Delivery {d.Id} does not exist.");
+                                     }
+
+                                     DateTime maxTime = o.OrderDate + maxSupplyTime;
+                                     return d.EndTime > maxTime; // Check if late
+                                 }),
+
+                                 // Check if there is an active order (Delivery with no EndTime)
+                                 OrderInProgressId = courierDeliveries.FirstOrDefault(d => d.EndTime == null)?.OrderID
+                             };
+
+            // 5. Sorting
+            if (sortBy != null)
+            {
+                switch (sortBy)
+                {
+                    case BO.CourierSortBy.Name:
+                        boCouriers = boCouriers.OrderBy(c => c.Name);
+                        break;
+
+                    case BO.CourierSortBy.IsActive:
+                        // Sort descending to show Active (true) before Inactive (false)
+                        boCouriers = boCouriers.OrderByDescending(c => c.IsActive);
+                        break;
+
+                    case BO.CourierSortBy.DeliveryType:
+                        boCouriers = boCouriers.OrderBy(c => c.DeliveryType);
+                        break;
+
+                    case BO.CourierSortBy.StartWorkDate:
+                        boCouriers = boCouriers.OrderBy(c => c.StartWorkDate);
+                        break;
+
+                    case BO.CourierSortBy.TotalDeliveredOnTime:
+                        // Descending: Show best performers first
+                        boCouriers = boCouriers.OrderByDescending(c => c.TotalDeliveredOnTime);
+                        break;
+
+                    case BO.CourierSortBy.TotalDeliveredLate:
+                        // Descending: Show worst performers first (management view)
+                        boCouriers = boCouriers.OrderByDescending(c => c.TotalDeliveredLate);
+                        break;
+
+                    case BO.CourierSortBy.Id:
+                    default:
+                        boCouriers = boCouriers.OrderBy(c => c.Id);
+                        break;
+                }
+            }
+            else
+            {
+                // Default sort by ID if no sort criteria provided
+                boCouriers = boCouriers.OrderBy(c => c.Id);
+            }
+
+            return boCouriers;
+        }
+
+        /// <summary>
+        /// Updates existing courier details.
+        /// Handles validation, permissions, and logic for read-only fields.
+        /// </summary>
+        /// <param name="requesterId">The ID of the user requesting the update</param>
+        /// <param name="boCourier">The updated courier object containing new values</param>
+        internal static void UpdateCourier(int requesterId, BO.Courier boCourier)
+        {
+            // 1. Permission Check
+            // Allowed if requester is Admin OR the Courier updating their own profile
+            if (requesterId != s_dal.Config.AdminID && requesterId != boCourier.Id)
+            {
+                throw new System.Security.SecurityException("Access Denied: You can only update your own profile.");
+            }
+
+            // 2. Retrieve Existing Data (DO)
+            // We fetch the 'Old' record to preserve immutable data (like StartDate) and check for changes
+            DO.Courier? doCourierOld = s_dal.Courier.Read(boCourier.Id);
+            if (doCourierOld == null)
+            {
+                throw new Exception($"Courier with ID {boCourier.Id} does not exist.");
+            }
+
+            // 3. Validation (Check formats)
+            TestValidName(boCourier.Name);
+            TestValidPhone(boCourier.Phone);
+            TestValidEmail(boCourier.Email);
+            TestValidMaxDistance(boCourier.MaxDistance);
+
+            // Default to existing distance if null
+            double newMaxDistance = boCourier.MaxDistance ?? doCourierOld.MaxDeliveryDistance ?? 20;
+
+            // 4. Password Logic
+            // Start with the existing password (do not change it by default)
+            string finalPassword = doCourierOld.Password;
+
+            // Only update if the user provided a NEW, non-empty password that is different from the old one
+            if (!string.IsNullOrEmpty(boCourier.Password) && boCourier.Password != doCourierOld.Password)
+            {
+                TestStrongPassword(boCourier.Password); // Validate strength
+                finalPassword = hashPassword(boCourier.Password); // Encrypt
+            }
+
+            // 5. Logic for 'IsActive' (Business Rule)
+            // Only Admin can change the active status. 
+            // If a courier tries to change it, we ignore their input and keep the old status.
+            bool finalIsActive = doCourierOld.IsActive; // Default to old
+            if (requesterId == s_dal.Config.AdminID)
+            {
+                finalIsActive = boCourier.IsActive; // Allow change for Admin
+            }
+
+            // A. Check if the vehicle type has changed (Compare new BO type with old DO type)
+            if (boCourier.DeliveryType != (BO.DeliveryType)doCourierOld.DeliveryType)
+            {
+                // B. If changed, check DAL for any active delivery (EndTime is null) for this courier
+                bool isBusy = s_dal.Delivery.ReadAll(d => d.CourierID == boCourier.Id && d.EndTime == null).Any();
+
+                if (isBusy)
+                {
+                    // If busy, throw exception as changing vehicle type would invalidate travel calculations
+                    throw new Exception("Action Blocked: Cannot change vehicle type while the courier is currently handling an active delivery.");
+                }
+            }
+
+                // 6. Mapping (BO -> DO) using 'with'
+                // We purposely ignore 'StartWorkDate' from the input BO to ensure it remains immutable.
+                // 'TotalDelivered...' and 'CurrentOrder' are BO-only fields, so they don't exist in DO and won't be updated.
+                DO.Courier doCourierNew = doCourierOld with
+            {
+                FullName = boCourier.Name,
+                Phone = boCourier.Phone,
+                Email = boCourier.Email,
+                Password = finalPassword,       // The decided password
+                IsActive = finalIsActive,       // The decided status (Admin logic)
+                DeliveryType = (DO.DeliveryType)boCourier.DeliveryType,
+                MaxDeliveryDistance = newMaxDistance
+                // Note: StartWorkDate is NOT listed here, so 'with' keeps the original value from doCourierOld.
+            };
+
+            // 7. Update in DAL
+            try
+            {
+                s_dal.Courier.Update(doCourierNew);
+            }
+            catch (DO.DalDoesNotExistException ex)
+            {
+                throw new Exception($"Failed to update: Courier {boCourier.Id} not found.", ex);
+            }
+        }
+
+        /// <summary>
+        /// Periodic check to update courier status based on inactivity.
+        /// If a courier hasn't made a delivery within the InactivityRange, they are marked as inactive.
+        /// </summary>
+        internal static void UpdateInactiveCouriers(DateTime oldClock, DateTime newClock)
+        {
+            // Get the inactivity threshold from config (e.g., 30 days)
+            TimeSpan? inactivityRange = s_dal.Config.InactivityRange;
+            if (inactivityRange == null) return; // Feature disabled if null
+
+            // Calculate the cutoff date
+            DateTime cutoffDate = newClock - inactivityRange.Value;
+
+            // Get all ACTIVE couriers
+            var activeCouriers = s_dal.Courier.ReadAll(c => c.IsActive);
+
+            foreach (var courier in activeCouriers)
+            {
+                // Check their last delivery time
+                // We look for the latest 'EndTime' of any delivery by this courier
+                var lastDelivery = s_dal.Delivery.ReadAll(d => d.CourierID == courier.Id && d.EndTime != null)
+                                                 .OrderByDescending(d => d.EndTime)
+                                                 .FirstOrDefault();
+
+                DateTime lastActiveTime = lastDelivery?.EndTime ?? courier.StartWorkDate; // Use start date if no deliveries
+
+                // If the last activity was before the cutoff date, mark as inactive
+                if (lastActiveTime < cutoffDate)
+                {
+                    DO.Courier updatedCourier = courier with { IsActive = false };
+                    s_dal.Courier.Update(updatedCourier);
+                }
+            }
+
+
+        }
 
 
 }

@@ -3,6 +3,7 @@
 namespace BlImplementation;
 using BlApi;
 using BO;
+using DO;
 using Helpers;
 using System.Collections.Generic;
 
@@ -20,58 +21,59 @@ internal class OrderImplementation : IOrder
         return OrderManager.GetOrderStatus(orderId);
     }
 
-    public void AddOrder(int requesterId, Order newOrder)
+    public void AddOrder(int requesterId, BO.Order order)
     {
-        throw new NotImplementedException();
+        OrderManager.AddOrder(requesterId, order);
     }
 
     public void AssignOrderToCourier(int requesterId, int courierId, int orderId)
     {
-        throw new NotImplementedException();
+        OrderManager.AssignOrderToCourier(requesterId, courierId, orderId);
     }
 
     public void CancelOrder(int requesterId, int orderId)
     {
-        throw new NotImplementedException();
+        OrderManager.CancelOrder(requesterId, orderId);
     }
 
     public void CompleteOrderDelivery(int requesterId, int courierId, int deliveryId)
     {
-        throw new NotImplementedException();
+        OrderManager.CompleteOrderDelivery(requesterId, courierId, deliveryId);
     }
 
     public void DeleteOrder(int requesterId, int orderId)
     {
-        throw new NotImplementedException();
+        // Delegate the call to the helper manager
+        OrderManager.DeleteOrder(requesterId, orderId);
     }
 
-    public IEnumerable<ClosedDeliveryInList> GetClosedDeliveries(int requesterId, int courierId, OrderType? filterField = null, ClosedDeliveryInListSortBy? sortField = null)
+    public IEnumerable<ClosedDeliveryInList> GetClosedDeliveries(int requesterId, int courierId, BO.OrderType? filterField = null, ClosedDeliveryInListSortBy? sortField = null)
     {
-        throw new NotImplementedException();
+        return OrderManager.GetClosedDeliveries(requesterId, courierId, filterField, sortField);
     }
 
-    public IEnumerable<OpenOrderInList> GetOpenOrdersForCourier(int requesterId, int courierId, OrderType? filterField = null, OpenOrderInListSortBy? sortField = null)
+    public IEnumerable<OpenOrderInList> GetOpenOrdersForCourier(int requesterId, int courierId, BO.OrderType? filterField = null, OpenOrderInListSortBy? sortField = null)
     {
-        throw new NotImplementedException();
+        return OrderManager.GetOpenOrdersForCourier(requesterId, courierId, filterField, sortField);
     }
 
-    public Order GetOrder(int requesterId, int orderId)
+    public BO.Order GetOrder(int requesterId, int orderId)
     {
-        throw new NotImplementedException();
+        return OrderManager.GetOrder(requesterId, orderId);
     }
 
     public IEnumerable<OrderInList> GetOrders(int requesterId, OrderInListSortBy? filterField = null, object? filterValue = null, OrderInListSortBy? sortField = null)
     {
-        throw new NotImplementedException();
+        return OrderManager.GetOrdersList(requesterId, filterField, filterValue, sortField);
     }
 
     public int[,] GetOrdersSummary(int requesterId)
     {
-        throw new NotImplementedException();
+        return OrderManager.GetOrdersSummary(requesterId);
     }
 
-    public void UpdateOrder(int requesterId, Order order)
+    public void UpdateOrder(int requesterId, BO.Order order)
     {
-        throw new NotImplementedException();
+        OrderManager.UpdateOrder(requesterId, order);
     }
 }

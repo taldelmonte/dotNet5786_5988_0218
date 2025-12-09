@@ -1,4 +1,5 @@
 ﻿using DalApi;
+using DO;
 using System.Globalization;
 using System.Xml.Linq;
 
@@ -99,7 +100,7 @@ namespace Helpers
         /// Private helper method for Geocoding (converting Address to Coordinates).
         /// Uses OSM's Nominatim service.
         /// </summary>
-        private static (double lat, double lon)? GetCoordinates(string address)
+        internal static (double lat, double lon)? GetCoordinates(string address)
         {
             try
             {
@@ -134,5 +135,43 @@ namespace Helpers
             }
         }
 
+        internal static DateTime GetExpectedDeliveryTime(DateTime startTime, double? actualDist, DeliveryType deliveryType)
+        {
+            // Check if actual distance is null
+            if (actualDist == null)
+                // Throwing a generic exception as requested (since custom exceptions are not ready yet)
+                throw new Exception("Cannot calculate expected delivery time: Actual distance is missing (null).");
+
+            double speed = 0;
+
+            // Retrieve the average speed from the configuration based on the vehicle type
+            switch (deliveryType)
+            {
+                case DO.DeliveryType.Car:
+                    speed = s_dal.Config.AverageSpeedCar;
+                    break;
+                case DO.DeliveryType.Motorcycle:
+                    speed = s_dal.Config.AverageSpeedMotorcycle;
+                    break;
+                case DO.DeliveryType.Bicycle:
+                    speed = s_dal.Config.AverageSpeedBicycle;
+                    break;
+                case DO.DeliveryType.Walking:
+                    speed = s_dal.Config.AverageSpeedWalking;
+                    break;
+            }
+
+            // Calculation formula: Time = Distance / Speed
+            if (speed > 0)
+            {
+                double travelHours = actualDist.Value / speed;
+                return startTime.AddHours(travelHours);
+            }
+
+            // Fallback if speed is invalid (0 or negative)
+            // You might want to throw here as well if speed 0 is considered a data error
+            throw new Exception("Cannot calculate expected delivery time: Speed is invalid (0 or less).");
+        
+    }
     }
 }

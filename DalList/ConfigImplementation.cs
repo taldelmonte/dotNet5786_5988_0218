@@ -83,6 +83,11 @@ internal class ConfigImplementation : IConfig
         set => Config.InactivityRange = value;
     }
 
+    public double AverageSpeedCar => Config.AverageSpeedCar;
+    public double AverageSpeedMotorcycle => Config.AverageSpeedMotorcycle;
+    public double AverageSpeedBicycle => Config.AverageSpeedBicycle;
+    public double AverageSpeedWalking => Config.AverageSpeedWalking;
+
     /// <summary>
     /// Resets configuration values to default.
     /// </summary>

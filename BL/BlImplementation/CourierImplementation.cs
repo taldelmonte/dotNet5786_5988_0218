@@ -28,7 +28,7 @@ internal class CourierImplementation : ICourier
 
     public IEnumerable<CourierInList> GetCouriers(int requesterId, bool? isActive = null, CourierSortBy? sortBy = null)
     {
-        throw new NotImplementedException();
+        return CourierManager.GetCouriersList(requesterId, isActive, sortBy);
     }
 
     public UserRole Login(int requesterId, string password)
@@ -41,6 +41,8 @@ internal class CourierImplementation : ICourier
 
     public void UpdateCourier(int requesterId, Courier courier)
     {
-        throw new NotImplementedException();
+        if (requesterId == 0)
+            throw new ArgumentException("User ID must be provided.");
+         CourierManager.UpdateCourier(requesterId, courier);
     }
 }
