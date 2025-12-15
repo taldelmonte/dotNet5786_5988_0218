@@ -61,7 +61,7 @@ public class Order
     /// <summary>
     /// Additional attributes like weight, volume, fragility, etc.
     /// </summary>
-    public string? Attributes { get; set; }
+    public double? Attributes { get; set; }
 
     /// <summary>
     /// Time the order was opened.

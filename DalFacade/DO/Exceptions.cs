@@ -35,8 +35,6 @@ public class DalInvalidOperationException : Exception
     public DalInvalidOperationException(string? message) : base(message) { }
 }
 
-
-
 // Exception thrown when loading or creating an XML file in the DAL fails
 [Serializable]
 public class DalXMLFileLoadCreateException : Exception

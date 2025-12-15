@@ -56,14 +56,14 @@ namespace Helpers
                 || !password.Any(char.IsDigit)
                 || !password.Any(c => special.Contains(c))
 )
-                throw new ArgumentException("Password is not strong enough.");
+                throw new BlWeakPasswordException("Password is not strong enough.");
         }
 
 
         internal static void TestValidId(int id)
         {
             if (id <= 0)
-                throw new ArgumentException("Courier ID must be a positive number.");
+                throw new BlInvalidIdException("Courier ID must be a positive number.");
 
             string idStr = id.ToString().PadLeft(9, '0');
             int sum = 0;
@@ -76,22 +76,22 @@ namespace Helpers
             }
 
             if (sum % 10 != 0)
-                throw new ArgumentException("Invalid ID number (checksum failed).");
+                throw new BlInvalidIdException("Invalid ID number (checksum failed).");
         }
         // Validates name format (non-empty, letters and spaces only)
         internal static void TestValidName(string fullName)
         {
             if (string.IsNullOrWhiteSpace(fullName))
-                throw new ArgumentException("Full name is required.");
+                throw new BlValidationException("Full name is required.");
 
             string[] parts = fullName.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
 
             if (parts.Length < 2)
-                throw new ArgumentException("Full name must contain first and last name.");
+                throw new BlValidationException("Full name must contain first and last name.");
 
             foreach (char c in fullName)
                 if (!char.IsLetter(c) && c != ' ')
-                    throw new ArgumentException("Full name must contain only letters and spaces.");
+                    throw new BlValidationException("Full name must contain only letters and spaces.");
         }
 
 
@@ -99,25 +99,25 @@ namespace Helpers
         internal static void TestValidPhone(string phone)
         {
             if (string.IsNullOrEmpty(phone) || phone.Length != 10 || !phone.All(char.IsDigit) || !phone.StartsWith("0"))
-                throw new ArgumentException("Phone number is invalid.");
+                throw new BlValidationException("Phone number is invalid.");
         }
 
         // Validates email format
         internal static void TestValidEmail(string email)
         {
             if (string.IsNullOrWhiteSpace(email))
-                throw new ArgumentException("Email is required.");
+                throw new BlValidationException("Email is required.");
 
             // Split to local part and domain part
             var parts = email.Split('@');
             if (parts.Length != 2)
-                throw new ArgumentException("Invalid email structure.");
+                throw new BlValidationException("Invalid email structure.");
 
             string local = parts[0];
             string domain = parts[1];
 
             if (string.IsNullOrWhiteSpace(local))
-                throw new ArgumentException("Email must have a user name before @.");
+                throw new BlValidationException("Email must have a user name before @.");
 
             // Allowed domains list
             string[] allowedDomains =
@@ -131,30 +131,28 @@ namespace Helpers
             };
 
             if (!allowedDomains.Contains(domain))
-                throw new ArgumentException($"Email domain '{domain}' is not allowed.");
+                throw new BlValidationException($"Email domain '{domain}' is not allowed.");
 
             // Check basic valid characters (no spaces, no illegal symbols)
             var regex = new System.Text.RegularExpressions.Regex(@"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+$");
             if (!regex.IsMatch(email))
-                throw new ArgumentException("Email contains invalid characters.");
+                throw new BlValidationException("Email contains invalid characters.");
         }
         // Validates delivery type
         internal static void TestValidDeliveryType(BO.DeliveryType deliveryType)
         {
             if (!Enum.IsDefined(typeof(BO.DeliveryType), deliveryType))
-                throw new ArgumentException("Invalid delivery type.");
+                throw new BlValidationException("Invalid delivery type.");
         }
 
         // Validates maximum delivery distance
         internal static void TestValidMaxDistance(double? maxDist)
         {
             if (maxDist <= 0)
-                throw new ArgumentException("Max delivery distance must be a positive number.");
+                throw new BlValidationException("Max delivery distance must be a positive number.");
 
-            double maxCompanyDistance = s_dal.Config.MaxRange ?? 20;
-
-            if (maxDist > maxCompanyDistance)
-                throw new ArgumentException($"Max delivery distance exceeds system limit: {maxCompanyDistance} km");
+            if (maxDist > s_dal.Config.MaxRange)
+                throw new BlValidationException($"Max delivery distance exceeds system limit: {s_dal.Config.MaxRange} km");
         }
 
 
@@ -166,14 +164,13 @@ namespace Helpers
             // Check if the requester is the Admin
             // Only the Admin is authorized to add new couriers
             if (requesterId != s_dal.Config.AdminID)
-                throw new UnauthorizedAccessException("Only Admin can add new couriers.");
+                throw new BlSecurityException("Only Admin can add new couriers.");
 
             // Assign an initial password if not provided
             if (string.IsNullOrEmpty(boCourier.Password))
                 boCourier.Password = GenerateInitialPassword();
 
             // === VALIDATION ===
-
             TestValidId(boCourier.Id);
             TestStrongPassword(boCourier.Password);
             TestValidName(boCourier.Name);
@@ -184,7 +181,7 @@ namespace Helpers
 
             if (!boCourier.MaxDistance.HasValue)
             {
-                boCourier.MaxDistance = 20;
+                boCourier.MaxDistance = s_dal.Config.MaxRange;
             }
 
             // Encrypt the password before storing
@@ -209,13 +206,13 @@ namespace Helpers
             {
                 s_dal.Courier.Create(doCourier);
             }
-            catch (Exception ex)
+            catch (DO.DalAlreadyExistsException ex)
             {
-                throw new Exception($"Courier with ID={boCourier.Id} already exists", ex);
+                throw new BlAlreadyExistsException($"Courier with ID={boCourier.Id} already exists", ex);
             }
         }
 
-        
+
 
         /// <summary>
         /// Requests courier details.
@@ -230,14 +227,14 @@ namespace Helpers
             // Only the Admin or the Courier themselves can view these details.
             if (requesterId != s_dal.Config.AdminID && requesterId != courierId)
             {
-                throw new System.Security.SecurityException("Access Denied: You do not have permission to view this courier's profile.");
+                throw new BlSecurityException("Access Denied: You do not have permission to view this courier's profile.");
             }
 
             // 1. Attempt to retrieve the Data Object (DO)
             DO.Courier? doCourier = s_dal.Courier.Read(courierId);
             if (doCourier == null)
             {
-                throw new Exception($"Courier with ID {courierId} does not exist");
+                throw new BlDoesNotExistException($"Courier with ID {courierId} does not exist");
             }
 
             // 2. Statistical calculation using LINQ (Using Let/Count as required in BL)
@@ -257,64 +254,55 @@ namespace Helpers
 
             if (activeDeliveryDo != null)
             {
-                // If there is an active delivery, build its logical object
-                try
-                {
-                    DO.Order? orderDo = s_dal.Order.Read(activeDeliveryDo.OrderID);
+                //Build its logical object
+                DO.Order? orderDo = s_dal.Order.Read(activeDeliveryDo.OrderID);
 
-                    if (orderDo != null)
+                if (orderDo != null)
+                {
+                    // A. Get dynamic status from OrderManager
+                    BO.OrderStatus derivedStatus = OrderManager.GetOrderStatus(orderDo.Id);
+                    double airDistance = OrderManager.CalculateAirDistance(
+                        orderDo.Latitude,
+                        orderDo.Longitude,
+                        s_dal.Config.Latitude,
+                        s_dal.Config.Longitude
+                        );
+                    double? actualDist = DeliveryManager.GetActualDistance(
+                        s_dal.Config.FullAddress,
+                        orderDo.FullAddress,
+                        (BO.DeliveryType)doCourier.DeliveryType
+                         );
+                    BO.ScheduleStatus ScheduleStatus = OrderManager.GetScheduleStatus(orderDo.Id);
+
+                    DateTime expectedDeliveryTime = DeliveryManager.GetExpectedDeliveryTime(activeDeliveryDo.StartTime,
+                        actualDist,
+                        activeDeliveryDo.DeliveryType
+                        );
+
+                    DateTime maxDeliveryTime = OrderManager.GetMaxDeliveryTime(orderDo.OrderDate);
+
+                    TimeSpan timeRemaining = OrderManager.GetTimeRemaining(maxDeliveryTime);
+
+
+                    orderInProgress = new BO.OrderInProgress()
                     {
-                        // A. Get dynamic status from OrderManager
-                        BO.OrderStatus derivedStatus = OrderManager.GetOrderStatus(orderDo.Id);
-                        double airDistance = OrderManager.CalculateAirDistance(
-                            orderDo.Latitude,
-                            orderDo.Longitude,
-                            s_dal.Config.Latitude,
-                            s_dal.Config.Longitude
-                            );
-                        double? actualDist = DeliveryManager.GetActualDistance(
-                            s_dal.Config.FullAddress,
-                            orderDo.FullAddress,
-                            (BO.DeliveryType)doCourier.DeliveryType
-                             );
-                        BO.ScheduleStatus ScheduleStatus = OrderManager.GetScheduleStatus(orderDo.Id);
+                        DeliveryId = activeDeliveryDo.Id,
+                        OrderId = orderDo.Id,
+                        OrderType = (BO.OrderType)orderDo.OrderType,
+                        Description = orderDo.Description,
+                        AirDistance = airDistance,
+                        ActualDistance = actualDist,
+                        CustomerName = orderDo.CustomerName,
+                        CustomerPhone = orderDo.CustomerPhone,
+                        OrderCreated = orderDo.OrderDate,
+                        DeliveryStarted = activeDeliveryDo.StartTime,
+                        ExpectedDeliveryTime = expectedDeliveryTime,
+                        MaxDeliveryTime = maxDeliveryTime,
+                        OrderStatus = derivedStatus,
+                        ScheduleStatus = ScheduleStatus,
+                        TimeRemaining = timeRemaining
 
-                        DateTime expectedDeliveryTime = DeliveryManager.GetExpectedDeliveryTime(activeDeliveryDo.StartTime,
-                            actualDist,
-                            activeDeliveryDo.DeliveryType
-                            );
-
-                        DateTime maxDeliveryTime = OrderManager.GetMaxDeliveryTime(orderDo.OrderDate);
-
-                        TimeSpan timeRemaining = OrderManager.GetTimeRemaining(maxDeliveryTime);
-
-
-
-
-                        orderInProgress = new BO.OrderInProgress()
-                        {
-                            DeliveryId = activeDeliveryDo.Id,
-                            OrderId = orderDo.Id,
-                            OrderType = (BO.OrderType)orderDo.OrderType,
-                            Description= orderDo.Description,
-                            AirDistance = airDistance,
-                            ActualDistance = actualDist,
-                            CustomerName = orderDo.CustomerName,
-                            CustomerPhone = orderDo.CustomerPhone,
-                            OrderCreated = orderDo.OrderDate,
-                            DeliveryStarted = activeDeliveryDo.StartTime,
-                            ExpectedDeliveryTime = expectedDeliveryTime,
-                            MaxDeliveryTime = maxDeliveryTime,
-                            OrderStatus = derivedStatus,
-                            ScheduleStatus = ScheduleStatus,
-                            TimeRemaining = timeRemaining
-
-                        };
-                    }
-                }
-                catch (DO.DalDoesNotExistException)
-                {
-                    // Ignore inconsistencies if data is momentarily out of sync
+                    };
                 }
             }
 
@@ -348,7 +336,7 @@ namespace Helpers
             if (requesterId != s_dal.Config.AdminID)
             {
                 // You might need to define BlNoPermissionException or use a generic one
-                throw new System.Security.SecurityException("Access Denied: Only an admin can delete a courier.");
+                throw new BlSecurityException("Access Denied: Only an admin can delete a courier.");
             }
 
             // 2. Logical Check: Can the courier be deleted?
@@ -358,7 +346,7 @@ namespace Helpers
 
             if (hasDeliveries)
             {
-                throw new Exception("Cannot delete a courier who is handling or has handled orders.");
+                throw new BlConstraintViolationException("Cannot delete a courier who is handling or has handled orders.");
             }
 
             // 3. Perform Deletion in DAL
@@ -368,14 +356,14 @@ namespace Helpers
             }
             catch (DO.DalDoesNotExistException ex)
             {
-                throw new Exception($"Courier with ID {courierId} does not exist.", ex);
+                throw new BlDoesNotExistException($"Courier with ID {courierId} does not exist.", ex);
             }
         }
 
         internal static UserRole LoginHelper(int requesterId, string password)
         {
             if (string.IsNullOrEmpty(password))
-                throw new Exception("Password cannot be empty");
+                throw new BlValidationException("Password cannot be empty");
 
             // Stage A: Check if the user is a manager
             // According to the documents, the manager's ID is stored in the configuration
@@ -394,7 +382,7 @@ namespace Helpers
                 }
                 else
                 {
-                    throw new Exception("Incorrect password for Manager");
+                    throw new BlAuthenticationException("Incorrect password for Manager");
                 }
             }
 
@@ -403,8 +391,6 @@ namespace Helpers
 
             if (doCourier != null)
             {
-
-
                 // 2. Check password
                 string inputHash = hashPassword(password);
                 if (doCourier.Password == inputHash)
@@ -413,12 +399,11 @@ namespace Helpers
                 }
                 else
                 {
-                    throw new Exception("Incorrect password for Courier");
+                    throw new BlAuthenticationException("Incorrect password for Courier");
                 }
             }
-
             // Stage C: If we reached here - the user was not found as a manager nor as a courier
-            throw new Exception($"User with ID {requesterId} does not exist in the system");
+            throw new BlAuthenticationException($"User with ID {requesterId} does not exist in the system");
 
 
         }
@@ -453,7 +438,7 @@ namespace Helpers
             // 1. Permission Check: Only Admin can view the full list
             if (requesterId != s_dal.Config.AdminID)
             {
-                throw new System.Security.SecurityException("Access Denied: Only Admin can view the couriers list.");
+                throw new BlSecurityException("Access Denied: Only Admin can view the couriers list.");
             }
 
             // 2. Retrieve all couriers from DAL
@@ -495,11 +480,9 @@ namespace Helpers
                                      // Defensive Check: If Order is missing (Data Integrity Issue)
                                      if (o == null)
                                      {
-                                         return false; // Skip this item, do not crash.
-
                                          // --- STRICT MODE (For Reference) ---
                                          // If you want to enforce strict data integrity, uncomment below:
-                                         // throw new Exception($"Data Integrity Error: Order {d.OrderID} referenced in Delivery {d.Id} does not exist.");
+                                         throw new BlDataConsistencyException($"Data Integrity Error: Order {d.OrderID} referenced in Delivery {d.Id} does not exist.");
                                      }
 
                                      DateTime maxTime = o.OrderDate + maxSupplyTime;
@@ -515,9 +498,8 @@ namespace Helpers
                                      // Defensive Check
                                      if (o == null)
                                      {
-                                         return false;
                                          // --- STRICT MODE (For Reference) ---
-                                         // throw new Exception($"Data Integrity Error: Order {d.OrderID} referenced in Delivery {d.Id} does not exist.");
+                                         throw new BlDataConsistencyException($"Data Integrity Error: Order {d.OrderID} referenced in Delivery {d.Id} does not exist.");
                                      }
 
                                      DateTime maxTime = o.OrderDate + maxSupplyTime;
@@ -587,7 +569,7 @@ namespace Helpers
             // Allowed if requester is Admin OR the Courier updating their own profile
             if (requesterId != s_dal.Config.AdminID && requesterId != boCourier.Id)
             {
-                throw new System.Security.SecurityException("Access Denied: You can only update your own profile.");
+                throw new BlSecurityException("Access Denied: You can only update your own profile.");
             }
 
             // 2. Retrieve Existing Data (DO)
@@ -595,7 +577,7 @@ namespace Helpers
             DO.Courier? doCourierOld = s_dal.Courier.Read(boCourier.Id);
             if (doCourierOld == null)
             {
-                throw new Exception($"Courier with ID {boCourier.Id} does not exist.");
+                throw new BlDoesNotExistException($"Courier with ID {boCourier.Id} does not exist.");
             }
 
             // 3. Validation (Check formats)
@@ -605,18 +587,30 @@ namespace Helpers
             TestValidMaxDistance(boCourier.MaxDistance);
 
             // Default to existing distance if null
-            double newMaxDistance = boCourier.MaxDistance ?? doCourierOld.MaxDeliveryDistance ?? 20;
+            double newMaxDistance = (double)(boCourier.MaxDistance ?? doCourierOld.MaxDeliveryDistance ?? s_dal.Config.MaxRange);
+
 
             // 4. Password Logic
             // Start with the existing password (do not change it by default)
             string finalPassword = doCourierOld.Password;
 
-            // Only update if the user provided a NEW, non-empty password that is different from the old one
-            if (!string.IsNullOrEmpty(boCourier.Password) && boCourier.Password != doCourierOld.Password)
+            // Only proceed if the user entered a value in the password field
+            if (!string.IsNullOrEmpty(boCourier.Password))
             {
-                TestStrongPassword(boCourier.Password); // Validate strength
-                finalPassword = hashPassword(boCourier.Password); // Encrypt
+                // Calculate the hash of the new input to compare with the stored hash
+                string newPassHash = hashPassword(boCourier.Password);
+
+                // Only update if the password is logically DIFFERENT from the old one
+                if (newPassHash != doCourierOld.Password)
+                {
+                    // Validate strength on the PLAIN TEXT (Original input)
+                    TestStrongPassword(boCourier.Password);
+
+                    // Set the final password to the encrypted version
+                    finalPassword = newPassHash;
+                }
             }
+
 
             // 5. Logic for 'IsActive' (Business Rule)
             // Only Admin can change the active status. 
@@ -636,14 +630,14 @@ namespace Helpers
                 if (isBusy)
                 {
                     // If busy, throw exception as changing vehicle type would invalidate travel calculations
-                    throw new Exception("Action Blocked: Cannot change vehicle type while the courier is currently handling an active delivery.");
+                    throw new BlInvalidOperationException("Action Blocked: Cannot change vehicle type while the courier is currently handling an active delivery.");
                 }
             }
 
-                // 6. Mapping (BO -> DO) using 'with'
-                // We purposely ignore 'StartWorkDate' from the input BO to ensure it remains immutable.
-                // 'TotalDelivered...' and 'CurrentOrder' are BO-only fields, so they don't exist in DO and won't be updated.
-                DO.Courier doCourierNew = doCourierOld with
+            // 6. Mapping (BO -> DO) using 'with'
+            // We purposely ignore 'StartWorkDate' from the input BO to ensure it remains immutable.
+            // 'TotalDelivered...' and 'CurrentOrder' are BO-only fields, so they don't exist in DO and won't be updated.
+            DO.Courier doCourierNew = doCourierOld with
             {
                 FullName = boCourier.Name,
                 Phone = boCourier.Phone,
@@ -662,7 +656,7 @@ namespace Helpers
             }
             catch (DO.DalDoesNotExistException ex)
             {
-                throw new Exception($"Failed to update: Courier {boCourier.Id} not found.", ex);
+                throw new BlDoesNotExistException($"Failed to update: Courier {boCourier.Id} not found.", ex);
             }
         }
 
@@ -674,7 +668,6 @@ namespace Helpers
         {
             // Get the inactivity threshold from config (e.g., 30 days)
             TimeSpan? inactivityRange = s_dal.Config.InactivityRange;
-            if (inactivityRange == null) return; // Feature disabled if null
 
             // Calculate the cutoff date
             DateTime cutoffDate = newClock - inactivityRange.Value;
@@ -699,10 +692,7 @@ namespace Helpers
                     s_dal.Courier.Update(updatedCourier);
                 }
             }
-
-
         }
-
-
+    }
 }
 

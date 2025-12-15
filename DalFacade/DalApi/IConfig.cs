@@ -50,13 +50,25 @@ public interface IConfig
     /// </summary>
     TimeSpan InactivityRange { get; set; }
 
-    //עשיתי לבד בלי לבדוק עם פנינת
+    /// <summary>
+    /// Average speed of a car (in km/h).
+    /// </summary>
     double AverageSpeedCar { get; }
+
+    /// <summary>
+    /// Average speed of a motorcycle (in km/h).
+    /// </summary>
     double AverageSpeedMotorcycle { get; }
+    
+    /// <summary>
+    /// Average speed of a bicycle (in km/h).
+    /// </summary>
     double AverageSpeedBicycle { get; }
+
+    /// <summary>
+    /// Average walking speed (in km/h).
+    /// </summary>
     double AverageSpeedWalking { get; }
-
-
 
     /// <summary>
     /// Resets configuration to default values.

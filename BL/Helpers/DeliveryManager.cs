@@ -1,4 +1,5 @@
-﻿using DalApi;
+﻿using BO;
+using DalApi;
 using DO;
 using System.Globalization;
 using System.Xml.Linq;
@@ -129,7 +130,7 @@ namespace Helpers
 
                 return (lat, lon);
             }
-            catch
+            catch (Exception)
             {
                 return null;
             }
@@ -140,7 +141,7 @@ namespace Helpers
             // Check if actual distance is null
             if (actualDist == null)
                 // Throwing a generic exception as requested (since custom exceptions are not ready yet)
-                throw new Exception("Cannot calculate expected delivery time: Actual distance is missing (null).");
+                throw new BlCalculationException("Cannot calculate expected delivery time: Actual distance is missing (null).");
 
             double speed = 0;
 
@@ -170,8 +171,7 @@ namespace Helpers
 
             // Fallback if speed is invalid (0 or negative)
             // You might want to throw here as well if speed 0 is considered a data error
-            throw new Exception("Cannot calculate expected delivery time: Speed is invalid (0 or less).");
-        
-    }
+            throw new BlCalculationException("Cannot calculate expected delivery time: Speed is invalid (0 or less).");
+        }
     }
 }

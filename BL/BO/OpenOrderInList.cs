@@ -31,7 +31,7 @@ public class OpenOrderInList
     /// Mandatory properties like volume, weight, fragile, etc.
     /// Source: DO.Order
     /// </summary>
-    public string? Attributes { get; init; }
+    public double? Attributes { get; init; }
 
     /// <summary>
     /// Full address of the order.

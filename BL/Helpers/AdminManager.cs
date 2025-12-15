@@ -1,4 +1,5 @@
 ﻿//using BO;
+using BO;
 using System.Runtime.CompilerServices;
 
 namespace Helpers;
@@ -161,7 +162,7 @@ internal static class AdminManager //stage 4
     public static void ThrowOnSimulatorIsRunning()
     {
         if (s_thread is not null)
-            throw new Exception("Cannot perform the operation since Simulator is running");
+            throw new BlInvalidOperationException("Cannot perform the operation since Simulator is running");
     }
 
     [MethodImpl(MethodImplOptions.Synchronized)] //stage 7                                                 
