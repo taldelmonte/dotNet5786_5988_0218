@@ -276,7 +276,7 @@ namespace Helpers
 
                     DateTime expectedDeliveryTime = DeliveryManager.GetExpectedDeliveryTime(activeDeliveryDo.StartTime,
                         actualDist,
-                        activeDeliveryDo.DeliveryType
+                        (BO.DeliveryType)(int)activeDeliveryDo.DeliveryType
                         );
 
                     DateTime maxDeliveryTime = OrderManager.GetMaxDeliveryTime(orderDo.OrderDate);
@@ -284,8 +284,7 @@ namespace Helpers
                     TimeSpan timeRemaining = OrderManager.GetTimeRemaining(maxDeliveryTime);
 
 
-                    orderInProgress = new BO.OrderInProgress()
-                    {
+                    orderInProgress = new BO.OrderInProgress()                    {
                         DeliveryId = activeDeliveryDo.Id,
                         OrderId = orderDo.Id,
                         OrderType = (BO.OrderType)orderDo.OrderType,
