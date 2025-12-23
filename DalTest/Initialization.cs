@@ -2,7 +2,8 @@
 namespace DalTest;
 using DalApi;
 using DO;
-
+using System.Security.Cryptography;
+using System.Text;
 
 public static class Initialization
 {
@@ -36,9 +37,9 @@ public static class Initialization
         .ToArray();
         string[] passwords =
         {
-        "pass123", "123pass", "qwerty", "abcdef", "password1", "secret", "abcd1234",
-        "letmein", "secure1", "12345678", "mypassword", "test1234", "hello123",
-        "user2024", "pass4321", "code9999", "keylock1", "trustme", "pass007", "agent47"
+        "Pass123!", "Pass123!", "Qwerty!1", "Abcdef1!", "Password1!", "Secret1!", "Abcd1234!",
+        "Letmein1!", "Secure1!", "12345678A!", "Mypass1!", "Test1234!", "Hello123!",
+        "User2024!", "Pass4321!", "Code9999!", "Keylock1!", "Trustme1!", "Pass007!", "Agent47!"
         };
         DeliveryType[] deliveryTypes = { DeliveryType.Car, DeliveryType.Motorcycle, DeliveryType.Bicycle, DeliveryType.Walking };
 
@@ -82,6 +83,8 @@ public static class Initialization
             // Find index of the current courierName to get corresponding email and password
             int index = Array.IndexOf(courierNames, courierName);
 
+            string encryptedPassword = hashPassword(passwords[index]);
+
             // Create the courier object
             Courier c = new Courier
             (
@@ -89,7 +92,7 @@ public static class Initialization
                 FullName: courierNames[index],
                 Phone: $"05{s_rand.Next(10000000, 99999999)}", // random phone
                 Email: emails[index],
-                Password: passwords[index!],
+                Password: encryptedPassword,
                 IsActive: isActive, // random boolean
                 MaxDeliveryDistance: maxDistance,
                 DeliveryType: deliveryType,
@@ -354,6 +357,24 @@ public static class Initialization
         // Safe removal after the loop
         foreach (var o in toRemove)
             orders.Remove(o);
+    }
+
+    /// <summary>
+    /// Private helper function for password hashing (SHA256).
+    /// Bonus: Encrypted storage in the database.
+    /// </summary>
+    internal static string hashPassword(string password)
+    {
+        using (SHA256 sha256 = SHA256.Create())
+        {
+            byte[] bytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(password));
+            StringBuilder builder = new StringBuilder();
+            for (int i = 0; i < bytes.Length; i++)
+            {
+                builder.Append(bytes[i].ToString("x2"));
+            }
+            return builder.ToString();
+        }
     }
 
 

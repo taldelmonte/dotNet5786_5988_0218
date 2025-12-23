@@ -25,7 +25,7 @@ internal static class Config
     internal static DateTime Clock { get; set; } = DateTime.Now;
 
     // Admin credentials
-    internal static int AdminID { get; set; } = 0;
+    internal static int AdminID { get; set; } = 325710218;
     internal static string AdminPassword { get; set; } = "";
 
     // Default delivery address and location
@@ -63,7 +63,7 @@ internal static class Config
         // Reset system variables
         Clock = DateTime.Now;
 
-        AdminID = 0;
+        AdminID = 325710218;
         AdminPassword = "";
 
         FullAddress = "HaMasger St 20, Tel Aviv-Yafo, Israel";

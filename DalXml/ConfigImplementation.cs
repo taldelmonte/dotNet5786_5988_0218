@@ -101,6 +101,42 @@ internal class ConfigImplementation : IConfig
     {
         Config.Reset();
     }
+
+    /// <summary>
+    /// Average speed for Car (km/h).
+    /// </summary>
+    public double AverageSpeedCar
+    {
+        get => Config.AverageSpeedCar;
+        set => Config.AverageSpeedCar = value;
+    }
+
+    /// <summary>
+    /// Average speed for Motorcycle (km/h).
+    /// </summary>
+    public double AverageSpeedMotorcycle
+    {
+        get => Config.AverageSpeedMotorcycle;
+        set => Config.AverageSpeedMotorcycle = value;
+    }
+
+    /// <summary>
+    /// Average speed for Bicycle (km/h).
+    /// </summary>
+    public double AverageSpeedBicycle
+    {
+        get => Config.AverageSpeedBicycle;
+        set => Config.AverageSpeedBicycle = value;
+    }
+
+    /// <summary>
+    /// Average speed for Walking (km/h).
+    /// </summary>
+    public double AverageSpeedWalking
+    {
+        get => Config.AverageSpeedWalking;
+        set => Config.AverageSpeedWalking = value;
+    }
 }
 
 

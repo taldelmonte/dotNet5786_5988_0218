@@ -79,4 +79,9 @@ public interface IOrder
                                                             BO.OrderType? filterField = null,
                                                            BO.OpenOrderInListSortBy? sortField = null);
 
+    // Retrieves the current status of a specific order
+    // Parameters: orderId - ID of the order to check
+    // Returns: The current status of the order (BO.OrderStatus)
+    BO.OrderStatus GetOrderStatus(int orderId);
+
 }

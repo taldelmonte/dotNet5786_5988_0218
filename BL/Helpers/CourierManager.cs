@@ -276,7 +276,7 @@ namespace Helpers
 
                     DateTime expectedDeliveryTime = DeliveryManager.GetExpectedDeliveryTime(activeDeliveryDo.StartTime,
                         actualDist,
-                        (BO.DeliveryType)(int)activeDeliveryDo.DeliveryType
+                       activeDeliveryDo.DeliveryType
                         );
 
                     DateTime maxDeliveryTime = OrderManager.GetMaxDeliveryTime(orderDo.OrderDate);

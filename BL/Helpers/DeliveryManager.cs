@@ -136,7 +136,7 @@ namespace Helpers
             }
         }
 
-        internal static DateTime GetExpectedDeliveryTime(DateTime startTime, double? actualDist, DeliveryType deliveryType)
+        internal static DateTime GetExpectedDeliveryTime(DateTime startTime, double? actualDist, DO.DeliveryType deliveryType)
         {
             // Check if actual distance is null
             if (actualDist == null)
