@@ -38,4 +38,12 @@ public interface IAdmin
     /// </summary>
     /// <param name="config">BO.Config object with updated configuration values.</param>
     void SetConfig(BO.Config config);
+
+    #region Stage 5
+    void AddConfigObserver(Action configObserver); //stage 5
+    void RemoveConfigObserver(Action configObserver); //stage 5
+    void AddClockObserver(Action clockObserver); //stage 5
+    void RemoveClockObserver(Action clockObserver); //stage 5
+    #endregion Stage 5
+
 }

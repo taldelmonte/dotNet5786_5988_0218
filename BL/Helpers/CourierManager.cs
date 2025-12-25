@@ -12,6 +12,9 @@ namespace Helpers
     internal static class CourierManager
     {
         private static IDal s_dal = Factory.Get; //stage 4
+        internal static ObserverManager Observers = new(); //stage 5 
+
+
         // ----- PRIVATE HELPER METHODS -----
 
         // Generates an initial password for a new courier
@@ -209,7 +212,9 @@ namespace Helpers
             catch (DO.DalAlreadyExistsException ex)
             {
                 throw new BlAlreadyExistsException($"Courier with ID={boCourier.Id} already exists", ex);
+
             }
+            Observers.NotifyListUpdated(); //stage 5 - Update List View
         }
 
 
@@ -357,6 +362,9 @@ namespace Helpers
             {
                 throw new BlDoesNotExistException($"Courier with ID {courierId} does not exist.", ex);
             }
+
+            Observers.NotifyItemUpdated(courierId); //stage 5 - Update specific item view
+            Observers.NotifyListUpdated(); //stage 5 - Update List view
         }
 
         internal static UserRole LoginHelper(int requesterId, string password)
@@ -657,6 +665,9 @@ namespace Helpers
             {
                 throw new BlDoesNotExistException($"Failed to update: Courier {boCourier.Id} not found.", ex);
             }
+
+            Observers.NotifyItemUpdated(boCourier.Id); //stage 5 - Update specific item view
+            Observers.NotifyListUpdated(); //stage 5 - Update List view
         }
 
         /// <summary>
@@ -673,6 +684,7 @@ namespace Helpers
 
             // Get all ACTIVE couriers
             var activeCouriers = s_dal.Courier.ReadAll(c => c.IsActive);
+            bool anyUpdated = false; //stage 5
 
             foreach (var courier in activeCouriers)
             {
@@ -687,10 +699,14 @@ namespace Helpers
                 // If the last activity was before the cutoff date, mark as inactive
                 if (lastActiveTime < cutoffDate)
                 {
+                    anyUpdated = true; //stage 5
                     DO.Courier updatedCourier = courier with { IsActive = false };
                     s_dal.Courier.Update(updatedCourier);
+                    Observers.NotifyItemUpdated(courier.Id); //stage 5 - Notify about specific courier change
                 }
             }
+            if (anyUpdated) //stage 5
+                Observers.NotifyListUpdated(); //stage 5 - Notify list changed
         }
     }
 }

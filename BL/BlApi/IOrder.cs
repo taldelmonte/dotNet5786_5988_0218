@@ -5,7 +5,7 @@ namespace BlApi;
 /// <summary>
 /// Logical service interface for managing orders.
 /// </summary>
-public interface IOrder
+public interface IOrder : IObservable
 {
     // Get summary counts of orders by status and schedule status
     // Parameters: requesterId - ID of the user requesting the summary

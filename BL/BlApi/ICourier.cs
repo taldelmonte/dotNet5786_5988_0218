@@ -2,7 +2,7 @@
 
 namespace BlApi;
 
-public interface ICourier
+public interface ICourier : IObservable
 {  // Login to the system
    // Parameters: username and password
    // Returns: the role of the user (Admin or Courier)

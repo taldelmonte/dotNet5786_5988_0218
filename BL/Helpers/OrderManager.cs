@@ -9,6 +9,8 @@ namespace Helpers
     internal static class OrderManager
     {
         private static IDal s_dal = Factory.Get; //stage 4
+        internal static ObserverManager Observers = new(); //stage 5 
+
 
         /// <summary>
         /// Helper method to calculate the Order Status (Approved, Associated, OnTheWay, Delivered).
@@ -705,6 +707,8 @@ namespace Helpers
                     s_dal.Delivery.Update(updatedDelivery);
                 }
             }
+            Observers.NotifyItemUpdated(boOrder.Id); //stage 5
+            Observers.NotifyListUpdated(); //stage 5
         }
 
         /// <summary>
@@ -791,6 +795,8 @@ namespace Helpers
 
                 s_dal.Delivery.Update(updatedDelivery);
             }
+            Observers.NotifyItemUpdated(orderId); //stage 5
+            Observers.NotifyListUpdated(); //stage 5
         }
 
         /// <summary>
@@ -892,6 +898,7 @@ namespace Helpers
                 // Wrap DAL exceptions in a generic logical exception or rethrow
                 throw new Exception("Failed to save the order in the database.", ex);
             }
+            Observers.NotifyListUpdated(); //stage 5
         }
 
         /// <summary>
@@ -945,6 +952,8 @@ namespace Helpers
             {
                 throw new Exception($"Failed to update delivery {deliveryId}.", ex);
             }
+            Observers.NotifyItemUpdated(delivery.OrderID); //stage 5 - Notify Order changed (Delivered)
+            Observers.NotifyListUpdated(); //stage 5
         }
 
         /// <summary>
@@ -1028,6 +1037,8 @@ namespace Helpers
             {
                 throw new Exception("Error saving the delivery record to the database.", ex);
             }
+            Observers.NotifyItemUpdated(orderId); //stage 5 - Notify Order changed (InProgress)
+            Observers.NotifyListUpdated(); //stage 5
         }
 
         /// <summary>
