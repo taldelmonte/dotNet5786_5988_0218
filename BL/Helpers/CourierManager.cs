@@ -488,7 +488,8 @@ namespace Helpers
                                      if (o == null)
                                      {
                                          // --- STRICT MODE (For Reference) ---
-                                         // If you want to enforce strict data integrity, uncomment below:
+                                         // If you want to enforce strict data integrity, un
+                                         // below:
                                          throw new BlDataConsistencyException($"Data Integrity Error: Order {d.OrderID} referenced in Delivery {d.Id} does not exist.");
                                      }
 

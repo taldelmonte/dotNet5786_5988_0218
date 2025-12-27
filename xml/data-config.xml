@@ -1,9 +1,9 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <config>
-  <NextOrderId>1036</NextOrderId>
-  <NextDeliveryId>1000</NextDeliveryId>
-  <Clock>11/25/2025 6:37:27 PM</Clock>
-  <AdminID>0</AdminID>
+  <NextOrderId>1050</NextOrderId>
+  <NextDeliveryId>1050</NextDeliveryId>
+  <Clock>12/27/2025 10:55:15 PM</Clock>
+  <AdminID>325710218</AdminID>
   <AdminPassword></AdminPassword>
   <FullAddress>HaMasger St 20, Tel Aviv-Yafo, Israel</FullAddress>
   <Latitude>32.061897</Latitude>
@@ -13,7 +13,7 @@
   <AverageSpeedMotorcycle>40</AverageSpeedMotorcycle>
   <AverageSpeedBicycle>15</AverageSpeedBicycle>
   <AverageSpeedWalking>5</AverageSpeedWalking>
-  <MaxDeliveryTime>02:00:00</MaxDeliveryTime>
-  <RiskRange>00:30:00</RiskRange>
-  <InactivityRange>01:00:00</InactivityRange>
+  <MaxDeliveryTime>14.00:00:00</MaxDeliveryTime>
+  <RiskRange>10.00:00:00</RiskRange>
+  <InactivityRange>20.00:00:00</InactivityRange>
 </config>

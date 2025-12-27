@@ -77,9 +77,9 @@ internal static class Config
         AverageSpeedBicycle = 15.0;
         AverageSpeedWalking = 5.0;
 
-        MaxDeliveryTime = TimeSpan.FromHours(2);
-        RiskRange = TimeSpan.FromMinutes(30);
-        InactivityRange = TimeSpan.FromHours(1);
+        MaxDeliveryTime = TimeSpan.FromDays(14);
+        RiskRange = TimeSpan.FromDays(10);
+        InactivityRange = TimeSpan.FromDays(20);
     }
 }
 

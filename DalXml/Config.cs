@@ -233,7 +233,8 @@ internal static class Config
         NextDeliveryId = 1000;
 
         Clock = DateTime.Now;
-        AdminID = 0;
+        
+        AdminID = 325710218;
         AdminPassword = "";
 
         FullAddress = "HaMasger St 20, Tel Aviv-Yafo, Israel";
@@ -247,8 +248,8 @@ internal static class Config
         AverageSpeedBicycle = 15.0;
         AverageSpeedWalking = 5.0;
 
-        MaxDeliveryTime = TimeSpan.FromHours(2);
-        RiskRange = TimeSpan.FromMinutes(30);
-        InactivityRange = TimeSpan.FromHours(1);
+        MaxDeliveryTime = TimeSpan.FromDays(14);
+        RiskRange = TimeSpan.FromDays(10);
+        InactivityRange = TimeSpan.FromDays(20);
     }
 }

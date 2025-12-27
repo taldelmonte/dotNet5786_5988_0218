@@ -12,10 +12,6 @@ namespace BlTest
     {
         // גישה לשכבת ה-BL
         static readonly IBl s_bl = BlApi.Factory.Get();
-
-
-
-
         static void Main(string[] args)
         {
             Console.ForegroundColor = ConsoleColor.White;
