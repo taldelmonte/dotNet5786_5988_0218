@@ -2,8 +2,18 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:PL"
-             StartupUri="MainWindow.xaml">
+             StartupUri="Courier/CourierListWindow.xaml">
     <Application.Resources>
-         
+        <local:OrderStatusCollection x:Key="OrderStatusCollectionKey" />
+
+        <local:DeliveryTypeCollection x:Key="DeliveryTypeCollectionKey" />
+
+        <local:OrderTypeCollection x:Key="OrderTypeCollectionKey" />
+
+        <local:ConvertUpdateToTrue x:Key="ConvertUpdateToTrueKey" />
+        
+        <local:ConvertUpdateToVisible x:Key="ConvertUpdateToVisibleKey" />
+
+
     </Application.Resources>
 </Application>

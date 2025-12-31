@@ -3,501 +3,91 @@
   <Delivery>
     <Id>1000</Id>
     <OrderID>1000</OrderID>
-    <CourierID>320063534</CourierID>
-    <DeliveryType>Walking</DeliveryType>
-    <StartTime>2025-11-09T00:00:00</StartTime>
+    <CourierID>272260811</CourierID>
+    <DeliveryType>Bicycle</DeliveryType>
+    <StartTime>2024-12-18T00:00:00</StartTime>
     <ActualDistance>0.6</ActualDistance>
-    <DeliveryEndType>NotAtHome</DeliveryEndType>
-    <EndTime>2025-11-09T01:00:00</EndTime>
+    <DeliveryEndType>Cancelled</DeliveryEndType>
+    <EndTime>2024-12-18T03:00:00</EndTime>
   </Delivery>
   <Delivery>
     <Id>1001</Id>
     <OrderID>1001</OrderID>
-    <CourierID>318114543</CourierID>
-    <DeliveryType>Walking</DeliveryType>
-    <StartTime>2024-07-27T00:00:00</StartTime>
-    <ActualDistance>1.1</ActualDistance>
-    <DeliveryEndType>Cancelled</DeliveryEndType>
-    <EndTime>2024-07-27T02:00:00</EndTime>
+    <CourierID>303746792</CourierID>
+    <DeliveryType>Bicycle</DeliveryType>
+    <StartTime>2024-11-15T00:00:00</StartTime>
+    <ActualDistance>2</ActualDistance>
+    <DeliveryEndType>Delivered</DeliveryEndType>
+    <EndTime>2024-11-15T03:00:00</EndTime>
   </Delivery>
   <Delivery>
     <Id>1002</Id>
     <OrderID>1002</OrderID>
-    <CourierID>352676597</CourierID>
-    <DeliveryType>Bicycle</DeliveryType>
-    <StartTime>2024-04-27T00:00:00</StartTime>
-    <ActualDistance>3.2</ActualDistance>
-    <DeliveryEndType>Delivered</DeliveryEndType>
-    <EndTime>2024-04-27T04:00:00</EndTime>
+    <CourierID>320011920</CourierID>
+    <DeliveryType>Motorcycle</DeliveryType>
+    <StartTime>2025-07-02T00:00:00</StartTime>
+    <ActualDistance>0.8</ActualDistance>
+    <DeliveryEndType>NotAtHome</DeliveryEndType>
+    <EndTime>2025-07-02T03:00:00</EndTime>
   </Delivery>
   <Delivery>
     <Id>1003</Id>
     <OrderID>1003</OrderID>
-    <CourierID>320063534</CourierID>
+    <CourierID>262701240</CourierID>
     <DeliveryType>Walking</DeliveryType>
-    <StartTime>2024-05-12T00:00:00</StartTime>
-    <ActualDistance>0.6</ActualDistance>
-    <DeliveryEndType>Failed</DeliveryEndType>
-    <EndTime>2024-05-12T01:00:00</EndTime>
+    <StartTime>2025-11-09T00:00:00</StartTime>
+    <ActualDistance>2</ActualDistance>
+    <DeliveryEndType>Refused</DeliveryEndType>
+    <EndTime>2025-11-09T04:00:00</EndTime>
   </Delivery>
   <Delivery>
     <Id>1004</Id>
     <OrderID>1004</OrderID>
-    <CourierID>320063534</CourierID>
-    <DeliveryType>Walking</DeliveryType>
-    <StartTime>2024-09-14T00:00:00</StartTime>
-    <ActualDistance>0</ActualDistance>
-    <DeliveryEndType>NotAtHome</DeliveryEndType>
-    <EndTime>2024-09-14T01:00:00</EndTime>
+    <CourierID>398134369</CourierID>
+    <DeliveryType>Motorcycle</DeliveryType>
+    <StartTime>2025-08-12T00:00:00</StartTime>
+    <ActualDistance>2.1</ActualDistance>
+    <DeliveryEndType>Cancelled</DeliveryEndType>
+    <EndTime>2025-08-12T04:00:00</EndTime>
   </Delivery>
   <Delivery>
     <Id>1005</Id>
     <OrderID>1005</OrderID>
-    <CourierID>371393854</CourierID>
-    <DeliveryType>Car</DeliveryType>
-    <StartTime>2025-05-04T00:00:00</StartTime>
-    <ActualDistance>1.4</ActualDistance>
-    <DeliveryEndType>NotAtHome</DeliveryEndType>
-    <EndTime>2025-05-04T03:00:00</EndTime>
+    <CourierID>276524315</CourierID>
+    <DeliveryType>Bicycle</DeliveryType>
+    <StartTime>2025-10-16T00:00:00</StartTime>
+    <ActualDistance>3.2</ActualDistance>
+    <DeliveryEndType>Refused</DeliveryEndType>
+    <EndTime>2025-10-16T04:00:00</EndTime>
   </Delivery>
   <Delivery>
     <Id>1006</Id>
     <OrderID>1006</OrderID>
-    <CourierID>285659382</CourierID>
-    <DeliveryType>Walking</DeliveryType>
-    <StartTime>2024-06-21T00:00:00</StartTime>
-    <ActualDistance>1.8</ActualDistance>
+    <CourierID>315837268</CourierID>
+    <DeliveryType>Car</DeliveryType>
+    <StartTime>2024-01-18T00:00:00</StartTime>
+    <ActualDistance>2.8</ActualDistance>
     <DeliveryEndType>NotAtHome</DeliveryEndType>
-    <EndTime>2024-06-21T02:00:00</EndTime>
+    <EndTime>2024-01-18T04:00:00</EndTime>
   </Delivery>
   <Delivery>
     <Id>1007</Id>
     <OrderID>1007</OrderID>
-    <CourierID>260543007</CourierID>
-    <DeliveryType>Car</DeliveryType>
-    <StartTime>2025-12-06T00:00:00</StartTime>
-    <ActualDistance>3.5</ActualDistance>
+    <CourierID>355331302</CourierID>
+    <DeliveryType>Walking</DeliveryType>
+    <StartTime>2025-11-28T00:00:00</StartTime>
+    <ActualDistance>0</ActualDistance>
     <DeliveryEndType>NotAtHome</DeliveryEndType>
-    <EndTime>2025-12-06T04:00:00</EndTime>
+    <EndTime>2025-11-28T02:00:00</EndTime>
   </Delivery>
   <Delivery>
     <Id>1008</Id>
     <OrderID>1008</OrderID>
-    <CourierID>224861649</CourierID>
+    <CourierID>398134369</CourierID>
     <DeliveryType>Motorcycle</DeliveryType>
-    <StartTime>2025-02-02T00:00:00</StartTime>
-    <ActualDistance>0</ActualDistance>
-    <DeliveryEndType>Failed</DeliveryEndType>
-    <EndTime>2025-02-02T03:00:00</EndTime>
-  </Delivery>
-  <Delivery>
-    <Id>1009</Id>
-    <OrderID>1009</OrderID>
-    <CourierID>389904626</CourierID>
-    <DeliveryType>Bicycle</DeliveryType>
-    <StartTime>2025-11-22T00:00:00</StartTime>
-    <ActualDistance>2.2</ActualDistance>
-    <DeliveryEndType>Delivered</DeliveryEndType>
-    <EndTime>2025-11-22T01:00:00</EndTime>
-  </Delivery>
-  <Delivery>
-    <Id>1010</Id>
-    <OrderID>1010</OrderID>
-    <CourierID>227277415</CourierID>
-    <DeliveryType>Motorcycle</DeliveryType>
-    <StartTime>2024-10-24T00:00:00</StartTime>
-    <ActualDistance>3.5</ActualDistance>
-    <DeliveryEndType>Refused</DeliveryEndType>
-    <EndTime>2024-10-24T02:00:00</EndTime>
-  </Delivery>
-  <Delivery>
-    <Id>1011</Id>
-    <OrderID>1011</OrderID>
-    <CourierID>224861649</CourierID>
-    <DeliveryType>Motorcycle</DeliveryType>
-    <StartTime>2024-10-31T00:00:00</StartTime>
-    <ActualDistance>0</ActualDistance>
-    <DeliveryEndType>Refused</DeliveryEndType>
-    <EndTime>2024-10-31T01:00:00</EndTime>
-  </Delivery>
-  <Delivery>
-    <Id>1012</Id>
-    <OrderID>1012</OrderID>
-    <CourierID>349124790</CourierID>
-    <DeliveryType>Walking</DeliveryType>
-    <StartTime>2024-09-26T00:00:00</StartTime>
-    <ActualDistance>1.8</ActualDistance>
-    <DeliveryEndType>NotAtHome</DeliveryEndType>
-    <EndTime>2024-09-26T01:00:00</EndTime>
-  </Delivery>
-  <Delivery>
-    <Id>1013</Id>
-    <OrderID>1013</OrderID>
-    <CourierID>371393854</CourierID>
-    <DeliveryType>Car</DeliveryType>
-    <StartTime>2025-06-27T00:00:00</StartTime>
-    <ActualDistance>2.8</ActualDistance>
-    <DeliveryEndType>Failed</DeliveryEndType>
-    <EndTime>2025-06-27T04:00:00</EndTime>
-  </Delivery>
-  <Delivery>
-    <Id>1014</Id>
-    <OrderID>1014</OrderID>
-    <CourierID>381077331</CourierID>
-    <DeliveryType>Walking</DeliveryType>
-    <StartTime>2024-10-23T00:00:00</StartTime>
-    <ActualDistance>2.2</ActualDistance>
-    <DeliveryEndType>Failed</DeliveryEndType>
-    <EndTime>2024-10-23T02:00:00</EndTime>
-  </Delivery>
-  <Delivery>
-    <Id>1015</Id>
-    <OrderID>1015</OrderID>
-    <CourierID>389904626</CourierID>
-    <DeliveryType>Bicycle</DeliveryType>
-    <StartTime>2024-01-28T00:00:00</StartTime>
-    <ActualDistance>2</ActualDistance>
-    <DeliveryEndType>Refused</DeliveryEndType>
-    <EndTime>2024-01-28T04:00:00</EndTime>
-  </Delivery>
-  <Delivery>
-    <Id>1016</Id>
-    <OrderID>1016</OrderID>
-    <CourierID>352676597</CourierID>
-    <DeliveryType>Bicycle</DeliveryType>
-    <StartTime>2025-03-14T00:00:00</StartTime>
-    <ActualDistance>4</ActualDistance>
-    <DeliveryEndType>Cancelled</DeliveryEndType>
-    <EndTime>2025-03-14T03:00:00</EndTime>
-  </Delivery>
-  <Delivery>
-    <Id>1017</Id>
-    <OrderID>1017</OrderID>
-    <CourierID>227277415</CourierID>
-    <DeliveryType>Motorcycle</DeliveryType>
-    <StartTime>2025-09-25T00:00:00</StartTime>
-    <ActualDistance>2.8</ActualDistance>
-    <DeliveryEndType>Delivered</DeliveryEndType>
-    <EndTime>2025-09-25T04:00:00</EndTime>
-  </Delivery>
-  <Delivery>
-    <Id>1018</Id>
-    <OrderID>1018</OrderID>
-    <CourierID>323097883</CourierID>
-    <DeliveryType>Bicycle</DeliveryType>
-    <StartTime>2024-12-29T00:00:00</StartTime>
-    <ActualDistance>1.1</ActualDistance>
-    <DeliveryEndType>Delivered</DeliveryEndType>
-    <EndTime>2024-12-29T02:00:00</EndTime>
-  </Delivery>
-  <Delivery>
-    <Id>1019</Id>
-    <OrderID>1019</OrderID>
-    <CourierID>260543007</CourierID>
-    <DeliveryType>Car</DeliveryType>
-    <StartTime>2024-09-29T00:00:00</StartTime>
-    <ActualDistance>2.5</ActualDistance>
-    <DeliveryEndType>NotAtHome</DeliveryEndType>
-    <EndTime>2024-09-29T04:00:00</EndTime>
-  </Delivery>
-  <Delivery>
-    <Id>1020</Id>
-    <OrderID>1020</OrderID>
-    <CourierID>227277415</CourierID>
-    <DeliveryType>Motorcycle</DeliveryType>
-    <StartTime>2024-12-03T00:00:00</StartTime>
-    <ActualDistance>0</ActualDistance>
-    <DeliveryEndType xsi:nil="true" />
-    <EndTime xsi:nil="true" />
-  </Delivery>
-  <Delivery>
-    <Id>1021</Id>
-    <OrderID>1021</OrderID>
-    <CourierID>358203232</CourierID>
-    <DeliveryType>Walking</DeliveryType>
-    <StartTime>2025-01-13T00:00:00</StartTime>
-    <ActualDistance>0.6</ActualDistance>
-    <DeliveryEndType xsi:nil="true" />
-    <EndTime xsi:nil="true" />
-  </Delivery>
-  <Delivery>
-    <Id>1022</Id>
-    <OrderID>1022</OrderID>
-    <CourierID>224861649</CourierID>
-    <DeliveryType>Motorcycle</DeliveryType>
-    <StartTime>2024-09-24T00:00:00</StartTime>
-    <ActualDistance>2.8</ActualDistance>
-    <DeliveryEndType xsi:nil="true" />
-    <EndTime xsi:nil="true" />
-  </Delivery>
-  <Delivery>
-    <Id>1023</Id>
-    <OrderID>1023</OrderID>
-    <CourierID>389904626</CourierID>
-    <DeliveryType>Bicycle</DeliveryType>
-    <StartTime>2024-05-19T00:00:00</StartTime>
-    <ActualDistance>3.2</ActualDistance>
-    <DeliveryEndType xsi:nil="true" />
-    <EndTime xsi:nil="true" />
-  </Delivery>
-  <Delivery>
-    <Id>1024</Id>
-    <OrderID>1024</OrderID>
-    <CourierID>324221866</CourierID>
-    <DeliveryType>Car</DeliveryType>
-    <StartTime>2024-07-25T00:00:00</StartTime>
-    <ActualDistance>2.3</ActualDistance>
-    <DeliveryEndType xsi:nil="true" />
-    <EndTime xsi:nil="true" />
-  </Delivery>
-  <Delivery>
-    <Id>1025</Id>
-    <OrderID>1025</OrderID>
-    <CourierID>381077331</CourierID>
-    <DeliveryType>Walking</DeliveryType>
-    <StartTime>2024-06-26T00:00:00</StartTime>
-    <ActualDistance>2</ActualDistance>
-    <DeliveryEndType xsi:nil="true" />
-    <EndTime xsi:nil="true" />
-  </Delivery>
-  <Delivery>
-    <Id>1026</Id>
-    <OrderID>1026</OrderID>
-    <CourierID>323097883</CourierID>
-    <DeliveryType>Bicycle</DeliveryType>
-    <StartTime>2025-07-04T00:00:00</StartTime>
-    <ActualDistance>1.2</ActualDistance>
-    <DeliveryEndType xsi:nil="true" />
-    <EndTime xsi:nil="true" />
-  </Delivery>
-  <Delivery>
-    <Id>1027</Id>
-    <OrderID>1027</OrderID>
-    <CourierID>274000499</CourierID>
-    <DeliveryType>Walking</DeliveryType>
-    <StartTime>2024-04-12T00:00:00</StartTime>
-    <ActualDistance>1.8</ActualDistance>
-    <DeliveryEndType xsi:nil="true" />
-    <EndTime xsi:nil="true" />
-  </Delivery>
-  <Delivery>
-    <Id>1028</Id>
-    <OrderID>1028</OrderID>
-    <CourierID>389904626</CourierID>
-    <DeliveryType>Bicycle</DeliveryType>
-    <StartTime>2024-08-04T00:00:00</StartTime>
-    <ActualDistance>1.8</ActualDistance>
-    <DeliveryEndType xsi:nil="true" />
-    <EndTime xsi:nil="true" />
-  </Delivery>
-  <Delivery>
-    <Id>1029</Id>
-    <OrderID>1029</OrderID>
-    <CourierID>358203232</CourierID>
-    <DeliveryType>Walking</DeliveryType>
-    <StartTime>2024-06-01T00:00:00</StartTime>
-    <ActualDistance>0.6</ActualDistance>
-    <DeliveryEndType xsi:nil="true" />
-    <EndTime xsi:nil="true" />
-  </Delivery>
-  <Delivery>
-    <Id>1030</Id>
-    <OrderID>1030</OrderID>
-    <CourierID>224861649</CourierID>
-    <DeliveryType>Motorcycle</DeliveryType>
-    <StartTime>2025-01-12T00:00:00</StartTime>
-    <ActualDistance>3.5</ActualDistance>
-    <DeliveryEndType xsi:nil="true" />
-    <EndTime xsi:nil="true" />
-  </Delivery>
-  <Delivery>
-    <Id>1031</Id>
-    <OrderID>1031</OrderID>
-    <CourierID>285659382</CourierID>
-    <DeliveryType>Walking</DeliveryType>
-    <StartTime>2025-01-25T00:00:00</StartTime>
-    <ActualDistance>1.1</ActualDistance>
-    <DeliveryEndType xsi:nil="true" />
-    <EndTime xsi:nil="true" />
-  </Delivery>
-  <Delivery>
-    <Id>1032</Id>
-    <OrderID>1032</OrderID>
-    <CourierID>368682083</CourierID>
-    <DeliveryType>Car</DeliveryType>
-    <StartTime>2025-02-03T00:00:00</StartTime>
-    <ActualDistance>2.5</ActualDistance>
-    <DeliveryEndType xsi:nil="true" />
-    <EndTime xsi:nil="true" />
-  </Delivery>
-  <Delivery>
-    <Id>1033</Id>
-    <OrderID>1033</OrderID>
-    <CourierID>318114543</CourierID>
-    <DeliveryType>Walking</DeliveryType>
-    <StartTime>2025-02-02T00:00:00</StartTime>
-    <ActualDistance>1.2</ActualDistance>
-    <DeliveryEndType xsi:nil="true" />
-    <EndTime xsi:nil="true" />
-  </Delivery>
-  <Delivery>
-    <Id>1034</Id>
-    <OrderID>1034</OrderID>
-    <CourierID>224861649</CourierID>
-    <DeliveryType>Motorcycle</DeliveryType>
-    <StartTime>2024-05-20T00:00:00</StartTime>
-    <ActualDistance>3.5</ActualDistance>
-    <DeliveryEndType xsi:nil="true" />
-    <EndTime xsi:nil="true" />
-  </Delivery>
-  <Delivery>
-    <Id>1035</Id>
-    <OrderID>1035</OrderID>
-    <CourierID>227277415</CourierID>
-    <DeliveryType>Motorcycle</DeliveryType>
-    <StartTime>2025-10-22T00:00:00</StartTime>
-    <ActualDistance>2.5</ActualDistance>
-    <DeliveryEndType xsi:nil="true" />
-    <EndTime xsi:nil="true" />
-  </Delivery>
-  <Delivery>
-    <Id>1036</Id>
-    <OrderID>1036</OrderID>
-    <CourierID>260543007</CourierID>
-    <DeliveryType>Car</DeliveryType>
-    <StartTime>2024-06-17T00:00:00</StartTime>
-    <ActualDistance>2.8</ActualDistance>
-    <DeliveryEndType xsi:nil="true" />
-    <EndTime xsi:nil="true" />
-  </Delivery>
-  <Delivery>
-    <Id>1037</Id>
-    <OrderID>1037</OrderID>
-    <CourierID>371393854</CourierID>
-    <DeliveryType>Car</DeliveryType>
-    <StartTime>2025-10-18T00:00:00</StartTime>
-    <ActualDistance>2.3</ActualDistance>
-    <DeliveryEndType xsi:nil="true" />
-    <EndTime xsi:nil="true" />
-  </Delivery>
-  <Delivery>
-    <Id>1038</Id>
-    <OrderID>1038</OrderID>
-    <CourierID>285659382</CourierID>
-    <DeliveryType>Walking</DeliveryType>
-    <StartTime>2024-05-01T00:00:00</StartTime>
-    <ActualDistance>1.1</ActualDistance>
-    <DeliveryEndType xsi:nil="true" />
-    <EndTime xsi:nil="true" />
-  </Delivery>
-  <Delivery>
-    <Id>1039</Id>
-    <OrderID>1039</OrderID>
-    <CourierID>227277415</CourierID>
-    <DeliveryType>Motorcycle</DeliveryType>
-    <StartTime>2025-01-13T00:00:00</StartTime>
-    <ActualDistance>2.8</ActualDistance>
-    <DeliveryEndType xsi:nil="true" />
-    <EndTime xsi:nil="true" />
-  </Delivery>
-  <Delivery>
-    <Id>1040</Id>
-    <OrderID>1040</OrderID>
-    <CourierID>324221866</CourierID>
-    <DeliveryType>Car</DeliveryType>
-    <StartTime>2024-03-16T00:00:00</StartTime>
-    <ActualDistance>3.5</ActualDistance>
-    <DeliveryEndType xsi:nil="true" />
-    <EndTime xsi:nil="true" />
-  </Delivery>
-  <Delivery>
-    <Id>1041</Id>
-    <OrderID>1041</OrderID>
-    <CourierID>380552153</CourierID>
-    <DeliveryType>Motorcycle</DeliveryType>
-    <StartTime>2024-08-20T00:00:00</StartTime>
+    <StartTime>2025-03-22T00:00:00</StartTime>
     <ActualDistance>2.1</ActualDistance>
-    <DeliveryEndType xsi:nil="true" />
-    <EndTime xsi:nil="true" />
-  </Delivery>
-  <Delivery>
-    <Id>1042</Id>
-    <OrderID>1042</OrderID>
-    <CourierID>224861649</CourierID>
-    <DeliveryType>Motorcycle</DeliveryType>
-    <StartTime>2025-04-19T00:00:00</StartTime>
-    <ActualDistance>3.5</ActualDistance>
-    <DeliveryEndType xsi:nil="true" />
-    <EndTime xsi:nil="true" />
-  </Delivery>
-  <Delivery>
-    <Id>1043</Id>
-    <OrderID>1043</OrderID>
-    <CourierID>301303352</CourierID>
-    <DeliveryType>Motorcycle</DeliveryType>
-    <StartTime>2024-12-08T00:00:00</StartTime>
-    <ActualDistance>0</ActualDistance>
-    <DeliveryEndType xsi:nil="true" />
-    <EndTime xsi:nil="true" />
-  </Delivery>
-  <Delivery>
-    <Id>1044</Id>
-    <OrderID>1044</OrderID>
-    <CourierID>227277415</CourierID>
-    <DeliveryType>Motorcycle</DeliveryType>
-    <StartTime>2024-01-10T00:00:00</StartTime>
-    <ActualDistance>2.3</ActualDistance>
-    <DeliveryEndType xsi:nil="true" />
-    <EndTime xsi:nil="true" />
-  </Delivery>
-  <Delivery>
-    <Id>1045</Id>
-    <OrderID>1045</OrderID>
-    <CourierID>285659382</CourierID>
-    <DeliveryType>Walking</DeliveryType>
-    <StartTime>2025-03-19T00:00:00</StartTime>
-    <ActualDistance>0.6</ActualDistance>
-    <DeliveryEndType xsi:nil="true" />
-    <EndTime xsi:nil="true" />
-  </Delivery>
-  <Delivery>
-    <Id>1046</Id>
-    <OrderID>1046</OrderID>
-    <CourierID>381077331</CourierID>
-    <DeliveryType>Walking</DeliveryType>
-    <StartTime>2024-11-03T00:00:00</StartTime>
-    <ActualDistance>0</ActualDistance>
-    <DeliveryEndType xsi:nil="true" />
-    <EndTime xsi:nil="true" />
-  </Delivery>
-  <Delivery>
-    <Id>1047</Id>
-    <OrderID>1047</OrderID>
-    <CourierID>349124790</CourierID>
-    <DeliveryType>Walking</DeliveryType>
-    <StartTime>2025-07-31T00:00:00</StartTime>
-    <ActualDistance>1.2</ActualDistance>
-    <DeliveryEndType xsi:nil="true" />
-    <EndTime xsi:nil="true" />
-  </Delivery>
-  <Delivery>
-    <Id>1048</Id>
-    <OrderID>1048</OrderID>
-    <CourierID>274000499</CourierID>
-    <DeliveryType>Walking</DeliveryType>
-    <StartTime>2024-06-27T00:00:00</StartTime>
-    <ActualDistance>2</ActualDistance>
-    <DeliveryEndType xsi:nil="true" />
-    <EndTime xsi:nil="true" />
-  </Delivery>
-  <Delivery>
-    <Id>1049</Id>
-    <OrderID>1049</OrderID>
-    <CourierID>224861649</CourierID>
-    <DeliveryType>Motorcycle</DeliveryType>
-    <StartTime>2025-09-11T00:00:00</StartTime>
-    <ActualDistance>2.3</ActualDistance>
-    <DeliveryEndType xsi:nil="true" />
-    <EndTime xsi:nil="true" />
+    <DeliveryEndType>Cancelled</DeliveryEndType>
+    <EndTime>2025-03-22T04:00:00</EndTime>
   </Delivery>
 </ArrayOfDelivery>

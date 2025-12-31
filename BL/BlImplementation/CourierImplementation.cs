@@ -33,16 +33,13 @@ internal class CourierImplementation : ICourier
 
     public UserRole Login(int requesterId, string password)
     {
-        if (requesterId == 0)
-            throw new BlValidationException("User ID must be provided.");
+        
         return CourierManager.LoginHelper(requesterId, password);
 
     }
 
     public void UpdateCourier(int requesterId, Courier courier)
     {
-        if (requesterId == 0)
-            throw new BlValidationException("User ID must be provided.");
          CourierManager.UpdateCourier(requesterId, courier);
     }
 

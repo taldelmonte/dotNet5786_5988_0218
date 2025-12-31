@@ -38,4 +38,6 @@ public class Config
     /// Inactivity range threshold.
     /// </summary>
     public TimeSpan InactivityRange { get; set; }
+
+    
 }

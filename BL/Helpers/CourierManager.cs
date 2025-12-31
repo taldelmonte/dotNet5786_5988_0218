@@ -316,6 +316,7 @@ namespace Helpers
                 Id = doCourier.Id,
                 Name = doCourier.FullName,
                 Email = doCourier.Email,
+                //Password=doCourier.Password,
                 Phone = doCourier.Phone,
                 DeliveryType = (BO.DeliveryType)doCourier.DeliveryType, // Convert from DO Enum to BO Enum
                 IsActive = doCourier.IsActive,

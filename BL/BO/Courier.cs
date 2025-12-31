@@ -14,7 +14,7 @@ public class Courier
     /// Mandatory.
     /// Assigned only during creation.
     /// </summary>
-    public int Id { get; init; }
+    public int Id { get; set; }
 
     /// <summary>
     /// Full name (first + last).
