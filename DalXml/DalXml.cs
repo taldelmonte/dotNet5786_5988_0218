@@ -13,7 +13,7 @@ sealed internal class DalXml : IDal
     public static IDal Instance => _instance.Value;
 
     // Private constructor to prevent external instantiation
-    private DalXml() { }
+    private DalXml(){}
     // Provides access to configuration data (XML)
     public IConfig Config { get; } = new ConfigImplementation();
 

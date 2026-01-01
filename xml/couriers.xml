@@ -264,4 +264,26 @@
     <StartWorkDate>2025-12-30T15:48:23</StartWorkDate>
     <MaxDeliveryDistance>20</MaxDeliveryDistance>
   </Courier>
+  <Courier>
+    <Id>123456782</Id>
+    <FullName>amit nahman</FullName>
+    <Phone>0541237865</Phone>
+    <Email>amit123@gmail.com</Email>
+    <Password>7612fdbbbee12cb8ae65cd6a31b62dba65b7eb1ec659530a2f28e351ee11b190</Password>
+    <IsActive>true</IsActive>
+    <DeliveryType>Motorcycle</DeliveryType>
+    <StartWorkDate>2025-12-30T15:48:23</StartWorkDate>
+    <MaxDeliveryDistance>8</MaxDeliveryDistance>
+  </Courier>
+  <Courier>
+    <Id>147258362</Id>
+    <FullName>tal dahan</FullName>
+    <Phone>0546638921</Phone>
+    <Email>tal@gmail.com</Email>
+    <Password>efa29e8f77c171c3fc22d807c073e15026fa503091800a252611c2c055d9baeb</Password>
+    <IsActive>true</IsActive>
+    <DeliveryType>Car</DeliveryType>
+    <StartWorkDate>2025-12-30T15:48:23</StartWorkDate>
+    <MaxDeliveryDistance>8</MaxDeliveryDistance>
+  </Courier>
 </ArrayOfCourier>

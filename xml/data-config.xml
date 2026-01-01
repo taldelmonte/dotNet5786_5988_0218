@@ -1,10 +1,10 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <config>
-  <NextOrderId>1050</NextOrderId>
-  <NextDeliveryId>1010</NextDeliveryId>
-  <Clock>30/12/2025 15:48:23</Clock>
+  <NextOrderId>1000</NextOrderId>
+  <NextDeliveryId>1000</NextDeliveryId>
+  <Clock>02/01/2026 0:26:24</Clock>
   <AdminID>325710218</AdminID>
-  <AdminPassword></AdminPassword>
+  <AdminPassword>4bc34be8180a6e118d61d4d4639dfc72e7540eb9ecc78a89d8b023ca596f0138</AdminPassword>
   <FullAddress>HaMasger St 20, Tel Aviv-Yafo, Israel</FullAddress>
   <Latitude>32.061897</Latitude>
   <Longitude>34.780524</Longitude>

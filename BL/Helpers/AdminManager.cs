@@ -68,7 +68,9 @@ internal static class AdminManager //stage 4
         MaxRange = s_dal.Config.MaxRange,
         MaxDeliveryTime = s_dal.Config.MaxDeliveryTime,
         RiskRange = s_dal.Config.RiskRange,
-        InactivityRange = s_dal.Config.InactivityRange
+        InactivityRange = s_dal.Config.InactivityRange,
+        AdminID= s_dal.Config.AdminID,
+       // AdminPassword= s_dal.Config.AdminPassword,
     };
 
     /// <summary>

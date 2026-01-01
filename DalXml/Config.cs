@@ -1,4 +1,6 @@
-﻿using System.Xml.Linq;
+﻿using System.Security.Cryptography;
+using System.Text;
+using System.Xml.Linq;
 
 namespace Dal;
 
@@ -235,7 +237,7 @@ internal static class Config
         Clock = DateTime.Now;
         
         AdminID = 325710218;
-        AdminPassword = "";
+        AdminPassword = hashPassword("tp&DP1822");
 
         FullAddress = "HaMasger St 20, Tel Aviv-Yafo, Israel";
         Latitude = 32.061897;
@@ -251,5 +253,23 @@ internal static class Config
         MaxDeliveryTime = TimeSpan.FromDays(14);
         RiskRange = TimeSpan.FromDays(10);
         InactivityRange = TimeSpan.FromDays(20);
+    }
+
+    /// <summary>
+    /// Private helper function for password hashing (SHA256).
+    /// Bonus: Encrypted storage in the database.
+    /// </summary>
+    internal static string hashPassword(string password)
+    {
+        using (SHA256 sha256 = SHA256.Create())
+        {
+            byte[] bytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(password));
+            StringBuilder builder = new StringBuilder();
+            for (int i = 0; i < bytes.Length; i++)
+            {
+                builder.Append(bytes[i].ToString("x2"));
+            }
+            return builder.ToString();
+        }
     }
 }

@@ -39,5 +39,8 @@ public class Config
     /// </summary>
     public TimeSpan InactivityRange { get; set; }
 
-    
+    public int AdminID { get; set; }
+    //public string AdminPassword { get; set; }
+
+
 }

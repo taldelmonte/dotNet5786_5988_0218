@@ -1,4 +1,7 @@
 ﻿
+using System.Security.Cryptography;
+using System.Text;
+
 namespace Dal;
 
 internal static class Config
@@ -26,7 +29,7 @@ internal static class Config
 
     // Admin credentials
     internal static int AdminID { get; set; } = 325710218;
-    internal static string AdminPassword { get; set; } = "";
+    internal static string AdminPassword { get; set; } = HashPassword("tp&DP1822");
 
     // Default delivery address and location
     internal static string? FullAddress { get; set; } = "HaMasger St 20, Tel Aviv-Yafo, Israel";
@@ -64,7 +67,7 @@ internal static class Config
         Clock = DateTime.Now;
 
         AdminID = 325710218;
-        AdminPassword = "";
+        AdminPassword = HashPassword( "tp&DP1822") ;
 
         FullAddress = "HaMasger St 20, Tel Aviv-Yafo, Israel";
         Latitude = 32.061897;
@@ -80,6 +83,20 @@ internal static class Config
         MaxDeliveryTime = TimeSpan.FromDays(14);
         RiskRange = TimeSpan.FromDays(10);
         InactivityRange = TimeSpan.FromDays(20);
+    }
+
+    private static string HashPassword(string password)
+    {
+        using (SHA256 sha256 = SHA256.Create())
+        {
+            byte[] bytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(password));
+            StringBuilder builder = new StringBuilder();
+            for (int i = 0; i < bytes.Length; i++)
+            {
+                builder.Append(bytes[i].ToString("x2"));
+            }
+            return builder.ToString();
+        }
     }
 }
 
