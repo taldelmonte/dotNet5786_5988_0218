@@ -2,6 +2,7 @@
 using BlImplementation;
 using BO;
 using DalApi;
+using DO;
 using System.Collections.Generic;
 using System.Security.Cryptography;
 using System.Text;
@@ -18,55 +19,65 @@ namespace Helpers
         // ----- PRIVATE HELPER METHODS -----
 
         // Generates an initial password for a new courier
-        private static string GenerateInitialPassword()
-        {
-            const string upper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-            const string lower = "abcdefghijklmnopqrstuvwxyz";
-            const string digits = "0123456789";
-            const string special = "!@#$%^&*()-_=+[]{}";
+        //private static string GenerateInitialPassword()
+        //{
+        //    const string upper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        //    const string lower = "abcdefghijklmnopqrstuvwxyz";
+        //    const string digits = "0123456789";
+        //    const string special = "!@#$%^&*()-_=+[]{}";
 
-            string allChars = upper + lower + digits + special;
-            Random random = new Random();
+        //    string allChars = upper + lower + digits + special;
+        //    Random random = new Random();
 
-            // Ensure at least one of each category
-            List<char> password = new List<char>
-            {
-                upper[random.Next(upper.Length)],
-                lower[random.Next(lower.Length)],
-                digits[random.Next(digits.Length)],
-                special[random.Next(special.Length)]
-            };
+        //    // Ensure at least one of each category
+        //    List<char> password = new List<char>
+        //    {
+        //        upper[random.Next(upper.Length)],
+        //        lower[random.Next(lower.Length)],
+        //        digits[random.Next(digits.Length)],
+        //        special[random.Next(special.Length)]
+        //    };
 
-            // Fill remaining positions until length >= 8 (or any rule you want)
-            while (password.Count < 8)
-            {
-                password.Add(allChars[random.Next(allChars.Length)]);
-            }
+        //    // Fill remaining positions until length >= 8 (or any rule you want)
+        //    while (password.Count < 8)
+        //    {
+        //        password.Add(allChars[random.Next(allChars.Length)]);
+        //    }
 
-            // Shuffle password for randomness
-            return new string(password.OrderBy(x => random.Next()).ToArray());
-        }
+        //    // Shuffle password for randomness
+        //    return new string(password.OrderBy(x => random.Next()).ToArray());
+        //}
 
         // Checks if the provided password is strong enough
-        internal static void TestStrongPassword(string password)
-        {
-            // Password must be at least 8 characters long, contain uppercase, lowercase, and a digit
-            const string special = "!@#$%^&*()-_=+[]{}";
-            if (string.IsNullOrEmpty(password)
-                || password.Length < 8
-                || !password.Any(char.IsUpper)
-                || !password.Any(char.IsLower)
-                || !password.Any(char.IsDigit)
-                || !password.Any(c => special.Contains(c))
-)
-                throw new BlWeakPasswordException("Password is not strong enough.");
-        }
+//        internal static void TestStrongPassword(string password)
+//        {
+//            if (string.IsNullOrEmpty(password))
+//                 throw new BlValidationException("Password is required for new couriers.");
+
+
+//                // Password must be at least 8 characters long, contain uppercase, lowercase, and a digit
+//                const string special = "!@#$%^&*()-_=+[]{}";
+//            if (password.Length < 8
+//                || !password.Any(char.IsUpper)
+//                || !password.Any(char.IsLower)
+//                || !password.Any(char.IsDigit)
+//                || !password.Any(c => special.Contains(c))
+//)
+//                throw new BlWeakPasswordException("Password is not strong enough.");
+//        }
 
 
         internal static void TestValidId(int id)
-        {
+        { 
             if (id <= 0)
                 throw new BlInvalidIdException("Courier ID must be a positive number.");
+
+            if (id > 999999999)
+                throw new BlInvalidIdException("Courier ID cannot exceed 9 digits.");
+
+            var courierId = s_dal.Courier.ReadAll(c => c.Id == id);
+            if (courierId.Any())
+                throw new BlAlreadyExistsException($"Courier with ID={id} already exists.");
 
             string idStr = id.ToString().PadLeft(9, '0');
             int sum = 0;
@@ -84,6 +95,8 @@ namespace Helpers
         // Validates name format (non-empty, letters and spaces only)
         internal static void TestValidName(string fullName)
         {
+            if (fullName == null)
+                 throw new BlValidationException("Full name is required.");
             if (string.IsNullOrWhiteSpace(fullName))
                 throw new BlValidationException("Full name is required.");
 
@@ -101,14 +114,17 @@ namespace Helpers
         // Validates phone number format (10 digits, starts with '0')
         internal static void TestValidPhone(string phone)
         {
-            if (string.IsNullOrEmpty(phone) || phone.Length != 10 || !phone.All(char.IsDigit) || !phone.StartsWith("0"))
+            if (string.IsNullOrEmpty(phone))
+                throw new BlValidationException("Phone number is required.");
+
+            if (phone.Length != 10 || !phone.All(char.IsDigit) || !phone.StartsWith("0"))
                 throw new BlValidationException("Phone number is invalid.");
         }
 
         // Validates email format
         internal static void TestValidEmail(string email)
         {
-            if (string.IsNullOrWhiteSpace(email))
+                       if (string.IsNullOrWhiteSpace(email))
                 throw new BlValidationException("Email is required.");
 
             // Split to local part and domain part
@@ -162,7 +178,7 @@ namespace Helpers
         // ----- CRUD LOGIC -----
 
         // Adds a new courier to the system
-        internal static void CreateCourier(int requesterId, Courier boCourier)
+        internal static void CreateCourier(int requesterId, BO.Courier boCourier)
         {
             // Check if the requester is the Admin
             // Only the Admin is authorized to add new couriers
@@ -170,15 +186,16 @@ namespace Helpers
                 throw new BlSecurityException("Only Admin can add new couriers.");
 
             // Assign an initial password if not provided
-            if (string.IsNullOrEmpty(boCourier.Password))
-                boCourier.Password = GenerateInitialPassword();
+           // if (string.IsNullOrEmpty(boCourier.Password))
+                //boCourier.Password = GenerateInitialPassword();
+               // throw new BlValidationException("Password is required for new couriers.");
 
             // === VALIDATION ===
             TestValidId(boCourier.Id);
-            TestStrongPassword(boCourier.Password);
             TestValidName(boCourier.Name);
             TestValidPhone(boCourier.Phone);
             TestValidEmail(boCourier.Email);
+            Tools.TestStrongPassword(boCourier.Password);
             TestValidDeliveryType(boCourier.DeliveryType);
             TestValidMaxDistance(boCourier.MaxDistance);
 
@@ -188,7 +205,7 @@ namespace Helpers
             }
 
             // Encrypt the password before storing
-            boCourier.Password = hashPassword(boCourier.Password);
+            boCourier.Password = Tools.hashPassword(boCourier.Password);
 
             // Map BO object to DO object
             var doCourier = new DO.Courier
@@ -250,11 +267,37 @@ namespace Helpers
             // Logic: We check deliveries that have an EndTime (completed).
             // Note: This logic depends on having a 'calculated expected time' vs 'actual time'.
             // For now, we count based on existence, logic needs to be expanded based on specific rules.
-            int deliveredOnTime = courierDeliveries.Count(d => d.EndTime != null /* && d.EndTime <= d.ExpectedTime */);
-            int deliveredLate = courierDeliveries.Count(d => d.EndTime != null /* && d.EndTime > d.ExpectedTime */);
+            int deliveredOnTime = 0;
+            int deliveredLate = 0;
 
-            // 3. Check for an active delivery (Order in Progress) - A delivery with no EndTime
-            DO.Delivery? activeDeliveryDo = courierDeliveries.FirstOrDefault(d => d.EndTime == null);
+            foreach (var delivery in courierDeliveries)
+            {
+                // בודקים רק משלוחים שהסתיימו בהצלחה ("סופק") ויש להם זמן סיום
+                if (delivery.DeliveryEndType == DO.DeliveryEndType.Delivered && delivery.EndTime != null)
+                {
+                    // חייבים לשלוף את ההזמנה כדי לדעת מתי היא נוצרה ולחשב זמן אספקה מירבי
+                    DO.Order? relatedOrder = s_dal.Order.Read(delivery.OrderID);
+
+                    if (relatedOrder != null)
+                    {
+                        // חישוב זמן האספקה המירבי של אותה הזמנה (זמן יצירה + טווח מירבי מהקונפיגורציה)
+                        // משתמשים בפונקציית העזר שכבר קיימת אצלך
+                        DateTime maxTime = OrderManager.GetMaxDeliveryTime(relatedOrder.OrderDate);
+
+                        // בדיקה: האם סיפק בזמן או באיחור?
+                        if (delivery.EndTime <= maxTime)
+                        {
+                            deliveredOnTime++;
+                        }
+                        else
+                        {
+                            deliveredLate++;
+                        }
+                    }
+                }
+            }
+                // 3. Check for an active delivery (Order in Progress) - A delivery with no EndTime
+                DO.Delivery? activeDeliveryDo = courierDeliveries.FirstOrDefault(d => d.EndTime == null);
             BO.OrderInProgress? orderInProgress = null;
 
             if (activeDeliveryDo != null)
@@ -272,12 +315,43 @@ namespace Helpers
                         s_dal.Config.Latitude,
                         s_dal.Config.Longitude
                         );
-                    double? actualDist = DeliveryManager.GetActualDistance(
-                        s_dal.Config.FullAddress,
-                        orderDo.FullAddress,
-                        (BO.DeliveryType)doCourier.DeliveryType
-                         );
                     BO.ScheduleStatus ScheduleStatus = OrderManager.GetScheduleStatus(orderDo.Id);
+
+                    double? actualDist = activeDeliveryDo.ActualDistance;
+
+                    if (actualDist == null)
+                    {
+                        try
+                        {
+                            actualDist = DeliveryManager.GetActualDistance(
+                                s_dal.Config.FullAddress,
+                                orderDo.FullAddress, // משתמשים באובייקט ההזמנה שכבר יש לנו
+                                 (BO.DeliveryType)activeDeliveryDo.DeliveryType);
+                        }
+                        catch { actualDist = null; }
+
+                        // בדיקת כישלון ועדכון (כמו מקודם)
+                        if (actualDist == null)
+                        {
+                            // עדכון ל"נכשל" וסגירת משלוח
+                            s_dal.Delivery.Update(activeDeliveryDo with
+                            {
+                                DeliveryEndType = DO.DeliveryEndType.Failed,
+                                EndTime = DateTime.Now
+                            });
+
+                            // יוצאים - אין משלוח להציג
+                            goto EndOfFunction;
+                        }
+                        else
+                        {
+                            // הצלחה - מעדכנים את המרחק ב-DAL
+                            DO.Delivery updatedDelivery = activeDeliveryDo with { ActualDistance = actualDist };
+                            s_dal.Delivery.Update(updatedDelivery);
+                            activeDeliveryDo = updatedDelivery;
+                        }
+                    }
+                
 
                     DateTime expectedDeliveryTime = DeliveryManager.GetExpectedDeliveryTime(activeDeliveryDo.StartTime,
                         actualDist,
@@ -295,6 +369,7 @@ namespace Helpers
                         OrderType = (BO.OrderType)orderDo.OrderType,
                         Description = orderDo.Description,
                         AirDistance = airDistance,
+                        Address=orderDo.FullAddress,
                         ActualDistance = actualDist,
                         CustomerName = orderDo.CustomerName,
                         CustomerPhone = orderDo.CustomerPhone,
@@ -310,13 +385,15 @@ namespace Helpers
                 }
             }
 
+             EndOfFunction:
+
             // 4. Create and return the BO object
             return new BO.Courier()
             {
                 Id = doCourier.Id,
                 Name = doCourier.FullName,
                 Email = doCourier.Email,
-                //Password=doCourier.Password,
+                Password=doCourier.Password,
                 Phone = doCourier.Phone,
                 DeliveryType = (BO.DeliveryType)doCourier.DeliveryType, // Convert from DO Enum to BO Enum
                 IsActive = doCourier.IsActive,
@@ -384,7 +461,7 @@ namespace Helpers
                 string? storedAdminPass = s_dal.Config.AdminPassword;
 
                 // If there is no password for the manager yet (initial setup), allow entry or check against default
-                if (storedAdminPass == hashPassword(password))
+                if (storedAdminPass == Tools.hashPassword(password))
                 {
                     return BO.UserRole.Admin;
                 }
@@ -400,7 +477,7 @@ namespace Helpers
             if (doCourier != null)
             {
                 // 2. Check password
-                string inputHash = hashPassword(password);
+                string inputHash = Tools.hashPassword(password);
                 if (doCourier.Password == inputHash)
                 {
                     return BO.UserRole.Courier;
@@ -415,23 +492,23 @@ namespace Helpers
 
 
         }
-        /// <summary>
-        /// Private helper function for password hashing (SHA256).
-        /// Bonus: Encrypted storage in the database.
-        /// </summary>
-        internal static string hashPassword(string password)
-        {
-            using (SHA256 sha256 = SHA256.Create())
-            {
-                byte[] bytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(password));
-                StringBuilder builder = new StringBuilder();
-                for (int i = 0; i < bytes.Length; i++)
-                {
-                    builder.Append(bytes[i].ToString("x2"));
-                }
-                return builder.ToString();
-            }
-        }
+        ///// <summary>
+        ///// Private helper function for password hashing (SHA256).
+        ///// Bonus: Encrypted storage in the database.
+        ///// </summary>
+        //internal static string hashPassword(string password)
+        //{
+        //    using (SHA256 sha256 = SHA256.Create())
+        //    {
+        //        byte[] bytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(password));
+        //        StringBuilder builder = new StringBuilder();
+        //        for (int i = 0; i < bytes.Length; i++)
+        //        {
+        //            builder.Append(bytes[i].ToString("x2"));
+        //        }
+        //        return builder.ToString();
+        //    }
+        //}
 
         /// <summary>
         /// Retrieves a list of couriers with optional filtering and sorting.
@@ -607,13 +684,13 @@ namespace Helpers
             if (!string.IsNullOrEmpty(boCourier.Password))
             {
                 // Calculate the hash of the new input to compare with the stored hash
-                string newPassHash = hashPassword(boCourier.Password);
+                string newPassHash = Tools.hashPassword(boCourier.Password);
 
                 // Only update if the password is logically DIFFERENT from the old one
                 if (newPassHash != doCourierOld.Password)
                 {
                     // Validate strength on the PLAIN TEXT (Original input)
-                    TestStrongPassword(boCourier.Password);
+                    Tools.TestStrongPassword(boCourier.Password);
 
                     // Set the final password to the encrypted version
                     finalPassword = newPassHash;
@@ -690,6 +767,16 @@ namespace Helpers
 
             foreach (var courier in activeCouriers)
             {
+
+                bool hasActiveDelivery = s_dal.Delivery.ReadAll(d => d.CourierID == courier.Id && d.EndTime == null).Any();
+
+                if (hasActiveDelivery)
+                {
+                    // If they are currently delivering, they are definitely active! 
+                    // Skip the inactivity check for this courier.
+                    continue;
+                }
+
                 // Check their last delivery time
                 // We look for the latest 'EndTime' of any delivery by this courier
                 var lastDelivery = s_dal.Delivery.ReadAll(d => d.CourierID == courier.Id && d.EndTime != null)

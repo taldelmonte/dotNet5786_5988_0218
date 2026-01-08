@@ -8,7 +8,11 @@ namespace Dal;
 /// </summary>
 internal class ConfigImplementation : IConfig
 {
-    public int AdminID => Config.AdminID;
+    public int AdminID
+    {
+        get => Config.AdminID;
+        set => Config.AdminID = value;
+    }
     string IConfig.AdminPassword { get => Config.AdminPassword; set => Config.AdminPassword=value; }
 
     /// <summary>
@@ -83,10 +87,29 @@ internal class ConfigImplementation : IConfig
         set => Config.InactivityRange = value;
     }
 
-    public double AverageSpeedCar => Config.AverageSpeedCar;
-    public double AverageSpeedMotorcycle => Config.AverageSpeedMotorcycle;
-    public double AverageSpeedBicycle => Config.AverageSpeedBicycle;
-    public double AverageSpeedWalking => Config.AverageSpeedWalking;
+    public double AverageSpeedCar
+    {
+        get => Config.AverageSpeedCar;
+        set => Config.AverageSpeedCar = value;
+    }
+
+    public double AverageSpeedMotorcycle
+    {
+        get => Config.AverageSpeedMotorcycle;
+        set => Config.AverageSpeedMotorcycle = value;
+    }
+
+    public double AverageSpeedBicycle
+    {
+        get => Config.AverageSpeedBicycle;
+        set => Config.AverageSpeedBicycle = value;
+    }
+
+    public double AverageSpeedWalking
+    {
+        get => Config.AverageSpeedWalking;
+        set => Config.AverageSpeedWalking = value;
+    }
 
     /// <summary>
     /// Resets configuration values to default.

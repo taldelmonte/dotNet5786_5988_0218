@@ -40,7 +40,15 @@ public class Config
     public TimeSpan InactivityRange { get; set; }
 
     public int AdminID { get; set; }
-    //public string AdminPassword { get; set; }
+
+    public string AdminPassword { get; set; }
+
+    public double AverageSpeedCar { get; set; }
+    public double AverageSpeedMotorcycle { get; set; }
+
+    public double AverageSpeedBicycle { get; set; }
+
+    public double AverageSpeedWalking { get; set; }
 
 
 }

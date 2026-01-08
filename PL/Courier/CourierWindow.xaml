@@ -6,7 +6,7 @@
         xmlns:local="clr-namespace:PL.Courier"
         xmlns:converters="clr-namespace:PL" 
         mc:Ignorable="d"
-        Title="Courier Details - WedEase" Height="700" Width="900"
+        Title="Courier Details - WedEase" Height="800" Width="900"
         WindowStartupLocation="CenterScreen" Background="#E0F7FA" FontFamily="Segoe UI"
         DataContext="{Binding RelativeSource={RelativeSource Mode=Self}}"
         Loaded="Window_Loaded" 
@@ -32,6 +32,22 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="TextBox">
+                        <Border Background="White" CornerRadius="8" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1">
+                            <ScrollViewer x:Name="PART_ContentHost" Margin="5,0"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="PasswordBox">
+            <Setter Property="Height" Value="35"/>
+            <Setter Property="Margin" Value="10,5"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="BorderBrush" Value="#B2DFDB"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="PasswordBox">
                         <Border Background="White" CornerRadius="8" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1">
                             <ScrollViewer x:Name="PART_ContentHost" Margin="5,0"/>
                         </Border>
@@ -123,6 +139,7 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
                 <Label Content="Courier ID:" Grid.Row="0" Grid.Column="0"/>
@@ -140,7 +157,9 @@
                 <TextBox Text="{Binding CurrentCourier.Email, Mode=TwoWay, NotifyOnValidationError=true, ValidatesOnExceptions=true}" Grid.Row="3" Grid.Column="1"/>
 
                 <Label Content="Password:" Grid.Row="4" Grid.Column="0"/>
-                <TextBox Text="{Binding CurrentCourier.Password, Mode=TwoWay, NotifyOnValidationError=true, ValidatesOnExceptions=true}" Grid.Row="4" Grid.Column="1"/>
+                <PasswordBox x:Name="pbPassword" 
+                             PasswordChanged="pbPassword_PasswordChanged"
+                             Grid.Row="4" Grid.Column="1"/>
 
                 <Label Content="Vehicle Type:" Grid.Row="5" Grid.Column="0"/>
                 <ComboBox Grid.Row="5" Grid.Column="1" ItemsSource="{Binding Source={StaticResource DeliveryTypeCollectionKey}}" SelectedValue="{Binding CurrentCourier.DeliveryType, Mode=TwoWay, NotifyOnValidationError=true, ValidatesOnExceptions=true}"/>
@@ -152,8 +171,10 @@
                 <CheckBox IsChecked="{Binding CurrentCourier.IsActive, Mode=TwoWay, NotifyOnValidationError=true, ValidatesOnExceptions=true}" Grid.Row="7" Grid.Column="1" VerticalAlignment="Center" Margin="15,0,0,0"/>
 
                 <Label Content="Join Date:" Grid.Row="8" Grid.Column="0" Visibility="{Binding ActionButtonContent, Converter={StaticResource ConvertUpdateToVisibleKey}}"/>
-                <DatePicker SelectedDate="{Binding CurrentCourier.StartWorkingDate, Mode=OneWay}" Grid.Row="8" Grid.Column="1" Visibility="{Binding ActionButtonContent, Converter={StaticResource ConvertUpdateToVisibleKey}}" IsHitTestVisible="False" Focusable="False"/>
-
+                <TextBox Text="{Binding CurrentCourier.StartWorkingDate, StringFormat='dd/MM/yyyy HH:mm', Mode=OneWay}" 
+                 Grid.Row="8" Grid.Column="1" 
+                Visibility="{Binding ActionButtonContent, Converter={StaticResource ConvertUpdateToVisibleKey}}" 
+                IsHitTestVisible="False" Focusable="False"/>
                 <Label Content="Delivered On Time:" Grid.Row="9" Grid.Column="0" Visibility="{Binding ActionButtonContent, Converter={StaticResource ConvertUpdateToVisibleKey}}"/>
                 <TextBox Text="{Binding CurrentCourier.DeliveredOnTime, Mode=OneWay}" Visibility="{Binding ActionButtonContent, Converter={StaticResource ConvertUpdateToVisibleKey}}" IsEnabled="False" Background="#F0F0F0" Grid.Row="9" Grid.Column="1"/>
 
@@ -161,10 +182,104 @@
                 <TextBox Text="{Binding CurrentCourier.DeliveredLate, Mode=OneWay}" Visibility="{Binding ActionButtonContent, Converter={StaticResource ConvertUpdateToVisibleKey}}" IsEnabled="False" Background="#F0F0F0" Grid.Row="10" Grid.Column="1"/>
 
                 <Label Content="Active Order ID:" Grid.Row="11" Grid.Column="0" Visibility="{Binding ActionButtonContent, Converter={StaticResource ConvertUpdateToVisibleKey}}"/>
-                <TextBox Text="{Binding CurrentCourier.CurrentOrder.OrderId, Mode=OneWay, FallbackValue='None', TargetNullValue='None'}" Visibility="{Binding ActionButtonContent, Converter={StaticResource ConvertUpdateToVisibleKey}}" IsEnabled="False" Background="#F0F0F0" Grid.Row="11" Grid.Column="1"/>
+                <TextBox Text="{Binding CurrentCourier.CurrentOrder.OrderId, Mode=OneWay}" Visibility="{Binding ActionButtonContent, Converter={StaticResource ConvertUpdateToVisibleKey}}" IsEnabled="False" Background="#F0F0F0" Grid.Row="11" Grid.Column="1"/>
+
+                <GroupBox Header="📦 Active Order Details" 
+                          Grid.Row="12" Grid.Column="0" Grid.ColumnSpan="2" 
+                          Margin="0,20,0,0"
+                          BorderBrush="#004D40" Foreground="#004D40" FontWeight="Bold">
+
+                    <GroupBox.Style>
+                        <Style TargetType="GroupBox">
+                            <Setter Property="Visibility" Value="Visible"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding CurrentCourier.CurrentOrder}" Value="{x:Null}">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </GroupBox.Style>
+
+                    <Grid Margin="5">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="20"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <Label Content="Order ID:" Grid.Row="0" Grid.Column="0"/>
+                        <TextBox Text="{Binding CurrentCourier.CurrentOrder.OrderId, Mode=OneWay}" IsReadOnly="True" Background="#F0F0F0" Grid.Row="0" Grid.Column="1"/>
+
+                        <Label Content="Order Status:" Grid.Row="1" Grid.Column="0"/>
+                        <TextBox Text="{Binding CurrentCourier.CurrentOrder.OrderStatus, Mode=OneWay}" IsReadOnly="True" Background="#F0F0F0" Grid.Row="1" Grid.Column="1"/>
+
+                        <Label Content="Sched. Status:" Grid.Row="1" Grid.Column="3"/>
+                        <TextBox Text="{Binding CurrentCourier.CurrentOrder.ScheduleStatus, Mode=OneWay}" IsReadOnly="True" Background="#F0F0F0" Grid.Row="1" Grid.Column="4"/>
+
+                        <Label Content="Customer:" Grid.Row="2" Grid.Column="0"/>
+                        <TextBox Text="{Binding CurrentCourier.CurrentOrder.CustomerName, Mode=OneWay}" IsReadOnly="True" Background="#F0F0F0" Grid.Row="2" Grid.Column="1"/>
+
+                        <Label Content="Phone:" Grid.Row="2" Grid.Column="3"/>
+                        <TextBox Text="{Binding CurrentCourier.CurrentOrder.CustomerPhone, Mode=OneWay}" IsReadOnly="True" Background="#F0F0F0" Grid.Row="2" Grid.Column="4"/>
+
+                        <Label Content="Address:" Grid.Row="3" Grid.Column="0"/>
+                        <TextBox Text="{Binding CurrentCourier.CurrentOrder.Address, Mode=OneWay}" IsReadOnly="True" Background="#F0F0F0" Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="4"/>
+
+                        <Label Content="Air Dist. (km):" Grid.Row="4" Grid.Column="0"/>
+                        <TextBox Text="{Binding CurrentCourier.CurrentOrder.AirDistance, StringFormat=N2, Mode=OneWay}" IsReadOnly="True" Background="#F0F0F0" Grid.Row="4" Grid.Column="1"/>
+
+                        <Label Content="Actual Dist.:" Grid.Row="4" Grid.Column="3"/>
+                        <TextBox Text="{Binding CurrentCourier.CurrentOrder.ActualDistance, StringFormat=N2, Mode=OneWay}" IsReadOnly="True" Background="#F0F0F0" Grid.Row="4" Grid.Column="4"/>
+
+                        <Label Content="Created At:" Grid.Row="5" Grid.Column="0"/>
+                        <TextBox Text="{Binding CurrentCourier.CurrentOrder.OrderCreated, StringFormat=dd/MM/yy HH:mm, Mode=OneWay}" IsReadOnly="True" Background="#F0F0F0" Grid.Row="5" Grid.Column="1"/>
+
+                        <Label Content="Started At:" Grid.Row="5" Grid.Column="3"/>
+                        <TextBox Text="{Binding CurrentCourier.CurrentOrder.DeliveryStarted, StringFormat=dd/MM/yy HH:mm, Mode=OneWay}" IsReadOnly="True" Background="#F0F0F0" Grid.Row="5" Grid.Column="4"/>
+
+                        <Label Content="Exp. Arrival:" Grid.Row="6" Grid.Column="0" FontWeight="Bold"/>
+                        <TextBox Text="{Binding CurrentCourier.CurrentOrder.ExpectedDeliveryTime, StringFormat=dd/MM/yy HH:mm, Mode=OneWay}" IsReadOnly="True" Background="#F0F0F0" Grid.Row="6" Grid.Column="1" FontWeight="Bold"/>
+
+                        <Label Content="Time Left:" Grid.Row="6" Grid.Column="3" Foreground="#B71C1C"/>
+                        <TextBox Text="{Binding CurrentCourier.CurrentOrder.TimeRemaining, StringFormat=d\\.hh\\:mm\\:ss, Mode=OneWay}" IsReadOnly="True" Background="#F0F0F0" Grid.Row="6" Grid.Column="4" Foreground="#B71C1C" FontWeight="Bold"/>
+
+                        <Label Content="Order Type:" Grid.Row="7" Grid.Column="0"/>
+                        <TextBox Text="{Binding CurrentCourier.CurrentOrder.OrderType, Mode=OneWay}" IsReadOnly="True" Background="#F0F0F0" Grid.Row="7" Grid.Column="1"/>
+
+                        <Label Content="Description:" Grid.Row="8" Grid.Column="0"/>
+                        <TextBox Text="{Binding CurrentCourier.CurrentOrder.Description, Mode=OneWay}" IsReadOnly="True" Background="#F0F0F0" Grid.Row="8" Grid.Column="1" Grid.ColumnSpan="4"/>
+                    </Grid>
+                </GroupBox>
+
             </Grid>
 
-            <Button Content="{Binding ActionButtonContent}" Grid.Row="2" Width="180" Height="45" Margin="0,20,0,10" Background="#004D40" Foreground="White" FontWeight="Bold" Click="btnAction_Click"/>
+            <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,20,0,10">
+
+                <Button Content="{Binding ActionButtonContent}" 
+                        Width="150" Height="45" Margin="10,0" 
+                        Background="#004D40" Foreground="White" FontWeight="Bold" 
+                        Click="btnAction_Click"/>
+
+                <Button Content="🗑 Delete Courier" 
+                        Width="160" Height="45" Margin="10,0" 
+                        Background="#B71C1C" Foreground="White" FontWeight="Bold"
+                        Click="btnDelete_Click"
+                        Visibility="{Binding ActionButtonContent, Converter={StaticResource ConvertUpdateToVisibleKey}}"/>
+            </StackPanel>
         </Grid>
     </ScrollViewer>
 </Window>

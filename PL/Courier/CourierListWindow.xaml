@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:PL.Courier"
         mc:Ignorable="d"
-        Title="Courier Management - WedEase" Height="700" Width="900"
+        Title="Courier Management - WedEase" Height="700" Width="800"
         WindowStartupLocation="CenterScreen" Background="#E0F7FA" FontFamily="Segoe UI"
         DataContext="{Binding RelativeSource={RelativeSource Mode=Self}}">
 
@@ -30,12 +30,12 @@
         </Style>
 
         <Style TargetType="DataGrid">
-            <Setter Property="Background" Value="White"/>
-            <Setter Property="BorderBrush" Value="#B2DFDB"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
             <Setter Property="RowBackground" Value="#FFFFFF"/>
-            <Setter Property="AlternatingRowBackground" Value="#F0FBFB"/>
+            <Setter Property="AlternatingRowBackground" Value="#F7FEFE"/>
             <Setter Property="GridLinesVisibility" Value="None"/>
-            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="FontSize" Value="14"/>
         </Style>
 
@@ -43,8 +43,8 @@
             <Setter Property="Background" Value="#B2DFDB"/>
             <Setter Property="Foreground" Value="#004D40"/>
             <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="Padding" Value="10,5"/>
-            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="BorderThickness" Value="0,0,0,2"/>
             <Setter Property="BorderBrush" Value="#80CBC4"/>
         </Style>
 
@@ -118,48 +118,95 @@
                 <ComboBox x:Name="cbVehicleSelector" 
                           ItemsSource="{Binding Source={StaticResource DeliveryTypeCollectionKey}}"
                           SelectedValue="{Binding Path=SelectedDeliveryType, Mode=TwoWay}"
-                          Width="250" Height="42" 
+                          Width="200" Height="35" 
                           SelectionChanged="cbSelector_SelectionChanged" />
 
                 <Button Content="Show All" 
                         Click="btnClearFilter_Click" 
-                        Width="120" Height="42" Margin="15,0,0,0" 
+                        Width="100" Height="35" Margin="15,0,0,0" 
                         Background="#B2DFDB"/>
             </StackPanel>
         </GroupBox>
 
-        <Border Grid.Row="1" CornerRadius="15" BorderBrush="#80CBC4" BorderThickness="1" Background="White" ClipToBounds="True">
+        <Border Grid.Row="1" 
+                CornerRadius="10" 
+                BorderBrush="#80CBC4" 
+                BorderThickness="1" 
+                Background="#E0F7FA" 
+                ClipToBounds="True"
+                Width="750" 
+                HorizontalAlignment="Center">
+
             <DataGrid ItemsSource="{Binding CourierList}" 
                       AutoGenerateColumns="False" 
                       IsReadOnly="True"
                       CanUserAddRows="False"
                       SelectionMode="Single"
                       MouseDoubleClick="DataGrid_MouseDoubleClick"
-                      SelectedItem="{Binding SelectedCourier, Mode=OneWayToSource}">
+                      SelectedItem="{Binding SelectedCourier, Mode=OneWayToSource}"
+                      GridLinesVisibility="None"
+                      HeadersVisibility="Column"
+                      MinRowHeight="40">
+
+                <DataGrid.RowStyle>
+                    <Style TargetType="DataGridRow">
+                        <Setter Property="Margin" Value="0,2,0,2"/>
+                        <Setter Property="Background" Value="White"/>
+                        <Setter Property="BorderBrush" Value="#B2DFDB"/>
+                        <Setter Property="BorderThickness" Value="1"/>
+                    </Style>
+                </DataGrid.RowStyle>
+
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="1.5*"/>
-                    <DataGridTextColumn Header="Courier Name" Binding="{Binding Name}" Width="3*"/>
-                    <DataGridTextColumn Header="Vehicle Type" Binding="{Binding DeliveryType}" Width="2*"/>
-                    <DataGridTemplateColumn Header="Is Active?" Width="*">
+                    <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="140" FontWeight="Bold">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                <Setter Property="Margin" Value="15,0,0,0"/>
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+
+                    <DataGridTextColumn Header="Courier Name" Binding="{Binding Name}" Width="200">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                <Setter Property="Margin" Value="5,0"/>
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+
+                    <DataGridTextColumn Header="Vehicle" Binding="{Binding DeliveryType}" Width="120">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                <Setter Property="Margin" Value="5,0"/>
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+
+                    <DataGridTemplateColumn Header="Active" Width="80">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
-                                <CheckBox IsChecked="{Binding IsActive}" IsEnabled="False" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <CheckBox IsChecked="{Binding IsActive}" IsEnabled="False" 
+                                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
 
-                    <DataGridTemplateColumn Width="Auto">
+                    <DataGridTemplateColumn Width="*">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <Button Content="🗑️" 
                                         Click="btnDelete_Click"
-                                        Width="35" Height="30"
+                                        Width="40" Height="30"
                                         Background="Transparent" 
                                         Foreground="#B71C1C"
-                                        FontSize="16"
+                                        FontSize="18"
                                         BorderThickness="0"
                                         ToolTip="Delete Courier"
-                                        Margin="5,2"/>
+                                        Margin="0,2,10,2"
+                                        HorizontalAlignment="Right"/>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>

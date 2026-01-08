@@ -1,4 +1,5 @@
-﻿using System.Security.Cryptography;
+﻿using System.Globalization;
+using System.Security.Cryptography;
 using System.Text;
 using System.Xml.Linq;
 
@@ -126,7 +127,7 @@ internal static class Config
         get
         {
             XElement root = XMLTools.LoadListFromXMLElement(s_data_config_xml);
-            return root.ToDoubleNullable("AverageSpeedCar") ?? 0;
+            return root.ToDouble("AverageSpeedCar");
         }
         set
         {
@@ -141,7 +142,7 @@ internal static class Config
         get
         {
             XElement root = XMLTools.LoadListFromXMLElement(s_data_config_xml);
-            return root.ToDoubleNullable("AverageSpeedMotorcycle") ?? 0;
+            return root.ToDouble("AverageSpeedMotorcycle") ;
         }
         set
         {
@@ -156,7 +157,7 @@ internal static class Config
         get
         {
             XElement root = XMLTools.LoadListFromXMLElement(s_data_config_xml);
-            return root.ToDoubleNullable("AverageSpeedBicycle") ?? 0;
+            return root.ToDouble("AverageSpeedBicycle");
         }
         set
         {
@@ -171,7 +172,7 @@ internal static class Config
         get
         {
             XElement root = XMLTools.LoadListFromXMLElement(s_data_config_xml);
-            return root.ToDoubleNullable("AverageSpeedWalking") ?? 0;
+            return root.ToDouble("AverageSpeedWalking");
         }
         set
         {
@@ -229,30 +230,39 @@ internal static class Config
     // ====================
     // Reset
     // ====================
+    // בתוך הקובץ Dal/Config.cs
+
     internal static void Reset()
     {
-        NextOrderId = 1000;
-        NextDeliveryId = 1000;
+        // 1. אנחנו יוצרים את האלמנט הראשי מחדש
+        XElement root = new XElement("config"); // שיניתי לשם נפוץ יותר, אבל אפשר להשאיר data-config אם זה מה שהקוד שלך דורש
 
-        Clock = DateTime.Now;
-        
-        AdminID = 325710218;
-        AdminPassword = hashPassword("tp&DP1822");
+        // 2. מוסיפים את כל הנתונים בצורה ידנית ומפורשת
+        // שימי לב: אנחנו לא משתמשים ב-Properties אלא בונים XML
 
-        FullAddress = "HaMasger St 20, Tel Aviv-Yafo, Israel";
-        Latitude = 32.061897;
-        Longitude = 34.780524;
+        root.Add(new XElement("NextOrderId", 1000));
+        root.Add(new XElement("NextDeliveryId", 1000));
+        root.Add(new XElement("Clock", DateTime.Now.ToString()));
 
-        MaxRange = 20.0;
+        root.Add(new XElement("AdminID", 325710218));
+        root.Add(new XElement("AdminPassword", hashPassword("tp&DP1822")));
 
-        AverageSpeedCar = 50.0;
-        AverageSpeedMotorcycle = 40.0;
-        AverageSpeedBicycle = 15.0;
-        AverageSpeedWalking = 5.0;
+        root.Add(new XElement("FullAddress", "HaMasger St 20, Tel Aviv-Yafo, Israel"));
+        root.Add(new XElement("Latitude", 32.061897.ToString(CultureInfo.InvariantCulture)));
+        root.Add(new XElement("Longitude", 34.780524.ToString(CultureInfo.InvariantCulture)));
 
-        MaxDeliveryTime = TimeSpan.FromDays(14);
-        RiskRange = TimeSpan.FromDays(10);
-        InactivityRange = TimeSpan.FromDays(20);
+        root.Add(new XElement("MaxRange", 20.0.ToString(CultureInfo.InvariantCulture)));
+
+        root.Add(new XElement("AverageSpeedCar", 50.0.ToString(CultureInfo.InvariantCulture)));
+        root.Add(new XElement("AverageSpeedMotorcycle", 40.0.ToString(CultureInfo.InvariantCulture)));
+        root.Add(new XElement("AverageSpeedBicycle", 15.0.ToString(CultureInfo.InvariantCulture)));
+        root.Add(new XElement("AverageSpeedWalking", 5.0.ToString(CultureInfo.InvariantCulture)));
+
+        root.Add(new XElement("MaxDeliveryTime", TimeSpan.FromDays(14).ToString()));
+        root.Add(new XElement("RiskRange", TimeSpan.FromDays(10).ToString()));
+        root.Add(new XElement("InactivityRange", TimeSpan.FromDays(20).ToString()));
+
+        XMLTools.SaveListToXMLElement(root, s_data_config_xml);
     }
 
     /// <summary>

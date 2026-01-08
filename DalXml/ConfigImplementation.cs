@@ -10,8 +10,11 @@ internal class ConfigImplementation : IConfig
     /// <summary>
     /// Admin ID.
     /// </summary>
-    public int AdminID { get => Config.AdminID; }
-
+    public int AdminID
+    {
+        get => Config.AdminID;
+        set => Config.AdminID = value;
+    }
     /// <summary>
     /// Admin Password.
     /// </summary>

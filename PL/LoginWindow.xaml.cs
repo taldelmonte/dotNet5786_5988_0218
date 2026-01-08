@@ -37,8 +37,9 @@ namespace PL
                 MessageBox.Show("Please enter a valid numeric User ID.", "Validation Error", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
-            string inputPassword = pbPassword.Password;
-
+            string inputPassword = (txtVisiblePassword.Visibility == Visibility.Visible)
+                                    ? txtVisiblePassword.Text
+                                    : pbPassword.Password;
             // ===========================================
             // 2. Authentication Process
             // ===========================================
@@ -64,16 +65,9 @@ namespace PL
                         // We use GetConfig().AdminID because the requester for system lookups is the Admin
                         BO.Courier courier = s_bl.Courier.GetCourier(s_bl.Admin.GetConfig().AdminID, userId);
 
-                        if (!courier.IsActive)
-                        {
-                            MessageBox.Show("Account is inactive. Contact admin.", "Login Failed", MessageBoxButton.OK, MessageBoxImage.Stop);
-                            return;
-                        }
+                        //MessageBox.Show($"Welcome, {courier.Name}!", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
 
-                        MessageBox.Show($"Welcome, {courier.Name}!", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
-
-                        // TODO: Open Courier Window
-                        // new CourierActionWindow(userId).Show();
+                        new PL.Screens_for_couriers.CourierDashboardWindow(userId).Show();
 
                         ClearFields();
                         break;
@@ -101,6 +95,27 @@ namespace PL
             txtUserId.Clear();
             pbPassword.Clear();
             txtUserId.Focus();
+            txtVisiblePassword.Clear();
+            pbPassword.Visibility = Visibility.Visible;
+            txtVisiblePassword.Visibility = Visibility.Collapsed;
+        }
+
+        private void btnTogglePassword_Click(object sender, RoutedEventArgs e)
+        {
+            if (pbPassword.Visibility == Visibility.Visible)
+            {
+                // מעבר למצב גלוי: מעתיקים מהסיסמה לטקסט ומחליפים נראות
+                txtVisiblePassword.Text = pbPassword.Password;
+                pbPassword.Visibility = Visibility.Collapsed;
+                txtVisiblePassword.Visibility = Visibility.Visible;
+            }
+            else
+            {
+                // מעבר למצב מוסתר: מעתיקים מהטקסט לסיסמה ומחליפים נראות
+                pbPassword.Password = txtVisiblePassword.Text;
+                txtVisiblePassword.Visibility = Visibility.Collapsed;
+                pbPassword.Visibility = Visibility.Visible;
+            }
         }
     }
 }

@@ -1,6 +1,7 @@
 ﻿namespace Dal;
 
 using DO;
+using System.Globalization;
 using System.Xml;
 using System.Xml.Linq;
 using System.Xml.Serialization;
@@ -125,6 +126,17 @@ static class XMLTools
         double.TryParse((string?)element.Element(name), out var result) ? (double?)result : null;
     public static int? ToIntNullable(this XElement element, string name) =>
         int.TryParse((string?)element.Element(name), out var result) ? (int?)result : null;
+    public static double ToDouble(this XElement element, string name)
+    {
+        string? val = (string?)element.Element(name);
+        if (!string.IsNullOrWhiteSpace(val) &&
+            double.TryParse(val, NumberStyles.Float, CultureInfo.InvariantCulture, out double result))
+        {
+            return result;
+        }
+        // ברירת מחדל במקרה של ערך חסר או קובץ פגום
+        return 0;
+    }
     #endregion
 
 }

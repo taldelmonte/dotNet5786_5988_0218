@@ -8,7 +8,7 @@ using DO;
 /// </summary>
 public interface IConfig
 {
-    int AdminID { get; }
+    int AdminID { get; set; }
     string AdminPassword { get; set; }
     /// <summary>
     /// System clock.
@@ -53,22 +53,22 @@ public interface IConfig
     /// <summary>
     /// Average speed of a car (in km/h).
     /// </summary>
-    double AverageSpeedCar { get; }
+    double AverageSpeedCar { get; set; }
 
     /// <summary>
     /// Average speed of a motorcycle (in km/h).
     /// </summary>
-    double AverageSpeedMotorcycle { get; }
+    double AverageSpeedMotorcycle { get; set; }
     
     /// <summary>
     /// Average speed of a bicycle (in km/h).
     /// </summary>
-    double AverageSpeedBicycle { get; }
+    double AverageSpeedBicycle { get; set; }
 
     /// <summary>
     /// Average walking speed (in km/h).
     /// </summary>
-    double AverageSpeedWalking { get; }
+    double AverageSpeedWalking { get; set; }
 
     /// <summary>
     /// Resets configuration to default values.

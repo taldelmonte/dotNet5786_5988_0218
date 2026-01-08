@@ -22,7 +22,7 @@ namespace PL.Courier
         // Access to the Business Logic Layer (BL)
         static readonly BlApi.IBl s_bl = BlApi.Factory.Get();
 
-        private readonly int requesterId = 325710218;// admin ID
+        private readonly int requesterId = s_bl.Admin.GetConfig().AdminID;// admin ID
 
 
         // Property bound to the ComboBox selection to filter the list. Null represents "All" (no filter).
@@ -35,6 +35,8 @@ namespace PL.Courier
         public CourierListWindow()
         {
             InitializeComponent();
+
+            this.DataContext = this;
             // Initial load of the list using the helper method
             RefreshList();
 
@@ -122,9 +124,18 @@ namespace PL.Courier
         private void DataGrid_MouseDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
         {
 
-            if (SelectedCourier == null) return;
+            try
+            {
+                // בדיקה מקדימה אם ניתן לקבל את פרטי השליח
+                s_bl.Courier.GetCourier(requesterId, SelectedCourier.Id);
 
-            new CourierWindow(SelectedCourier.Id).Show();
+                // אם עבר בהצלחה - נפתח את החלון
+                new CourierWindow(SelectedCourier.Id).Show();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Unable to open courier details: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
         }
 
 
@@ -144,8 +155,8 @@ namespace PL.Courier
         // Event handler for the "Add New Courier" button
         private void btnAdd_Click(object sender, RoutedEventArgs e)
         {
-            // open the CourierWindow in Add mode (id = 0)
-            new CourierWindow().ShowDialog();
+
+            new CourierWindow().Show();
         }
 
         /// <summary>

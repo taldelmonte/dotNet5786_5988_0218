@@ -2,14 +2,14 @@
 <config>
   <NextOrderId>1000</NextOrderId>
   <NextDeliveryId>1000</NextDeliveryId>
-  <Clock>02/01/2026 0:26:24</Clock>
+  <Clock>08/01/2026 15:20:18</Clock>
   <AdminID>325710218</AdminID>
-  <AdminPassword>4bc34be8180a6e118d61d4d4639dfc72e7540eb9ecc78a89d8b023ca596f0138</AdminPassword>
+  <AdminPassword>f94bfa62baeaa74b74a96cf7d637e766893adf8bbe51a87794ee8c490c95e066</AdminPassword>
   <FullAddress>HaMasger St 20, Tel Aviv-Yafo, Israel</FullAddress>
   <Latitude>32.061897</Latitude>
   <Longitude>34.780524</Longitude>
   <MaxRange>20</MaxRange>
-  <AverageSpeedCar>50</AverageSpeedCar>
+  <AverageSpeedCar>60</AverageSpeedCar>
   <AverageSpeedMotorcycle>40</AverageSpeedMotorcycle>
   <AverageSpeedBicycle>15</AverageSpeedBicycle>
   <AverageSpeedWalking>5</AverageSpeedWalking>

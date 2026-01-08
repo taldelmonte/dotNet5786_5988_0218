@@ -53,7 +53,7 @@ public static class Initialization
             while (s_dal!.Courier.Read(id) != null); // check if already exists
 
             // 80% of couriers are active, 20% not active
-            bool isActive = s_rand.Next(100) < 80;
+            bool isActive = s_rand.Next(100) < 85;
 
             // Random delivery type (equal probability)
             DeliveryType deliveryType = deliveryTypes[s_rand.Next(deliveryTypes.Length)];
@@ -71,7 +71,7 @@ public static class Initialization
 
 
             // Define the start point 5 years back, on January 1st
-            DateTime start = new DateTime(s_dal!.Config.Clock.Year - 5, 1, 1);
+            DateTime start = new DateTime(s_dal!.Config.Clock.Year - 2, 1, 1);
 
             // Calculate the range in days between the start date and the system clock
             int range = (s_dal!.Config.Clock - start).Days;
@@ -123,6 +123,12 @@ public static class Initialization
     // ================================
     private static void createOrders()
     {
+        if (s_dal!.Config.FullAddress == null ||
+            s_dal.Config.Latitude == null ||
+            s_dal.Config.Longitude == null)
+        {
+            return;
+        }
         string[] firstNames = { "Dani", "Eli", "Yair", "Ariela", "Dina", "Noa", "Tamar", "Ronen", "Lior", "Shir", "Rami", "Tal", "Omer", "Michal", "Gal" };
         string[] lastNames = { "Levy", "Amar", "Cohen", "Levin", "Klein", "Bar", "Shahar", "Katz", "Mor", "Rosen", "Hazan", "Ben-David", "Peretz", "Gabay", "Aviv" };
 
@@ -144,10 +150,12 @@ public static class Initialization
             double? weight = s_rand.NextDouble() * 9.5 + 0.5;
 
             // Random order date in the past year using system clock
-            DateTime start = new DateTime(s_dal!.Config.Clock.Year - 1, 1, 1);
+            DateTime start = s_dal!.Config.Clock.AddDays(-45);
             int range = (s_dal!.Config.Clock - start).Days;
-            DateTime orderDate = start.AddDays(s_rand.Next(range));
-
+            DateTime orderDate = start
+                            .AddDays(s_rand.Next(range))
+                            .AddHours(s_rand.Next(0, 24))   
+                            .AddMinutes(s_rand.Next(0, 60));
             // Create order object with ID = 0, it will be set internally by DAL
             Order o = new Order
             (
@@ -294,6 +302,12 @@ public static class Initialization
 
             foreach (var candidate in shuffledCouriers)
             {
+
+                if (endType == null && !candidate.IsActive)
+                {
+                    continue; 
+                }
+
                 var candType = candidate.DeliveryType;
 
                 // - Car/Motorcycle => DriveDistance (index: DriveDistance)
@@ -324,10 +338,27 @@ public static class Initialization
 
 
             // Random start time for delivery after the order date
-            DateTime start = order.OrderDate;
-            int maxDaysAfterOrder = 10; // up to 10 days after the order
-            DateTime startTime = start.AddDays(s_rand.Next(maxDaysAfterOrder));
+            DateTime startTime;
 
+            // יצירת זמן אקראי כדי להוסיף גיוון
+            TimeSpan randomOffset = new TimeSpan(s_rand.Next(0, 5), s_rand.Next(0, 60), 0); // בין 0 ל-5 שעות ודקות אקראיות
+
+            if (s_rand.Next(100) < 40) // 40% מהמשלוחים יהיו מהשבוע האחרון
+            {
+                startTime = s_dal.Config.Clock
+                    .AddDays(-s_rand.Next(1, 5))
+                    .Add(randomOffset);
+            }
+            else
+            {
+                startTime = order.OrderDate
+                    .AddDays(s_rand.Next(1, 10))
+                    .Add(randomOffset);
+            }
+
+            // הגנה: אם הרנדום יצא לפני זמן יצירת ההזמנה, נקדם אותו
+            if (startTime < order.OrderDate)
+                startTime = order.OrderDate.AddHours(2);
             // Set end time only if there is an end type
             DateTime? endTime = endType != null ? startTime.AddHours(s_rand.Next(1, 5)) : null;
 

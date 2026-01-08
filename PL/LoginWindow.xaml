@@ -86,8 +86,18 @@
                 <TextBox x:Name="txtUserId" Height="40"/>
 
                 <Label Content="Password" Foreground="#004D40" FontWeight="SemiBold" Margin="5,15,0,2"/>
-                <PasswordBox x:Name="pbPassword" Height="40"/>
+                <Grid Height="40">
+                    <PasswordBox x:Name="pbPassword" VerticalContentAlignment="Center"/>
 
+                    <TextBox x:Name="txtVisiblePassword" Visibility="Collapsed" VerticalContentAlignment="Center"/>
+
+                    <Button x:Name="btnTogglePassword" Click="btnTogglePassword_Click"
+                             HorizontalAlignment="Right" Width="40" 
+                             Background="Transparent" BorderThickness="0" Cursor="Hand"
+                             Foreground="#004D40" FontSize="18" Content="👁" 
+                             Margin="0,0,2,0"/>
+                </Grid>
+                
                 <Button Content="Login" 
                         Click="btnLogin_Click"
                         Height="45" 

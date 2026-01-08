@@ -1,8 +1,10 @@
 ﻿
 using BO;
 using DalApi;
+using DO;
 using System.Globalization;
 using System.Linq;
+using System.Net;
 
 namespace Helpers
 {
@@ -22,6 +24,7 @@ namespace Helpers
         {
             // 1. Verify Order exists
             DO.Order? orderDo = s_dal.Order.Read(orderId);
+
             if (orderDo == null)
                 throw new BlDoesNotExistException($"Order with ID {orderId} does not exist");
 
@@ -442,7 +445,7 @@ namespace Helpers
         /// <param name="requesterId">The ID of the user making the request</param>
         /// <param name="orderId">The ID of the order to retrieve</param>
         /// <returns>Full BO.Order object</returns>
-        internal static Order GetOrder(int requesterId, int orderId)
+        internal static BO.Order GetOrder(int requesterId, int orderId)
         {
             // 1. Permission Check
             // Only the Admin is allowed to view full order details.
@@ -649,6 +652,15 @@ namespace Helpers
                     throw new BlValidationException($"The address '{boOrder.Address}' was not found or is invalid.");
                 }
 
+
+                double? distance = CalculateAirDistance(coordinates.Value.lat, coordinates.Value.lon, s_dal.Config.Latitude, s_dal.Config.Longitude);
+
+                if (distance > s_dal.Config.MaxRange)
+                    throw new BlValidationException(
+                     "Order is outside the allowed delivery range");
+
+
+
                 // Address is valid -> Update coordinates
                 newLat = coordinates.Value.lat;
                 newLon = coordinates.Value.lon;
@@ -830,7 +842,7 @@ namespace Helpers
         /// <param name="order">The logical order object containing details (Name, Phone, Address).</param>
         /// <exception cref="BlValidationException">Thrown if the requester is not the Admin.</exception>
         /// <exception cref="ArgumentException">Thrown if data validation fails.</exception>
-        internal static void AddOrder(int requesterId, Order order)
+        internal static void AddOrder(int requesterId, BO.Order order)
         {
             // 1. Permission Check: Only the Admin is allowed to add new orders.
             if (requesterId != s_dal.Config.AdminID)
@@ -859,6 +871,13 @@ namespace Helpers
             {
                 throw new BlValidationException($"The address '{order.Address}' could not be found or verified.");
             }
+
+            double? distance = CalculateAirDistance(coords.Value.lat, coords.Value.lon, s_dal.Config.Latitude, s_dal.Config.Longitude);
+
+            if (distance > s_dal.Config.MaxRange)
+                throw new BlValidationException(
+                 "Order is outside the allowed delivery range");
+
 
             // 4. Map BO to DO (Create Data Object)
             DO.Order doOrder = new DO.Order
@@ -1050,7 +1069,7 @@ namespace Helpers
         /// <param name="filterType">Optional filter for Order Type (null means no filter).</param>
         /// <param name="sortBy">Optional sort field (null defaults to sorting by End Status).</param>
         /// <returns>A collection of BO.ClosedDeliveryInList objects.</returns>
-        internal static IEnumerable<ClosedDeliveryInList> GetClosedDeliveries(int requesterId, int courierId, OrderType? filterField, ClosedDeliveryInListSortBy? sortField)
+        internal static IEnumerable<ClosedDeliveryInList> GetClosedDeliveries(int requesterId, int courierId,BO. OrderType? filterField, ClosedDeliveryInListSortBy? sortField)
         {
             // 1. Permission Check
             // A courier can only view their own history. Admin can view anyone's history.
@@ -1137,7 +1156,7 @@ namespace Helpers
         /// <param name="filterType">Optional filter for Order Type.</param>
         /// <param name="sortBy">Optional sort field (Default: ScheduleStatus).</param>
         /// <returns>List of OpenOrderInList objects.</returns>
-        internal static IEnumerable<OpenOrderInList> GetOpenOrdersForCourier(int requesterId, int courierId, OrderType? filterField, OpenOrderInListSortBy? sortField)
+        internal static IEnumerable<OpenOrderInList> GetOpenOrdersForCourier(int requesterId, int courierId, BO.OrderType? filterField, OpenOrderInListSortBy? sortField)
         {
             // 1. Permission Check
             // Only the courier themselves can request their "potential orders" list.
