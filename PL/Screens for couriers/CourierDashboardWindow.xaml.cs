@@ -95,6 +95,16 @@ namespace PL.Screens_for_couriers
                 // שינוי: שימוש ב-GetCourier עם requesterId (_courierId)
                 CurrentCourier = s_bl.Courier.GetCourier(_courierId, _courierId);
 
+                // --- התוספת החשובה: הכנסת הסיסמה לתיבה המוסתרת ---
+                if (CurrentCourier != null && !string.IsNullOrEmpty(CurrentCourier.Password))
+                {
+                    // בדיקה כדי למנוע איפוס אם הסיסמה כבר מוצגת נכון
+                    if (pbPassword.Password != CurrentCourier.Password)
+                    {
+                        pbPassword.Password = CurrentCourier.Password;
+                    }
+                }
+
                 // עדכון הזמנה שבטיפול
                 CurrentOrder = CurrentCourier.CurrentOrder;
                 IsOrderActive = (CurrentOrder != null);
@@ -193,6 +203,15 @@ namespace PL.Screens_for_couriers
         private void btnHistory_Click(object sender, RoutedEventArgs e)
         {
             new CourierHistoryWindow(_courierId).Show();
+        }
+
+        private void pbPassword_PasswordChanged(object sender, RoutedEventArgs e)
+        {
+            if (CurrentCourier != null)
+            {
+                // מעדכן את האובייקט הלוגי בכל פעם שיש שינוי בתיבה
+                CurrentCourier.Password = pbPassword.Password;
+            }
         }
     }
 }

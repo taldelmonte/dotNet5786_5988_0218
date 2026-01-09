@@ -179,7 +179,7 @@
                     <TextBox Text="{Binding ConfigAdminId}" Grid.Row="9" Grid.Column="1" Margin="10,5" Padding="3" BorderBrush="#B2DFDB"/>
 
                     <Label Content="Admin Password:" Grid.Row="10" Foreground="#004D40" Margin="0,5"/>
-                    <PasswordBox x:Name="pbAdminPass" PasswordChar="*" Grid.Row="10" Grid.Column="1" Margin="10,5" Padding="3" BorderBrush="#B2DFDB"/>
+                    <PasswordBox x:Name="pbAdminPass" PasswordChar="●" Grid.Row="10" Grid.Column="1" Margin="10,5" Padding="3" BorderBrush="#B2DFDB"/>
 
                     <Button Content="Update Configuration" Click="btnSaveConfig_Click" 
                 Grid.Row="11" Grid.Column="1" 

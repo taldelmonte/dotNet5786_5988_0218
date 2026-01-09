@@ -149,7 +149,16 @@
                         <TextBox Text="{Binding CurrentCourier.Email, Mode=TwoWay}" IsReadOnly="False" Grid.Row="2" Grid.Column="1"/>
 
                         <Label Content="Password:" Grid.Row="3"/>
-                        <TextBox Text="{Binding CurrentCourier.Password, Mode=TwoWay}" IsReadOnly="False" Grid.Row="3" Grid.Column="1"/>
+
+                        <PasswordBox x:Name="pbPassword"
+                         Grid.Row="3" 
+                         Grid.Column="1"
+                         Height="30"
+                        VerticalContentAlignment="Center"
+                         PasswordChanged="pbPassword_PasswordChanged"
+                         BorderBrush="#B0BEC5" 
+                        BorderThickness="0,0,0,1"
+                        Background="Transparent"/>
 
                         <Label Content="Phone:" Grid.Row="4"/>
                         <TextBox Text="{Binding CurrentCourier.Phone, Mode=TwoWay}" IsReadOnly="False" Grid.Row="4" Grid.Column="1"/>

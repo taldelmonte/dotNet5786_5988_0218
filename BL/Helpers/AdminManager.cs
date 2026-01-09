@@ -2,7 +2,7 @@
 using BO;
 using DalApi;
 using System.Runtime.CompilerServices;
-using Helpers; 
+using Helpers;
 
 namespace Helpers;
 
@@ -13,7 +13,7 @@ internal static class AdminManager //stage 4
 {
     #region Stage 4-7
     private static readonly DalApi.IDal s_dal = DalApi.Factory.Get; //stage 4
-    
+
     /// <summary>
     /// Property for providing current application's clock value for any BL class that may need it
     /// </summary>
@@ -71,12 +71,12 @@ internal static class AdminManager //stage 4
         MaxDeliveryTime = s_dal.Config.MaxDeliveryTime,
         RiskRange = s_dal.Config.RiskRange,
         InactivityRange = s_dal.Config.InactivityRange,
-        AdminID= s_dal.Config.AdminID,
+        AdminID = s_dal.Config.AdminID,
         AverageSpeedCar = s_dal.Config.AverageSpeedCar,
         AverageSpeedMotorcycle = s_dal.Config.AverageSpeedMotorcycle,
         AverageSpeedBicycle = s_dal.Config.AverageSpeedBicycle,
         AverageSpeedWalking = s_dal.Config.AverageSpeedWalking,
-        AdminPassword= s_dal.Config.AdminPassword,
+        AdminPassword = s_dal.Config.AdminPassword,
     };
 
     /// <summary>
@@ -88,19 +88,19 @@ internal static class AdminManager //stage 4
         bool configChanged = false; // stage 5
 
         if (s_dal.Config.MaxRange != configuration.MaxRange) //stage 4
-          {
-          s_dal.Config.MaxRange = configuration.MaxRange;
-           configChanged = true;
+        {
+            s_dal.Config.MaxRange = configuration.MaxRange;
+            configChanged = true;
         }
         //TO_DO: //stage 4
         //add a condition+assignment for each configuration property
         //...
 
-        // Ensure the address is not empty or null
-        if (string.IsNullOrWhiteSpace(configuration.FullAddress))
-        {
-            throw new BO.BlValidationException("Company address cannot be empty.");
-        }
+        //// Ensure the address is not empty or null
+        //if (string.IsNullOrWhiteSpace(configuration.FullAddress))
+        //{
+        //    throw new BO.BlValidationException("Company address cannot be empty.");
+        //}
 
         // Retrieve the currently stored address from DAL (handle null as empty string)
         string currentStoredAddress = s_dal.Config.FullAddress ?? "";
@@ -108,25 +108,36 @@ internal static class AdminManager //stage 4
         // Check if the address has actually changed
         if (currentStoredAddress != configuration.FullAddress)
         {
-            // Attempt to fetch new coordinates (Geocoding) via the Helper class
-            var coords = Helpers.DeliveryManager.GetCoordinates(configuration.FullAddress);
-
-            // If Geocoding fails (returns null), the address is invalid or not found on the map.
-            // We MUST throw an exception to prevent saving an address without coordinates.
-            if (coords == null)
+            if (string.IsNullOrWhiteSpace(configuration.FullAddress)) 
             {
-                throw new BO.BlValidationException($"The address '{configuration.FullAddress}' was not found on the map. Cannot save without valid coordinates.");
+                s_dal.Config.FullAddress = ""; // Or "" depending on your DAL definition
+                s_dal.Config.Latitude = 0;       // Reset coordinates
+                s_dal.Config.Longitude = 0;      // Reset coordinates
+                configChanged = true;
             }
 
+            else
+            { 
+                // Attempt to fetch new coordinates (Geocoding) via the Helper class
+                var coords = Helpers.DeliveryManager.GetCoordinates(configuration.FullAddress);
 
-            s_dal.Config.FullAddress = configuration.FullAddress;
-            s_dal.Config.Latitude = configuration.Latitude;
-            s_dal.Config.Longitude = configuration.Longitude;
-            configChanged = true;
+                // If Geocoding fails (returns null), the address is invalid or not found on the map.
+                // We MUST throw an exception to prevent saving an address without coordinates.
+                if (coords == null)
+                {
+                    throw new BO.BlValidationException($"The address '{configuration.FullAddress}' was not found on the map. Cannot save without valid coordinates.");
+                }
+
+
+                s_dal.Config.FullAddress = configuration.FullAddress;
+                s_dal.Config.Latitude = configuration.Latitude;
+                s_dal.Config.Longitude = configuration.Longitude;
+                configChanged = true;
+            }
         }
 
-            // MaxDeliveryTime
-            if (s_dal.Config.MaxDeliveryTime != configuration.MaxDeliveryTime)
+        // MaxDeliveryTime
+        if (s_dal.Config.MaxDeliveryTime != configuration.MaxDeliveryTime)
             s_dal.Config.MaxDeliveryTime = configuration.MaxDeliveryTime;
 
         // RiskRange
@@ -166,7 +177,7 @@ internal static class AdminManager //stage 4
         if (s_dal.Config.AdminPassword != configuration.AdminPassword)
         {
             Tools.TestStrongPassword(configuration.AdminPassword);
-            s_dal.Config.AdminPassword =Tools.hashPassword(configuration.AdminPassword); // to ensure password is valid
+            s_dal.Config.AdminPassword = Tools.hashPassword(configuration.AdminPassword); // to ensure password is valid
             configChanged = true;
         }
 
@@ -192,7 +203,7 @@ internal static class AdminManager //stage 4
         {
             DalTest.Initialization.Do(); //stage 4
             AdminManager.UpdateClock(AdminManager.Now);  //stage 5 - needed since we want the label on Pl to be updated           
-           //AdminManager.SetConfig(AdminManager.GetConfig()); //
+                                                         //AdminManager.SetConfig(AdminManager.GetConfig()); //
             ConfigUpdatedObservers?.Invoke();
 
 

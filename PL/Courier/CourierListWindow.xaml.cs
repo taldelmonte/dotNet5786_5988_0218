@@ -28,6 +28,7 @@ namespace PL.Courier
         // Property bound to the ComboBox selection to filter the list. Null represents "All" (no filter).
         public BO.DeliveryType? SelectedDeliveryType { get; set; } = null;
 
+        public string SelectedSortOption { get; set; } = "None";
 
         // Property bound to the selected item in the ListView.
         public BO.CourierInList? SelectedCourier { get; set; }
@@ -70,6 +71,15 @@ namespace PL.Courier
         public static readonly DependencyProperty CourierListProperty =
         DependencyProperty.Register("CourierList", typeof(IEnumerable<BO.CourierInList>), typeof(CourierListWindow), new PropertyMetadata(null));
 
+        // אירוע בחירת מיון
+        private void cbSortSelector_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (cbSortSelector.SelectedItem is ComboBoxItem selectedItem && selectedItem.Tag != null)
+            {
+                SelectedSortOption = selectedItem.Tag.ToString()!;
+                RefreshList();
+            }
+        }
         private void cbSelector_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             // Simply call the helper method to refresh the view
@@ -78,20 +88,46 @@ namespace PL.Courier
 
         // Helper method to refresh the list based on the current filter.
         // Prevents code duplication and ensures consistent logic.
+        // --- בתוך הפונקציה RefreshList ---
+
         private void RefreshList()
         {
-            // 1. Retrieve the full list (using the manager ID)
-            var tempCouriers = s_bl.Courier.GetCouriers(325710218);
+            // 1. שליפת הנתונים
+            var tempCouriers = s_bl.Courier.GetCouriers(requesterId);
 
-            // 2. Apply filter based on SelectedDeliveryType
-            if (SelectedDeliveryType == null)
+            // 2. סינון (Filter) - אם נבחר סוג רכב לסינון
+            if (SelectedDeliveryType != null)
             {
-                CourierList = tempCouriers;
+                tempCouriers = tempCouriers.Where(c => c.DeliveryType == SelectedDeliveryType);
             }
-            else
+
+            // 3. מיון (Sort)
+            switch (SelectedSortOption)
             {
-                CourierList = tempCouriers.Where(c => c.DeliveryType == SelectedDeliveryType);
+                case "Name":
+                    tempCouriers = tempCouriers.OrderBy(c => c.Name);
+                    break;
+
+                case "Type": // הוספתי חזרה
+                             // ממיין לפי סוג הרכב, ובתוך כל סוג ממיין לפי שם (שיהיה מסודר)
+                    tempCouriers = tempCouriers.OrderBy(c => c.DeliveryType).ThenBy(c => c.Name);
+                    break;
+
+                case "Active":
+                    // התיקון החשוב:
+                    // 1. OrderByDescending -> שם את ה-True (פעילים) למעלה ואת ה-False למטה.
+                    // 2. ThenBy -> בתוך הקבוצות, מסדר לפי שם. זה מונע את ה"ערבוב" בתוך הקבוצה.
+                    tempCouriers = tempCouriers.OrderByDescending(c => c.IsActive).ThenBy(c => c.Name);
+                    break;
+
+                case "None":
+                default:
+                    // משאיר את הסדר המקורי (בדרך כלל ID)
+                    break;
             }
+
+            // 4. עדכון התצוגה
+            CourierList = tempCouriers;
         }
 
         // Observer method to be called by the BL whenever the list changes.
@@ -126,6 +162,7 @@ namespace PL.Courier
 
             try
             {
+                if (SelectedCourier == null) return;
                 // בדיקה מקדימה אם ניתן לקבל את פרטי השליח
                 s_bl.Courier.GetCourier(requesterId, SelectedCourier.Id);
 
@@ -144,10 +181,11 @@ namespace PL.Courier
         {
             // 1. Reset the logic property used for filtering
             SelectedDeliveryType = null;
+            SelectedSortOption = "None";
 
             // 2. Explicitly clear the selection in the ComboBox UI element
             cbVehicleSelector.SelectedIndex = -1;
-
+            cbSortSelector.SelectedIndex = 0; // בוחר את "Default (None)"
             // 3. Refresh the list to show all couriers from the BL
             RefreshList();
         }
@@ -196,6 +234,8 @@ namespace PL.Courier
                 }
             }
         }
+
+
 
     }
 }

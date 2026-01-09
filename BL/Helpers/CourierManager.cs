@@ -683,17 +683,18 @@ namespace Helpers
             // Only proceed if the user entered a value in the password field
             if (!string.IsNullOrEmpty(boCourier.Password))
             {
+                if (boCourier.Password == doCourierOld.Password) { }
                 // Calculate the hash of the new input to compare with the stored hash
-                string newPassHash = Tools.hashPassword(boCourier.Password);
-
+                //string newPassHash = Tools.hashPassword(boCourier.Password);
                 // Only update if the password is logically DIFFERENT from the old one
-                if (newPassHash != doCourierOld.Password)
+                //if (newPassHash != doCourierOld.Password)
+                else
                 {
                     // Validate strength on the PLAIN TEXT (Original input)
                     Tools.TestStrongPassword(boCourier.Password);
 
                     // Set the final password to the encrypted version
-                    finalPassword = newPassHash;
+                    finalPassword = Tools.hashPassword(boCourier.Password); ;
                 }
             }
 

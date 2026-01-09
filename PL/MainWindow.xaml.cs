@@ -206,7 +206,53 @@ namespace PL
         // --- Configuration Update Button ---
         private void btnSaveConfig_Click(object sender, RoutedEventArgs e)
         {
-            try
+            // 1. בדיקה אם יש "מסגרות אדומות" (למשל מחקו מספר בשדה מספרי)
+            // 2. בדיקה ידנית אם הכתובת ריקה (כי מחרוזת ריקה לא תמיד נחשבת שגיאה ב-Binding)
+            bool hasVisualErrors = !IsPageValid(this);
+            bool isPasswordEmpty = string.IsNullOrWhiteSpace(pbAdminPass.Password);
+
+            // אם יש בעיה במספרים או בסיסמא (אבל מתעלמים מהכתובת)
+            if (hasVisualErrors || isPasswordEmpty)
+            {
+                StringBuilder sb = new StringBuilder();
+                sb.AppendLine("One or more mandatory fields are empty or invalid.");
+
+                if (isPasswordEmpty)
+                {
+                    sb.AppendLine("- Password is required.");
+                }
+
+                if (hasVisualErrors)
+                {
+                    sb.AppendLine("- All numeric fields (ID, Distances, Speeds, Time Ranges) must be valid.");
+                }
+
+                // הודעת השחזור
+                sb.AppendLine().Append("The original configuration values will be restored.");
+
+                // הצגת ההודעה
+                MessageBox.Show(sb.ToString(), "Validation Error", MessageBoxButton.OK, MessageBoxImage.Warning);
+
+                // --- שחזור הנתונים ---
+
+                ClearValue(ConfigMaxRangeProperty);
+                ClearValue(ConfigMaxTimeProperty);
+                ClearValue(ConfigRiskRangeProperty);
+                ClearValue(ConfigInactivityProperty);
+                ClearValue(ConfigAdminIdProperty);
+                ClearValue(ConfigAddressProperty);
+                ClearValue(ConfigSpeedCarProperty);
+                ClearValue(ConfigSpeedMotorcycleProperty);
+                ClearValue(ConfigSpeedBicycleProperty);
+                ClearValue(ConfigSpeedWalkingProperty);
+
+                // עכשיו כשהערכים "נקיים", הקריאה הזו תכניס את הערכים מהדאטה-בייס
+                // והמסך יתעדכן בוודאות!
+                configObserver();
+
+                return; // יוצאים מהפונקציה מיד
+            }
+                try
             {
                 // 1. Retrieve existing configuration from BL
                 // We fetch the current object first to ensure we don't lose internal data 
@@ -263,10 +309,39 @@ namespace PL
 
         // --- Dashboard Button Clicks (Filter Orders) ---
         private void btnOpenOrders_Click(object sender, RoutedEventArgs e)
-        {
-            string status = ((Button)sender).Tag.ToString()!;
-            MessageBox.Show($"Filtering orders by status: {status}", "Navigation");
-             //new OrderListWindow(status).Show(); 
+        {// 1. סגירת חלון הזמנות קודם אם קיים (לפי הדרישה למסך יחיד)
+            if (_orderWindow != null)
+            {
+                _orderWindow.Close();
+                _orderWindow = null;
+            }
+
+            // 2. זיהוי על איזה כפתור לחצו (לפי ה-Tag ב-XAML)
+            string tag = ((Button)sender).Tag.ToString()!;
+
+            BO.OrderInListSortBy? filterField = null;
+            object? filterValue = null;
+
+            // 3. ניסיון להמיר ל-OrderStatus (עבור: Open, Delivered, etc.)
+            if (Enum.TryParse(tag, out BO.OrderStatus status))
+            {
+                filterField = BO.OrderInListSortBy.Status;
+                filterValue = status;
+            }
+            // 4. ניסיון להמיר ל-ScheduleStatus (עבור: Late, OnTime, InRisk)
+            else if (Enum.TryParse(tag, out BO.ScheduleStatus schedule))
+            {
+                filterField = BO.OrderInListSortBy.ScheduleStatus;
+                filterValue = schedule;
+            }
+
+            // 5. פתיחת החלון החדש עם הפרמטרים שגילינו
+            _orderWindow = new Order.OrderListWindow(filterField, filterValue);
+
+            // איפוס המשתנה כשהחלון נסגר
+            _orderWindow.Closed += (s, args) => _orderWindow = null;
+
+            _orderWindow.Show();
         }
 
         #endregion
@@ -307,6 +382,24 @@ namespace PL
 
 
             });
+        }
+
+        // פונקציית עזר לבדוק אם יש שגיאות ויזואליות (מסגרות אדומות) בחלון
+        private bool IsPageValid(DependencyObject parent)
+        {
+            // בדיקה אם לאלמנט הנוכחי יש שגיאה
+            if (Validation.GetHasError(parent))
+                return false;
+
+            // סריקה רבורסיבית של הילדים של האלמנט (כי הטקסט-בוקסים נמצאים בתוך גריד, בתוך גרופ-בוקס וכו')
+            foreach (object child in LogicalTreeHelper.GetChildren(parent))
+            {
+                if (child is DependencyObject depChild)
+                {
+                    if (!IsPageValid(depChild)) return false;
+                }
+            }
+            return true;
         }
 
         /// <summary>
@@ -465,6 +558,7 @@ namespace PL
                 }
                 finally { Mouse.OverrideCursor = null; }
             }
+
         }
 
         #endregion
