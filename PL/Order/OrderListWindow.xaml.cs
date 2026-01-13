@@ -57,7 +57,7 @@ namespace PL.Order
         /// <param name="filterField">Optional: The field to filter by on startup.</param>
         /// <param name="filterValue">Optional: The value to match for the initial filter.</param>
         public OrderListWindow(BO.OrderInListSortBy? filterField = null, object? filterValue = null)
-        
+
         {
             InitializeComponent();
             // Step 1: Handle Initial Routing/Filtering
@@ -179,7 +179,7 @@ namespace PL.Order
         // Helper to apply filters and grouping logic on the View
         private void ApplyFiltersAndGrouping()
         {
-            ApplyGroupingOnly(); 
+            ApplyGroupingOnly();
         }
 
         #region UI Event Handlers
@@ -200,7 +200,7 @@ namespace PL.Order
             if (cbSortSelector.SelectedItem is ComboBoxItem item && item.Tag != null)
             {
                 SelectedSortOption = item.Tag.ToString();
-                RefreshList(); 
+                RefreshList();
             }
         }
 
@@ -242,8 +242,8 @@ namespace PL.Order
             if (dgOrders.SelectedItem is BO.OrderInList selectedOrder)
             {
                 // Open in Update Mode
-                 new OrderWindow(selectedOrder.OrderId).Show();
-               // MessageBox.Show($"Double Click! Selected Order ID: {selectedOrder.OrderId}", "Test Message");
+                new OrderWindow(selectedOrder.OrderId).Show();
+                // MessageBox.Show($"Double Click! Selected Order ID: {selectedOrder.OrderId}", "Test Message");
 
             }
         }
@@ -275,7 +275,7 @@ namespace PL.Order
                         // Or you might use UpdateOrder with changed status.
                         // Here assuming a dedicated method or logic:
 
-                        BO.Order fullOrder = s_bl.Order.GetOrder(requesterId,order.OrderId);
+                        BO.Order fullOrder = s_bl.Order.GetOrder(requesterId, order.OrderId);
                         s_bl.Order.CancelOrder(requesterId, fullOrder.Id); // You need to ensure this method exists in BL!
 
                         MessageBox.Show("Order canceled successfully.", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -289,5 +289,6 @@ namespace PL.Order
                 }
             }
         }
+        #endregion
     }
 }
