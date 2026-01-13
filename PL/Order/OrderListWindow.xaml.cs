@@ -16,19 +16,29 @@ using System.Windows.Shapes;
 namespace PL.Order
 {
     /// <summary>
-    /// Interaction logic for OrderListWindow.xaml
+    /// Interaction logic for OrderListWindow.xaml.
+    /// Provides an administrative interface to view, filter, sort, and manage all orders in the system.
     /// </summary>
     public partial class OrderListWindow : Window
     {
-
+        // Access to the Business Logic Layer (BL)
         static readonly BlApi.IBl s_bl = BlApi.Factory.Get();
 
+        // Admin ID retrieved from configuration for permission-based requests
         private readonly int requesterId = s_bl.Admin.GetConfig().AdminID;// admin ID
 
+        /// <summary>
+        /// Holds the currently selected sorting option (Status, Schedule, Distance, etc.).
+        /// </summary>
         public string SelectedSortOption { get; set; } = "None";
 
 
-        // Property to hold the full list
+        #region Dependency Properties (WPF Data Binding)
+
+        /// <summary>
+        /// Dependency Property for the Order List. 
+        /// Binding the DataGrid to this property allows for automatic UI updates when the list changes.
+        /// </summary>
         public IEnumerable<BO.OrderInList> OrderList
         {
             get { return (IEnumerable<BO.OrderInList>)GetValue(OrderListProperty); }
@@ -38,25 +48,33 @@ namespace PL.Order
         public static readonly DependencyProperty OrderListProperty =
             DependencyProperty.Register("OrderList", typeof(IEnumerable<BO.OrderInList>), typeof(OrderListWindow), new PropertyMetadata(null));
 
+        #endregion
+
+        /// <summary>
+        /// Constructor for the Order List Window.
+        /// Supports optional parameters for initial filtering (e.g., when clicking a dashboard counter).
+        /// </summary>
+        /// <param name="filterField">Optional: The field to filter by on startup.</param>
+        /// <param name="filterValue">Optional: The value to match for the initial filter.</param>
         public OrderListWindow(BO.OrderInListSortBy? filterField = null, object? filterValue = null)
         
         {
             InitializeComponent();
-            // בדיקה: האם קיבלנו הנחיה לסינון מבחוץ?
+            // Step 1: Handle Initial Routing/Filtering
             if (filterField != null && filterValue != null)
             {
-                // מקרה א': אם הסינון הוא לפי סטטוס הזמנה (שיש לו קומבו-בוקס במסך)
-                // אנחנו פשוט מעדכנים את הקומבו-בוקס, והאירוע SelectionChanged כבר יעשה את העבודה
+                // CASE A: Filter by Order Status (Standard status filter)
                 if (filterField == BO.OrderInListSortBy.Status && filterValue is BO.OrderStatus status)
                 {
+                    // Setting the ComboBox triggers cbStatusFilter_SelectionChanged -> RefreshList()
                     cbStatusFilter.SelectedItem = status;
                 }
-                // מקרה ב': אם הסינון הוא מיוחד (כמו "באיחור" / "בזמן") שאין לו פקד במסך
+                // CASE B: Custom Filter (e.g., "Late" or "On Time" from dashboard counters)
                 else
                 {
                     try
                     {
-                        // טעינה ישירה של הרשימה המסוננת
+                        // Direct fetch of filtered list from BL
                         OrderList = s_bl.Order.GetOrders(requesterId, filterField, filterValue, BO.OrderInListSortBy.OrderId);
                     }
                     catch (Exception ex)
@@ -64,32 +82,38 @@ namespace PL.Order
                         MessageBox.Show($"Error loading list: {ex.Message}");
                     }
 
-                    // הפעלת הקיבוץ (כדי שיראה יפה)
+                    // Apply visual grouping for a cleaner UI
                     ApplyGroupingOnly();
                 }
             }
             else
             {
-                // אם לא נשלח שום פילטר - טעינה רגילה
+                // No specific filter provided -> Standard full list load
                 RefreshList();
             }
 
-            // Register observer
+            // Step 2: Register Observer for Real-Time Updates
+            // Ensures the list updates automatically if an order is picked up, delivered, or cancelled elsewhere.
             Loaded += (s, e) => s_bl.Order.AddObserver(OrderListObserver);
             Closed += (s, e) => s_bl.Order.RemoveObserver(OrderListObserver);
         }
 
-        // Observer Trigger
+        /// <summary>
+        /// Observer callback method triggered by the BL.
+        /// Synchronizes the UI thread to perform a data refresh.
+        /// </summary>
         private void OrderListObserver()
         {
             Dispatcher.Invoke(() => RefreshList());
         }
 
-        // Main Refresh Function
+        /// <summary>
+        /// Main orchestrator for data retrieval.
+        /// Collects current UI filters/sort options and requests a fresh list from the BL layer.
+        /// </summary>
         private void RefreshList()
         {
-            // 1. הכנת פרמטרים לסינון (Filter)
-            // נבדוק מה נבחר ב-ComboBox של הסטטוס
+            // 1. Prepare Filtering Parameters
             BO.OrderInListSortBy? filterField = null;
             object? filterValue = null;
 
@@ -99,7 +123,7 @@ namespace PL.Order
                 filterValue = selectedStatus;
             }
 
-            // 2. הכנת פרמטרים למיון (Sort)
+            // 2. Prepare Sorting Parameters
             BO.OrderInListSortBy? sortField = null;
 
             switch (SelectedSortOption)
@@ -115,12 +139,11 @@ namespace PL.Order
                     break;
                 case "None":
                 default:
-                    sortField = BO.OrderInListSortBy.OrderId; // ברירת מחדל: לפי ID
+                    sortField = BO.OrderInListSortBy.OrderId; // Default system sort
                     break;
             }
 
-            // 3. קריאה ל-BL עם הפרמטרים
-            // ה-BL אחראי להחזיר רק את הרשימה המתאימה וממוינת
+            // 3. Data Request from BL
             try
             {
                 OrderList = s_bl.Order.GetOrders(requesterId, filterField, filterValue, sortField);
@@ -130,21 +153,21 @@ namespace PL.Order
                 MessageBox.Show($"Error fetching list: {ex.Message}");
             }
 
-            // 4. החלת קיבוץ (Grouping) - נשאר ברמת התצוגה (View)
+            // 4. Re-apply UI Grouping
             ApplyGroupingOnly();
         }
 
+        /// <summary>
+        /// Applies WPF CollectionView grouping logic to the DataGrid.
+        /// Allows items to be grouped visually by their status.
+        /// </summary>
         private void ApplyGroupingOnly()
         {
             if (OrderList == null) return;
-
-            // קבלת ה-View של הרשימה
             ICollectionView view = CollectionViewSource.GetDefaultView(OrderList);
-
-            // ניקוי קיבוצים קודמים
             view.GroupDescriptions.Clear();
 
-            // אם הצ'קבוקס מסומן - הוסף קיבוץ לפי סטטוס
+            // If the "Group" checkbox is checked, organize rows by Status
             if (chkGroupByStatus.IsChecked == true)
             {
                 view.GroupDescriptions.Add(new PropertyGroupDescription("Status"));
@@ -156,23 +179,34 @@ namespace PL.Order
         // Helper to apply filters and grouping logic on the View
         private void ApplyFiltersAndGrouping()
         {
-            ApplyGroupingOnly(); // הפונקציה הישנה בעצם עושה עכשיו רק קיבוץ
+            ApplyGroupingOnly(); 
         }
 
-        // Event: Status Filter Changed
+        #region UI Event Handlers
+
+        /// <summary>
+        /// Triggers a refresh when the status filter is changed.
+        /// </summary>
         private void cbStatusFilter_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             RefreshList();
         }
+
+        /// <summary>
+        /// Triggers a refresh when the sorting method is changed.
+        /// </summary>
         private void cbSortSelector_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (cbSortSelector.SelectedItem is ComboBoxItem item && item.Tag != null)
             {
                 SelectedSortOption = item.Tag.ToString();
-                RefreshList(); // קריאה מחדש ל-BL עם המיון החדש
+                RefreshList(); 
             }
         }
-        // Event: Clear Filter Button
+
+        /// <summary>
+        /// Resets all filters and sorts to default values.
+        /// </summary>
         private void btnClearFilter_Click(object sender, RoutedEventArgs e)
         {
             cbStatusFilter.SelectedItem = null;
@@ -183,20 +217,26 @@ namespace PL.Order
             //ApplyFiltersAndGrouping();
         }
 
-        // Event: Group Checkbox Changed (Bonus)
+        /// <summary>
+        /// Updates the visual grouping when the checkbox is toggled.
+        /// </summary>
         private void chkGroupByStatus_Checked(object sender, RoutedEventArgs e)
         {
             ApplyGroupingOnly();
         }
 
-        // Event: Add New Order
+        /// <summary>
+        /// Opens the OrderWindow in "Add Mode" (ID = 0).
+        /// </summary>
         private void btnAdd_Click(object sender, RoutedEventArgs e)
         {
             //MessageBox.Show("Add Button Clicked! (New Order Mode)", "Test Message");
             new OrderWindow().Show(); // Opens in Add Mode (ID=0)
         }
 
-        // Event: Double Click -> Open Details
+        /// <summary>
+        /// Event handler for double-clicking a row. Opens detailed order management for the selection.
+        /// </summary>
         private void dgOrders_MouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
             if (dgOrders.SelectedItem is BO.OrderInList selectedOrder)
@@ -208,7 +248,10 @@ namespace PL.Order
             }
         }
 
-        // Event: Cancel Order (Bonus: Visible only if allowed)
+        /// <summary>
+        /// Direct action to cancel an order from the list row. 
+        /// Includes confirmation and exception handling.
+        /// </summary>
         private void btnCancelOrder_Click(object sender, RoutedEventArgs e)
         {
             // Get the order from the button's DataContext

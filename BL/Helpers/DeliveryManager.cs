@@ -125,7 +125,7 @@ namespace Helpers
                 if (place == null)
                     throw new BlValidationException($"The address '{address}' was not found.");
 
-                 //Detailed Validation Logic
+                //Detailed Validation Logic
                 ValidateAddressDetails(place, address);
 
 
@@ -188,127 +188,92 @@ namespace Helpers
         }
 
         /// <summary>
-        /// Validates the address details returned by the API against the user's input.
-        /// Ensures strict format for residential addresses (Street, Number, City) while allowing POIs.
+        /// Validates the address details from the API.
+        /// This version includes a more robust check for Hebrew city names like Tel Aviv.
         /// </summary>
-        /// <param name="place">The XML element from Nominatim API.</param>
-        /// <param name="originalAddress">The raw string entered by the user.</param>
         private static void ValidateAddressDetails(XElement place, string originalAddress)
         {
-            // ---------------------------------------------------------
-            // STEP 1: Parse API Data & Identify Location Type
-            // ---------------------------------------------------------
-
             string type = place.Attribute("type")?.Value ?? "";
             string classAttr = place.Attribute("class")?.Value ?? "";
 
-            // Check if the location is a specific Point of Interest (POI) / Institution.
-            // We expanded this list to include 'aerodrome' and 'transportation' for Ben Gurion Airport.
-            bool isSpecificPOI =
-                classAttr == "aeroway" || type == "aerodrome" || // Catch Airports specifically
-                classAttr == "amenity" || type == "university" || type == "school" || type == "hospital" ||
-                classAttr == "building" ||
-                classAttr == "historic" ||
-                classAttr == "railway" || // Train stations
-                                          // Deep search in tags
-                place.Descendants().Any(e =>
-                    e.Name.LocalName == "amenity" ||
-                    e.Name.LocalName == "aeroway" ||
-                    e.Name.LocalName == "university" ||
-                    e.Name.LocalName == "hospital");
+            // 1. Check for POIs first
+            bool isSpecificPOI = classAttr == "aeroway" || type == "aerodrome" ||
+                                 classAttr == "amenity" || type == "university" ||
+                                 type == "school" || type == "hospital" ||
+                                 classAttr == "building" || classAttr == "railway";
 
-            // Check if the API identified a road or street
+            if (isSpecificPOI) return;
+
+            // 2. Street address validation
             bool hasRoadApi = place.Descendants().Any(e => e.Name.LocalName == "road" || e.Name.LocalName == "street");
 
-            // Extract the City Name identified by the API (for comparison later)
-            var cityElement = place.Descendants().FirstOrDefault(e =>
-                e.Name.LocalName == "city" ||
-                e.Name.LocalName == "town" ||
-                e.Name.LocalName == "village" ||
-                e.Name.LocalName == "municipality");
-
-            string apiCityName = cityElement?.Value ?? ""; // e.g., "Tel Aviv-Yafo"
-
-            // ---------------------------------------------------------
-            // STEP 2: Analyze User Input
-            // ---------------------------------------------------------
-
-            bool userTypedDigit = originalAddress.Any(char.IsDigit);
-            bool userTypedComma = originalAddress.Contains(",");
-
-
-            // ---------------------------------------------------------
-            // STEP 3: Validation Logic Flow
-            // ---------------------------------------------------------
-
-            // PRIORITY 1: Known Institution / POI
-            // If it's a recognized landmark (like Ben Gurion Airport), accept immediately.
-            // We do NOT require a house number or city context for these unique locations.
-            if (isSpecificPOI)
-            {
-                return;
-            }
-
-            // PRIORITY 2: Residential/Commercial Street
-            // If the API identified a road, we must enforce strict formatting rules.
             if (hasRoadApi)
             {
-                // Rule A: House Number is Mandatory.
-                // Prevents vague addresses like "Weizmann, Givat Shmuel".
-                if (!userTypedDigit)
-                {
+                if (!originalAddress.Any(char.IsDigit))
                     throw new BlValidationException("House number is missing. Please provide a Street and Number.");
-                }
 
-                // Rule B: Comma Separator is Mandatory.
-                // This ensures the user explicitly separates Street and City.
-                if (!userTypedComma)
+                if (!originalAddress.Contains(","))
+                    throw new BlValidationException("Format error. Please separate the Street and City with a comma.");
+
+                // --- Improved City Extraction ---
+                var addressParts = originalAddress.Split(',')
+                                                  .Select(p => p.Trim())
+                                                  .Where(p => !string.IsNullOrEmpty(p))
+                                                  .ToList();
+
+                string userCityPart = "";
+                if (addressParts.Count >= 2)
                 {
-                    throw new BlValidationException("Format error. Please separate the Street and City with a comma (e.g., 'Weizmann 6, Tel Aviv').");
+                    string last = addressParts.Last();
+                    // If it ends with "Israel", the city is the part before it. 
+                    // Otherwise, it's the last part.
+                    if (last == "ישראל" || last.Equals("israel", StringComparison.OrdinalIgnoreCase))
+                    {
+                        userCityPart = addressParts.Count >= 3 ? addressParts[addressParts.Count - 2] : addressParts[0];
+                    }
+                    else
+                    {
+                        userCityPart = last;
+                    }
                 }
 
-                // Rule C: Cross-Reference City Name.
-                // We verify that the City found by the API matches what the user actually typed.
+                // Get city name from API
+                var cityElement = place.Descendants().FirstOrDefault(e =>
+                    e.Name.LocalName == "city" || e.Name.LocalName == "town" ||
+                    e.Name.LocalName == "village" || e.Name.LocalName == "municipality");
 
-                // Extract the part after the comma (assumed to be the City)
-                string userCityPart = originalAddress.Split(',').Last().Trim();
+                string apiCityName = cityElement?.Value ?? "";
 
-                // If the API found a road but NO city context, it's suspicious.
                 if (string.IsNullOrEmpty(apiCityName))
-                {
-                    throw new BlValidationException("The address was found, but no associated City was identified. Please check the address.");
-                }
+                    throw new BlValidationException("The address was found, but no associated City was identified.");
 
+                // --- Robust Comparison ---
                 string cleanUserCity = NormalizeCityName(userCityPart);
                 string cleanApiCity = NormalizeCityName(apiCityName);
 
+                // We use ToLower and check if one contains the other to bridge "Tel Aviv" vs "Tel Aviv-Yafo"
                 if (!cleanApiCity.Contains(cleanUserCity) && !cleanUserCity.Contains(cleanApiCity))
                 {
-                    throw new BlValidationException($"City mismatch. You typed '{userCityPart}', but the location was found in '{apiCityName}'. Please verify the address.");
+                    throw new BlValidationException($"City mismatch. You typed '{userCityPart.Trim()}', but the location was found in '{apiCityName}'. Please verify the address.");
                 }
 
-                // If all rules passed -> Valid Address.
                 return;
             }
 
-            // PRIORITY 3: Fallback
-            // If it's not a POI and not a valid street address, reject it.
-            throw new BlValidationException("Address not recognized. Please provide: Street, Number, and City (separated by comma), or a known Landmark.");
+            throw new BlValidationException("Address not recognized. Please provide: Street, Number, and City.");
         }
 
         /// <summary>
-        /// פונקציית עזר לניקוי שמות ערים מכל סוגי המקפים והרווחים
+        /// A "Super-Normalize" function that removes ANY character that isn't a letter or digit.
+        /// This handles hidden Unicode characters (like LRM/RLM) and all types of punctuation.
         /// </summary>
         private static string NormalizeCityName(string input)
         {
             if (string.IsNullOrEmpty(input)) return "";
 
-            return input.Replace("-", "")    // מקף רגיל
-                        .Replace("–", "")    // קו מפריד (En-dash)
-                        .Replace("—", "")    // קו מפריד ארוך
-                        .Replace(" ", "")    // רווחים
-                        .Replace("'", "")    // גרש
-                        .Trim();
+            // Keep only letters and digits (removes spaces, hyphens, quotes, and hidden marks)
+            char[] arr = input.Where(c => char.IsLetterOrDigit(c)).ToArray();
+            return new string(arr).ToLower();
         }
     }
 }

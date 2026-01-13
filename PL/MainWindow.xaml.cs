@@ -28,7 +28,6 @@ namespace PL
         /// <summary>
         /// Constructor: Initializes the window and subscribes to lifecycle events
         /// </summary>
-
         public MainWindow()
         {
             InitializeComponent();
@@ -38,6 +37,7 @@ namespace PL
         }
 
         #region Dependency Properties (Data Binding)
+        // These properties enable the UI to update automatically via WPF Data Binding.
 
         // --- System Clock ---
         public DateTime CurrentTime
@@ -48,8 +48,7 @@ namespace PL
         public static readonly DependencyProperty CurrentTimeProperty =
             DependencyProperty.Register("CurrentTime", typeof(DateTime), typeof(MainWindow));
 
-        // --- Configuration Properties (Matching the XAML TextBoxes) ---
-
+        // --- System Configuration Properties ---
         public double ConfigMaxRange
         {
             get { return (double)GetValue(ConfigMaxRangeProperty); }
@@ -98,6 +97,7 @@ namespace PL
         public static readonly DependencyProperty ConfigAddressProperty =
             DependencyProperty.Register("ConfigAddress", typeof(string), typeof(MainWindow));
 
+        // --- Average Speed Settings ---
         public double ConfigSpeedCar
         {
             get { return (double)GetValue(ConfigSpeedCarProperty); }
@@ -130,8 +130,7 @@ namespace PL
         public static readonly DependencyProperty ConfigSpeedWalkingProperty =
             DependencyProperty.Register("ConfigSpeedWalking", typeof(double), typeof(MainWindow));
 
-       
-
+        // --- Order Statistics (Counters) ---
         public int OrdersOpen
         {
             get { return (int)GetValue(OrdersOpenProperty); }
@@ -169,7 +168,11 @@ namespace PL
             get { return (int)GetValue(OrdersCancelledProperty); }
             set { SetValue(OrdersCancelledProperty, value); }
         }
+        public static readonly DependencyProperty OrdersCancelledProperty =
+            DependencyProperty.Register("OrdersCancelled", typeof(int), typeof(MainWindow));
 
+
+        // --- Timeliness Statistics ---
         public int OrdersOnTime { get { return (int)GetValue(OrdersOnTimeProperty); } set { SetValue(OrdersOnTimeProperty, value); } }
         public static readonly DependencyProperty OrdersOnTimeProperty = DependencyProperty.Register("OrdersOnTime", typeof(int), typeof(MainWindow));
 
@@ -177,16 +180,15 @@ namespace PL
         public static readonly DependencyProperty OrdersInRiskProperty = DependencyProperty.Register("OrdersInRisk", typeof(int), typeof(MainWindow));
 
         public int OrdersLate { get { return (int)GetValue(OrdersLateProperty); } set { SetValue(OrdersLateProperty, value); } }
-
         public static readonly DependencyProperty OrdersLateProperty = DependencyProperty.Register("OrdersLate", typeof(int), typeof(MainWindow));
-        public static readonly DependencyProperty OrdersCancelledProperty =
-            DependencyProperty.Register("OrdersCancelled", typeof(int), typeof(MainWindow));
+        
         #endregion
 
         #region Event Handlers (UI Actions)
 
-        // --- Clock Advancement Buttons ---
-        // Using a single handler for all clock buttons (based on Tag)
+        /// <summary>
+        /// Handles clock advancement buttons based on the Tag attribute (Min, Hour, Day, etc.).
+        /// </summary>
         private void btnAddTime_Click(object sender, RoutedEventArgs e)
         {
             Button btn = (Button)sender;
@@ -200,18 +202,18 @@ namespace PL
                 case "Month": s_bl.Admin.ForwardClock(BO.TimeUnit.Month); break; // Logic for month
                 case "Year": s_bl.Admin.ForwardClock(BO.TimeUnit.Year); break;
             }
-            // Note: The Observer will automatically update the UI and Dashboard
         }
 
-        // --- Configuration Update Button ---
+        /// <summary>
+        /// Saves the system configuration from UI fields to the Business Logic layer.
+        /// Includes validation and a "Smart Undo" mechanism for invalid inputs.
+        /// </summary>
         private void btnSaveConfig_Click(object sender, RoutedEventArgs e)
         {
-            // 1. בדיקה אם יש "מסגרות אדומות" (למשל מחקו מספר בשדה מספרי)
-            // 2. בדיקה ידנית אם הכתובת ריקה (כי מחרוזת ריקה לא תמיד נחשבת שגיאה ב-Binding)
+            // 1. Check for visual validation errors (Red borders) and mandatory fields        
             bool hasVisualErrors = !IsPageValid(this);
             bool isPasswordEmpty = string.IsNullOrWhiteSpace(pbAdminPass.Password);
 
-            // אם יש בעיה במספרים או בסיסמא (אבל מתעלמים מהכתובת)
             if (hasVisualErrors || isPasswordEmpty)
             {
                 StringBuilder sb = new StringBuilder();
@@ -227,14 +229,11 @@ namespace PL
                     sb.AppendLine("- All numeric fields (ID, Distances, Speeds, Time Ranges) must be valid.");
                 }
 
-                // הודעת השחזור
                 sb.AppendLine().Append("The original configuration values will be restored.");
 
-                // הצגת ההודעה
                 MessageBox.Show(sb.ToString(), "Validation Error", MessageBoxButton.OK, MessageBoxImage.Warning);
 
-                // --- שחזור הנתונים ---
-
+                // 2. Clear current bindings to force a clean refresh from the DB
                 ClearValue(ConfigMaxRangeProperty);
                 ClearValue(ConfigMaxTimeProperty);
                 ClearValue(ConfigRiskRangeProperty);
@@ -246,34 +245,29 @@ namespace PL
                 ClearValue(ConfigSpeedBicycleProperty);
                 ClearValue(ConfigSpeedWalkingProperty);
 
-                // עכשיו כשהערכים "נקיים", הקריאה הזו תכניס את הערכים מהדאטה-בייס
-                // והמסך יתעדכן בוודאות!
+                // 3. Restore data from the database
                 configObserver();
 
-                return; // יוצאים מהפונקציה מיד
+                return; 
             }
                 try
             {
-                // 1. Retrieve existing configuration from BL
-                // We fetch the current object first to ensure we don't lose internal data 
-                // (like Latitude/Longitude) that might not be displayed on the screen.
+                // Fetch the current config to preserve internal metadata (like coordinates)
                 BO.Config currentConfig = s_bl.Admin.GetConfig();
 
                 if (currentConfig == null)
                     throw new Exception("Failed to load current configuration.");
 
-                // 2. Handle Admin Password
-                // Only update the password if the user actually typed something new.
-                // If the box is empty, we keep the old password.
+                // Update Admin Password only if provided
                 if (!string.IsNullOrWhiteSpace(pbAdminPass.Password))
                 {
                     currentConfig.AdminPassword = pbAdminPass.Password;
                 }
 
-                
-                // 3. Update Configuration Object from UI Fields
 
-                // General Information
+                // 3. Update Configuration Object from UI Fields
+                // Map UI properties to the logical Config object
+                
                 currentConfig.FullAddress = ConfigAddress;
                 currentConfig.MaxRange = ConfigMaxRange;
 
@@ -298,7 +292,7 @@ namespace PL
                 MessageBox.Show("Configuration updated successfully!", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
 
                 // 5. Refresh the UI to ensure synchronization
-                configObserver();
+                configObserver();// Sync UI with the final processed object
             }
             catch (Exception ex)
             {
@@ -307,22 +301,24 @@ namespace PL
             }
         }
 
-        // --- Dashboard Button Clicks (Filter Orders) ---
+        /// <summary>
+        /// Handles dashboard counter clicks to open a pre-filtered list of orders.
+        /// </summary>
         private void btnOpenOrders_Click(object sender, RoutedEventArgs e)
-        {// 1. סגירת חלון הזמנות קודם אם קיים (לפי הדרישה למסך יחיד)
+        {
+            // Close existing order window to maintain Singleton rule
             if (_orderWindow != null)
             {
                 _orderWindow.Close();
                 _orderWindow = null;
             }
 
-            // 2. זיהוי על איזה כפתור לחצו (לפי ה-Tag ב-XAML)
             string tag = ((Button)sender).Tag.ToString()!;
 
             BO.OrderInListSortBy? filterField = null;
             object? filterValue = null;
 
-            // 3. ניסיון להמיר ל-OrderStatus (עבור: Open, Delivered, etc.)
+            // Attempt to parse filter as either OrderStatus or ScheduleStatus
             if (Enum.TryParse(tag, out BO.OrderStatus status))
             {
                 filterField = BO.OrderInListSortBy.Status;
@@ -335,10 +331,9 @@ namespace PL
                 filterValue = schedule;
             }
 
-            // 5. פתיחת החלון החדש עם הפרמטרים שגילינו
+            // Open new filtered window
             _orderWindow = new Order.OrderListWindow(filterField, filterValue);
 
-            // איפוס המשתנה כשהחלון נסגר
             _orderWindow.Closed += (s, args) => _orderWindow = null;
 
             _orderWindow.Show();
@@ -346,8 +341,7 @@ namespace PL
 
         #endregion
 
-        #region Observers (Automatic Updates)
-
+        #region Observers (Automatic Real-Time Updates)
         /// <summary>
         /// Updates the clock property when time changes.
         /// </summary>
@@ -360,7 +354,7 @@ namespace PL
         }
 
         /// <summary>
-        /// Updates dashboard statistics when orders change.
+        /// Recalculates dashboard statistics when any order is updated in the system.
         /// </summary>
         private void dashboardObserver()
         {
@@ -384,14 +378,14 @@ namespace PL
             });
         }
 
-        // פונקציית עזר לבדוק אם יש שגיאות ויזואליות (מסגרות אדומות) בחלון
+        /// <summary>
+        /// Recursively checks the UI tree for visual validation errors (Red borders).
+        /// </summary>
         private bool IsPageValid(DependencyObject parent)
         {
-            // בדיקה אם לאלמנט הנוכחי יש שגיאה
             if (Validation.GetHasError(parent))
                 return false;
 
-            // סריקה רבורסיבית של הילדים של האלמנט (כי הטקסט-בוקסים נמצאים בתוך גריד, בתוך גרופ-בוקס וכו')
             foreach (object child in LogicalTreeHelper.GetChildren(parent))
             {
                 if (child is DependencyObject depChild)
@@ -435,6 +429,9 @@ namespace PL
 
         #region Window Management
 
+        /// <summary>
+        /// Initialization logic: Load initial data and register observers.
+        /// </summary>
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
             // Initial data load
@@ -450,6 +447,9 @@ namespace PL
             s_bl.Order.AddObserver(dashboardObserver);
         }
 
+        /// <summary>
+        /// Cleanup logic: Unregister observers and close child windows to prevent memory leaks.
+        /// </summary>
         private void Window_Closed(object sender, EventArgs e)
         {
             // Unregister observers to prevent memory leaks
@@ -521,6 +521,9 @@ namespace PL
             foreach (Window w in windowsToClose) w.Close();
         }
 
+        /// <summary>
+        /// Triggers Database initialization with mock data.
+        /// </summary>
         private void btnInitDB_Click(object sender, RoutedEventArgs e)
         {
             if (MessageBox.Show("Are you sure you want to initialize the database? (Mock data will be loaded)", "Initialize DB",
@@ -541,6 +544,9 @@ namespace PL
             }
         }
 
+        /// <summary>
+        /// Triggers full database reset (Deletes all data).
+        /// </summary>
         private void btnResetDB_Click(object sender, RoutedEventArgs e)
         {
             if (MessageBox.Show("WARNING: This will delete ALL data!", "Reset Database",

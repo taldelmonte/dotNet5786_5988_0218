@@ -14,27 +14,39 @@ using System.Windows.Shapes;
 
 namespace PL.Screens_for_couriers
 {
-    /// <summary>
-    /// Interaction logic for CourierHistoryWindow.xaml
+    // <summary>
+    /// Interaction logic for CourierHistoryWindow.xaml.
+    /// Displays a comprehensive log of all completed deliveries for a specific courier.
     /// </summary>
     public partial class CourierHistoryWindow : Window
     {
+        // Access to the Business Logic Layer (BL)
         private static readonly BlApi.IBl s_bl = BlApi.Factory.Get();
 
         private int _courierId;
-        // שומרים את הרשימה המקורית המלאה כדי שנוכל תמיד לסנן ממנה מחדש
+
+        // Local cache of all deliveries to allow fast client-side filtering/sorting 
+        // without constant database requests.
         private List<BO.ClosedDeliveryInList> _allDeliveries = new();
 
+        /// <summary>
+        /// Constructor for the Courier History Window.
+        /// </summary>
+        /// <param name="courierId">The unique ID of the courier whose history is being viewed.</param>
         public CourierHistoryWindow(int courierId)
         {
             InitializeComponent();
             _courierId = courierId;
         }
 
+        /// <summary>
+        /// Initialization logic: Loads data and registers the window as an observer.
+        /// </summary>
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
-            // --- זה החלק של ה-Observer (משקיף) ---
-            // נרשמים לקבלת עדכונים אוטומטיים משכבת ה-BL
+            // Register for real-time updates (Observer Pattern).
+            // This ensures that if the courier completes a delivery while this window is open, 
+            // the history list updates automatically.
             try
             {
                 s_bl.Courier.AddObserver(_courierId, () => Dispatcher.Invoke(RefreshList));
@@ -44,9 +56,11 @@ namespace PL.Screens_for_couriers
             RefreshList();
         }
 
+        /// <summary>
+        /// Cleanup logic: Unregisters the observer to prevent memory leaks.
+        /// </summary>
         private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
-            // הסרת הרישום בסגירה
             try
             {
                 s_bl.Courier.RemoveObserver(_courierId, () => Dispatcher.Invoke(RefreshList));
@@ -54,15 +68,18 @@ namespace PL.Screens_for_couriers
             catch { }
         }
 
+        /// <summary>
+        /// Fetches raw history data from the BL and updates the local cache.
+        /// </summary>
         private void RefreshList()
         {
             try
             {
-                // קבלת הנתונים הגולמיים
+                // Fetch the list of closed deliveries for this specific courier.
                 IEnumerable<BO.ClosedDeliveryInList> data = s_bl.Order.GetClosedDeliveries(_courierId, _courierId);
                 _allDeliveries = data.ToList();
 
-                // הפעלת המיון והסינון שנבחרו ב-GUI
+                // Re-apply current UI filters and sorting to the new data.
                 ApplyFilterAndSort();
             }
             catch (Exception ex)
@@ -71,23 +88,27 @@ namespace PL.Screens_for_couriers
             }
         }
 
-        // פונקציה אחת שמטפלת גם בסינון וגם במיון
+        /// <summary>
+        /// Manages client-side filtering and sorting logic.
+        /// Ensures the UI stays synchronized with the user's view preferences.
+        /// </summary>
         private void ApplyFilterAndSort()
         {
-            // תיקון: בדיקה שהטבלה קיימת לפני שמנסים לגשת אליה
-            // זה מונע את הקריסה בזמן שהחלון רק נבנה
+            // Safe Initialization check: prevents processing before UI elements are fully rendered.
             if (HistoryDataGrid == null || _allDeliveries == null) return;
 
             var list = _allDeliveries.AsEnumerable();
 
-            // 1. שלב הסינון (Filtering)
+            // 1. Filtering Stage
+            // Filter the history based on the completion outcome (e.g., Successfully Delivered vs. Refused).
             if (cmbFilterStatus != null && cmbFilterStatus.SelectedItem != null)
             {
                 BO.DeliveryEndType selectedStatus = (BO.DeliveryEndType)cmbFilterStatus.SelectedItem;
                 list = list.Where(d => d.DeliveryEndType == selectedStatus);
             }
 
-            // 2. שלב המיון (Sorting)
+            // 2. Sorting Stage
+            // Sort based on the user's selection in the ComboBox.
             if (cmbSort != null && cmbSort.SelectedIndex >= 0)
             {
                 switch (cmbSort.SelectedIndex)
@@ -107,23 +128,30 @@ namespace PL.Screens_for_couriers
                 }
             }
 
-            // עדכון המסך
+            // Update the DataGrid source to reflect filtered and sorted data.
             HistoryDataGrid.ItemsSource = list.ToList();
         }
 
-        // אירוע שמופעל בכל שינוי (גם בסינון וגם במיון)
+        /// <summary>
+        /// Triggers visual updates whenever a filter or sort option is changed.
+        /// </summary>
         private void FilterOrSort_Changed(object sender, SelectionChangedEventArgs e)
         {
             ApplyFilterAndSort();
         }
 
+        /// <summary>
+        /// Resets all UI filters and returns the list to the default view.
+        /// </summary>
         private void btnReset_Click(object sender, RoutedEventArgs e)
         {
-            // איפוס הבחירות יגרום להפעלת האירוע Changed וממילא ירענן את הרשימה
             cmbFilterStatus.SelectedItem = null;
-            cmbSort.SelectedIndex = 0; // חזרה לברירת מחדל (הכי חדש)
+            cmbSort.SelectedIndex = 0; // Default to Newest First
         }
 
+        /// <summary>
+        /// Closes the history window.
+        /// </summary>
         private void btnClose_Click(object sender, RoutedEventArgs e)
         {
             Close();

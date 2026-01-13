@@ -17,20 +17,28 @@ using System.Windows.Shapes;
 namespace PL.Order
 {
     /// <summary>
-    /// Interaction logic for OrderWindow.xaml
+    /// Interaction logic for OrderWindow.xaml.
+    /// This window handles both adding a new order and updating/viewing an existing one.
     /// </summary>
     public partial class OrderWindow : Window
     {
-        // גישה לשכבת הלוגיקה העסקית
-        private readonly IBl bl = Factory.Get();
+        // Access to the Business Logic Layer (BL)
+        static readonly BlApi.IBl s_bl = BlApi.Factory.Get();
 
-        // משתנה לקביעת הטקסט על הכפתור (הוספה/עדכון)
+        // Admin ID retrieved from configuration for permission-based requests
+        private readonly int requesterId = s_bl.Admin.GetConfig().AdminID;// admin ID
+
+        /// <summary>
+        /// Property used to set the text of the main action button ("Add" or "Update").
+        /// </summary>
         public string ActionButtonContent { get; set; }
 
-        // מזהה המנהל (קבוע, כפי שנדרש בלוגיקה)
-        private readonly int requesterId = 325710218;
 
-        // תכונת תלות (Dependency Property) לבינדינג
+        #region Dependency Properties
+        /// <summary>
+        /// Dependency Property for the Order entity to enable WPF Data Binding.
+        /// This allows the UI to update automatically when the object changes.
+        /// </summary>
         public BO.Order? CurrentOrder
         {
             get { return (BO.Order?)GetValue(CurrentOrderProperty); }
@@ -39,21 +47,25 @@ namespace PL.Order
 
         public static readonly DependencyProperty CurrentOrderProperty =
             DependencyProperty.Register("CurrentOrder", typeof(BO.Order), typeof(OrderWindow), new PropertyMetadata(null));
+        #endregion
 
+        // Default constructor calls the ID constructor with 0 (Add Mode)
         public OrderWindow() : this(0) { }
 
         /// <summary>
-        /// בנאי החלון
+        /// Primary Constructor for the Order Window.
         /// </summary>
+        /// <param name="id">Order ID. Use 0 for "Add Mode", otherwise "Update Mode".</param>
         public OrderWindow(int id = 0)
         {
+            // Determine the mode based on whether an ID was provided
             ActionButtonContent = (id == 0) ? "Add" : "Update";
 
             try
             {
                 if (id == 0)
                 {
-                    // אתחול אובייקט חדש במצב הוספה
+                    // Add Mode: Initialize a new order object with default values
                     CurrentOrder = new BO.Order()
                     {
                         OpenTime = DateTime.Now,
@@ -64,23 +76,25 @@ namespace PL.Order
                 }
                 else
                 {
-                    // שליפה מה-BL במצב עדכון
-                    CurrentOrder = bl.Order.GetOrder(requesterId, id);
+                    // Update Mode: Fetch existing order data from the Business Logic layer
+                    CurrentOrder = s_bl.Order.GetOrder(requesterId, id);
                 }
             }
-            catch (Exception ex) // תפיסת שגיאות כמו "הזמנה לא קיימת"
+            catch (Exception ex) 
             {
+                // Handle cases where the order might not exist or data loading fails
                 MessageBox.Show(ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
                 this.Close();
             }
 
             InitializeComponent();
+            // Set the DataContext to 'this' to enable binding to ActionButtonContent and CurrentOrder
             this.DataContext = this;
         }
 
         /// <summary>
-        /// כפתור הוספה / עדכון
-        /// ה-PL לא בודק כלום! הוא שולח ל-BL. אם אסור לעדכן - ה-BL יזרוק שגיאה.
+        /// Handles the primary action button click (Add or Update).
+        /// Note: Validation logic is handled in the BL layer; the PL catches and displays exceptions.
         /// </summary>
         private void btnAction_Click(object sender, RoutedEventArgs e)
         {
@@ -88,30 +102,32 @@ namespace PL.Order
             {
                 if (ActionButtonContent == "Add")
                 {
-                    bl.Order.AddOrder(requesterId, CurrentOrder!);
+                    // Call BL to add a new order
+                    s_bl.Order.AddOrder(requesterId, CurrentOrder!);
                     MessageBox.Show("Order added successfully!", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
                 }
                 else
                 {
-                    // אנו שולחים ל-BL גם אם ההזמנה סגורה. ה-BL כבר יזרוק Exception אם אסור לעדכן.
-                    bl.Order.UpdateOrder(requesterId, CurrentOrder!);
+                    // Call BL to update existing order. BL will throw an exception if the order is already closed.
+                    s_bl.Order.UpdateOrder(requesterId, CurrentOrder!);
                     MessageBox.Show("Order updated successfully!", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
                 }
-                this.Close();
+                this.Close();// Return to previous screen after success
             }
             catch (Exception ex)
             {
-                // כאן נתפוס את ה-BlInvalidOperationException שלך (למשל: "Cannot update a closed order")
+                // Catch logical exceptions (e.g., trying to update a closed order or invalid data)
                 MessageBox.Show(ex.Message, "Operation Failed", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }
 
         /// <summary>
-        /// כפתור ביטול הזמנה
+        /// Handles the "Cancel Order" button click.
+        /// Prompts for user confirmation before proceeding with the BL call.
         /// </summary>
         private void btnCancel_Click(object sender, RoutedEventArgs e)
         {
-            // שאלת אישור היא אינטראקציית משתמש (UI), לכן היא מותרת ב-PL
+            // Confirmation dialog is a UI concern, so it is handled here in the PL
             var result = MessageBox.Show(
                 "Are you sure you want to cancel this order?",
                 "Confirm Cancellation",
@@ -122,8 +138,8 @@ namespace PL.Order
             {
                 try
                 {
-                    // ה-PL לא בודק סטטוסים. ה-BL יזרוק שגיאה אם ההזמנה כבר סגורה או בוטלה.
-                    bl.Order.CancelOrder(requesterId, CurrentOrder!.Id);
+                    // Request the BL to cancel the order. BL validates if cancellation is allowed.
+                    s_bl.Order.CancelOrder(requesterId, CurrentOrder!.Id);
 
                     MessageBox.Show("Order canceled successfully.", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
                     this.Close();
@@ -135,42 +151,53 @@ namespace PL.Order
             }
         }
 
-        // ==========================================================
-        // Observer Logic (עדכון תצוגה בלבד)
-        // ==========================================================
+        // Observer Logic 
 
+        /// <summary>
+        /// Refresh logic called by the Observer pattern.
+        /// Re-fetches the order data to ensure the UI stays in sync with external changes.
+        /// </summary>
         private void RefreshOrder()
         {
+            // Use Dispatcher to ensure the UI update happens on the Main/UI thread
             Dispatcher.Invoke(() =>
             {
                 try
                 {
                     if (CurrentOrder != null)
                     {
-                        // טעינה מחדש כדי שהמסך יתעדכן בשינויים שה-BL ביצע
-                        CurrentOrder = bl.Order.GetOrder(requesterId, CurrentOrder.Id);
+                        // Re-load the item from the Business Logic layer
+                        CurrentOrder = s_bl.Order.GetOrder(requesterId, CurrentOrder.Id);
                     }
                 }
                 catch
                 {
+                    // If the item can no longer be found (e.g., deleted), close the window
                     this.Close();
                 }
             });
         }
 
+        /// <summary>
+        /// Registers this window as an observer for the specific order upon loading.
+        /// </summary>
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
+            // Only observe if we are in "Update Mode" (ID is not 0)
             if (CurrentOrder?.Id != 0)
             {
-                bl.Order.AddObserver(CurrentOrder!.Id, RefreshOrder);
+                s_bl.Order.AddObserver(CurrentOrder!.Id, RefreshOrder);
             }
         }
 
+        /// <summary>
+        /// Unregisters the observer when the window is closed to prevent memory leaks.
+        /// </summary>
         private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
             if (CurrentOrder?.Id != 0)
             {
-                bl.Order.RemoveObserver(CurrentOrder!.Id, RefreshOrder);
+                s_bl.Order.RemoveObserver(CurrentOrder!.Id, RefreshOrder);
             }
         }
     }

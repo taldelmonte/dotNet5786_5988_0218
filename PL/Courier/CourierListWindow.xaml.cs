@@ -15,29 +15,45 @@ using System.Windows.Shapes;
 namespace PL.Courier
 {
     /// <summary>
-    /// Interaction logic for CourierListWindow.xaml
+    /// Interaction logic for CourierListWindow.xaml.
+    /// Provides an administrative interface to view, filter, and manage all couriers in the system.
     /// </summary>
     public partial class CourierListWindow : Window
     {
-        // Access to the Business Logic Layer (BL)
+        // Access to the Business Logic Layer (BL) using the Factory pattern
         static readonly BlApi.IBl s_bl = BlApi.Factory.Get();
 
+        // The ID of the administrator making the request (retrieved from system configuration)
         private readonly int requesterId = s_bl.Admin.GetConfig().AdminID;// admin ID
 
 
-        // Property bound to the ComboBox selection to filter the list. Null represents "All" (no filter).
+        /// <summary>
+        /// Property bound to the ComboBox selection for filtering the list by vehicle type. 
+        /// Null represents "All" (no filter).
+        /// </summary>
         public BO.DeliveryType? SelectedDeliveryType { get; set; } = null;
 
+        /// <summary>
+        /// Property bound to the sorting selection (e.g., Name, Type, Active).
+        /// </summary>
         public string SelectedSortOption { get; set; } = "None";
 
-        // Property bound to the selected item in the ListView.
+        /// <summary>
+        /// Property bound to the currently selected item in the DataGrid.
+        /// </summary>
         public BO.CourierInList? SelectedCourier { get; set; }
 
+        /// <summary>
+        /// Constructor for the Courier List Window.
+        /// Initializes components and sets up initial data loading.
+        /// </summary>
         public CourierListWindow()
         {
             InitializeComponent();
 
+            // Set DataContext to 'this' to enable WPF data binding to properties defined in this class
             this.DataContext = this;
+
             // Initial load of the list using the helper method
             RefreshList();
 
@@ -49,14 +65,13 @@ namespace PL.Courier
             Closed += Window_Closed;
         }
 
-        // ==========================================
-        // Dependency Property for the List
-        // ==========================================
+        #region Dependency Properties (WPF Data Binding)
 
-
-        // CLR Wrapper for the DependencyProperty.
-        // Holds the list of 'CourierInList' objects (lightweight objects) returned by the BL.
-        // This property allows XAML to bind to the data.
+        /// <summary>
+        /// Dependency Property for the Courier List.
+        /// Holds the collection of 'CourierInList' objects (lightweight objects) returned by the BL.
+        /// This enables real-time UI updates and advanced WPF binding features.
+        /// </summary>
         public IEnumerable<BO.CourierInList> CourierList
         {
             get { return (IEnumerable<BO.CourierInList>)GetValue(CourierListProperty); }
@@ -70,8 +85,12 @@ namespace PL.Courier
         // Note: We specified 'typeof(IEnumerable<BO.CourierInList>)' to match the BL return type.
         public static readonly DependencyProperty CourierListProperty =
         DependencyProperty.Register("CourierList", typeof(IEnumerable<BO.CourierInList>), typeof(CourierListWindow), new PropertyMetadata(null));
+        #endregion
 
-        // אירוע בחירת מיון
+
+        /// <summary>
+        /// Event handler for sorting selection changes. Updates the local state and refreshes the view.
+        /// </summary>
         private void cbSortSelector_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (cbSortSelector.SelectedItem is ComboBoxItem selectedItem && selectedItem.Tag != null)
@@ -80,75 +99,79 @@ namespace PL.Courier
                 RefreshList();
             }
         }
+
+        /// <summary>
+        /// Event handler for filtering selection changes (Vehicle Type).
+        /// </summary>
         private void cbSelector_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             // Simply call the helper method to refresh the view
             RefreshList();
         }
 
-        // Helper method to refresh the list based on the current filter.
-        // Prevents code duplication and ensures consistent logic.
-        // --- בתוך הפונקציה RefreshList ---
-
+        /// <summary>
+        /// Core logic for data retrieval. Fetches all couriers from the BL, 
+        /// applies UI-side filtering and sorting, and updates the bound CourierList property.
+        /// </summary>
         private void RefreshList()
         {
-            // 1. שליפת הנתונים
+            // 1. Data Retrieval: Fetch all couriers from the logical layer
             var tempCouriers = s_bl.Courier.GetCouriers(requesterId);
 
-            // 2. סינון (Filter) - אם נבחר סוג רכב לסינון
+            // 1. Data Retrieval: Fetch all couriers from the logical layer
             if (SelectedDeliveryType != null)
             {
                 tempCouriers = tempCouriers.Where(c => c.DeliveryType == SelectedDeliveryType);
             }
 
-            // 3. מיון (Sort)
+            // 3. Sorting: Reorder the list based on user preferences
             switch (SelectedSortOption)
             {
                 case "Name":
                     tempCouriers = tempCouriers.OrderBy(c => c.Name);
                     break;
 
-                case "Type": // הוספתי חזרה
-                             // ממיין לפי סוג הרכב, ובתוך כל סוג ממיין לפי שם (שיהיה מסודר)
+                case "Type":
+                    // Primary sort by Vehicle Type, Secondary sort by Name    
                     tempCouriers = tempCouriers.OrderBy(c => c.DeliveryType).ThenBy(c => c.Name);
                     break;
 
                 case "Active":
-                    // התיקון החשוב:
-                    // 1. OrderByDescending -> שם את ה-True (פעילים) למעלה ואת ה-False למטה.
-                    // 2. ThenBy -> בתוך הקבוצות, מסדר לפי שם. זה מונע את ה"ערבוב" בתוך הקבוצה.
+                    // Places active couriers at the top, then sorts by Name
                     tempCouriers = tempCouriers.OrderByDescending(c => c.IsActive).ThenBy(c => c.Name);
                     break;
 
                 case "None":
                 default:
-                    // משאיר את הסדר המקורי (בדרך כלל ID)
+                    // Keep original order (usually by ID)
                     break;
             }
 
-            // 4. עדכון התצוגה
+            // 4. UI Update: Update the bound property to trigger DataGrid refresh
             CourierList = tempCouriers;
         }
 
-        // Observer method to be called by the BL whenever the list changes.
-        // Uses Dispatcher to ensure the UI update happens on the main thread.
+        /// <summary>
+        /// Observer callback method. Executed by the BL whenever the courier data changes globally.
+        /// Uses Dispatcher to ensure UI updates occur on the main thread.
+        /// </summary>
         private void CourierListObserver()
         {
             Dispatcher.Invoke(() => RefreshList());
         }
 
-        // Event handler for the Window.Loaded event.
-        // This method registers the observer with the BL layer to listen for data changes.
+        /// <summary>
+        /// Registers this window as an observer for courier list updates upon loading.
+        /// </summary>
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
-            // Register the 'CourierListObserver' method to be called whenever 
-            // the courier list is updated in the database (Add/Update/Delete).
-            // Note: Ensure the method name 'AddObserver' matches the one defined in your BL interface.
+           
             s_bl.Courier.AddObserver(CourierListObserver);
         }
 
-        // Event handler for the Window.Closed event.
-        // This method unregisters the observer when the window is closed to prevent memory leaks.
+        /// <summary>
+        /// Unregisters the observer when the window is closed to prevent memory leaks.
+        /// </summary>
         private void Window_Closed(object sender, EventArgs e)
         {
             // Unregister the observer so the BL stops sending updates to this closed window.
@@ -156,17 +179,18 @@ namespace PL.Courier
             s_bl.Courier.RemoveObserver(CourierListObserver);
         }
 
-
+        /// <summary>
+        /// Opens the detailed CourierWindow when a row is double-clicked.
+        /// </summary>
         private void DataGrid_MouseDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
         {
 
             try
             {
                 if (SelectedCourier == null) return;
-                // בדיקה מקדימה אם ניתן לקבל את פרטי השליח
+                // Verify courier accessibility before opening window
                 s_bl.Courier.GetCourier(requesterId, SelectedCourier.Id);
 
-                // אם עבר בהצלחה - נפתח את החלון
                 new CourierWindow(SelectedCourier.Id).Show();
             }
             catch (Exception ex)
@@ -176,7 +200,9 @@ namespace PL.Courier
         }
 
 
-        // This method handles the 'Show All' button click to clear filters
+        /// <summary>
+        /// Resets all filters and sorting options to their default "Show All" state.
+        /// </summary>
         private void btnClearFilter_Click(object sender, RoutedEventArgs e)
         {
             // 1. Reset the logic property used for filtering
@@ -185,12 +211,14 @@ namespace PL.Courier
 
             // 2. Explicitly clear the selection in the ComboBox UI element
             cbVehicleSelector.SelectedIndex = -1;
-            cbSortSelector.SelectedIndex = 0; // בוחר את "Default (None)"
+            cbSortSelector.SelectedIndex = 0; // Reset to "Default"
             // 3. Refresh the list to show all couriers from the BL
             RefreshList();
         }
 
-        // Event handler for the "Add New Courier" button
+        /// <summary>
+        /// Opens the CourierWindow in "Add Mode" (ID = 0).
+        /// </summary>
         private void btnAdd_Click(object sender, RoutedEventArgs e)
         {
 

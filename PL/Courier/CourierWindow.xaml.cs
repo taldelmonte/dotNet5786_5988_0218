@@ -15,18 +15,30 @@ using System.Windows.Shapes;
 namespace PL.Courier
 {
     /// <summary>
-    /// Interaction logic for CourierWindow.xaml
+    /// Interaction logic for CourierWindow.xaml.
+    /// This window serves a dual purpose: adding a new courier or managing/updating an existing one.
     /// </summary>
     public partial class CourierWindow : Window
     {
-        // Access to the Business Logic layer
-
+        // Access to the Business Logic layer via the Factory pattern
         static readonly BlApi.IBl s_bl = BlApi.Factory.Get();
 
+        // Administrator ID used for authorization context in logical operations
         private readonly int requesterId = s_bl.Admin.GetConfig().AdminID;
-        // Property to hold the dynamic text for the action button
+
+
+        /// <summary>
+        /// Controls the text displayed on the main action button ("Add" or "Update").
+        /// </summary>
         public string ActionButtonContent { get; set; }
-        // 9B: Definition of a Dependency Property for the logical entity
+
+
+        #region Dependency Properties (WPF Data Binding)
+
+        /// <summary>
+        /// Dependency Property for the Courier entity.
+        /// Binding to this property allows the UI to automatically reflect changes in the data model.
+        /// </summary>
         public BO.Courier? CurrentCourier
         {
             get { return (BO.Courier?)GetValue(CurrentCourierProperty); }
@@ -34,7 +46,12 @@ namespace PL.Courier
         }
         public static readonly DependencyProperty CurrentCourierProperty =
             DependencyProperty.Register("CurrentCourier", typeof(BO.Courier), typeof(CourierWindow), new PropertyMetadata(null));
+        #endregion
+
+        // Default constructor redirects to Add Mode
         public CourierWindow() : this(0) { }
+
+
         /// <summary>
         /// Constructor for the Courier Window.
         /// </summary>
@@ -42,9 +59,10 @@ namespace PL.Courier
         public CourierWindow(int id = 0)
 
         {
-            // Set the button text before InitializeComponent based on the mode
+            // 1. Determine Window Mode (Add vs Update)
             ActionButtonContent = (id == 0) ? "Add" : "Update";
-            InitializeComponent(); // חייב להיות לפני השימוש ב-pbPassword
+            // 2. Initial Setup
+            InitializeComponent();
             try
 
             {
@@ -60,6 +78,8 @@ namespace PL.Courier
                 {
                     // Update mode: Load existing courier details from the BL layer
                     CurrentCourier = s_bl.Courier.GetCourier(requesterId, id);
+                    // Sync the PasswordBox: Since PasswordBox doesn't support binding for security, 
+                    // we manually set its initial value.
                     if (!string.IsNullOrEmpty(CurrentCourier.Password))
                     {
                         pbPassword.Password = CurrentCourier.Password;
@@ -86,22 +106,21 @@ namespace PL.Courier
             try
 
             {
-                // === מנגנון שחזור עם הודעה (Smart Undo) ===
-
+                // 1. Validation & Smart Undo Mechanism
                 if (ActionButtonContent == "Update")
                 {
-                    // בדיקות ספציפיות לשדות החובה
+                    // Check for mandatory fields
                     bool isIdEmpty = CurrentCourier.Id == 0;
                     bool isNameEmpty = string.IsNullOrWhiteSpace(CurrentCourier.Name);
                     bool isPhoneEmpty = string.IsNullOrWhiteSpace(CurrentCourier.Phone);
                     bool isPasswordEmpty = string.IsNullOrWhiteSpace(CurrentCourier.Password);
 
-                    // בדיקה כללית אם יש מסגרות אדומות אחרות (Validation)
+                    // Check for visual validation errors (Red borders triggered by IDataErrorInfo/Exceptions)
                     bool hasVisualErrors = !IsPageValid(this);
 
                     if (isIdEmpty || isNameEmpty || isPhoneEmpty || isPasswordEmpty || hasVisualErrors)
                     {
-                        // 1. זיהוי הודעת השגיאה המתאימה
+                       
                         string errorMsg = "One or more fields are invalid.";
 
                         if (isIdEmpty)
@@ -113,22 +132,18 @@ namespace PL.Courier
                         else if (isPasswordEmpty)
                             errorMsg = "Password is required.";
 
-                        // הוספת הסבר שהנתונים ישוחזרו
+                        
                         errorMsg += "\n\nThe original value will be restored.";
 
-                        // 2. הצגת ההודעה למשתמש
+                       
                         MessageBox.Show(errorMsg, "Validation Error", MessageBoxButton.OK, MessageBoxImage.Warning);
 
-                        // 3. ביצוע השחזור (טעינה מחדש מהדאטה-בייס)
+                        // Trigger "Smart Undo": Re-fetch original data from the DB to clear invalid user changes
                         courierObserver();
-
-                        // 4. יציאה (לא שומרים שינויים)
                         return;
                     }
                 }
-                // === סוף מנגנון השחזור ===
-
-                // Perform action based on the mode determined in the constructor
+                // 2. Logical Execution
                 if (ActionButtonContent == "Add")
 
                 {
@@ -155,14 +170,14 @@ namespace PL.Courier
 
         }
 
-        // פונקציית עזר לבדוק אם יש שגיאות ויזואליות (מסגרות אדומות) בחלון
+        /// <summary>
+        /// Helper: Recursively scans the visual tree to check for validation errors.
+        /// </summary>
         private bool IsPageValid(DependencyObject parent)
         {
-            // בדיקה אם לאלמנט הנוכחי יש שגיאה
             if (Validation.GetHasError(parent))
                 return false;
 
-            // סריקה רקורסיבית של הילדים של האלמנט
             foreach (object child in LogicalTreeHelper.GetChildren(parent))
             {
                 if (child is DependencyObject depChild)
@@ -172,6 +187,8 @@ namespace PL.Courier
             }
             return true;
         }
+
+        // Observer Logic (Real-Time Synchronization)
 
         /// <summary>
         /// Observer method that refreshes the item from the logic layer.

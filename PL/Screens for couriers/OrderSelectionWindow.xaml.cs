@@ -15,111 +15,145 @@ using System.Windows.Shapes;
 namespace PL.Screens_for_couriers
 {
     /// <summary>
-    /// Interaction logic for OrderSelectionWindow.xaml
+    /// Interaction logic for OrderSelectionWindow.xaml.
+    /// This window allows a courier to view and pick available orders within their allowed range.
     /// </summary>
     public partial class OrderSelectionWindow : Window
     {
+        // Access to the Business Logic layer
         private static readonly BlApi.IBl s_bl = BlApi.Factory.Get();
+
+        // Context for the currently logged-in courier
         private int _courierId;
 
-        // רשימה לשמירת הנתונים לסינון ומיון בצד הלקוח
+        // Local cache of open orders to facilitate client-side sorting/filtering
         private List<BO.OpenOrderInList> _allOrders = new();
 
+        /// <summary>
+        /// Constructor for the Order Selection Window.
+        /// </summary>
+        /// <param name="courierId">The unique ID of the courier searching for orders.</param>
         public OrderSelectionWindow(int courierId)
         {
             InitializeComponent();
             _courierId = courierId;
         }
 
+        /// <summary>
+        /// Event handler triggered when the window is loaded.
+        /// Registers the window as an observer to ensure the list updates in real-time if an order is taken by someone else.
+        /// </summary>
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
-            // רישום ל-Observer של הזמנות
-            // אנחנו נרשמים ל-Order כי כשהזמנה נלקחת ע"י מישהו אחר, הרשימה צריכה להתעדכן
+            
             try
             {
+                // Registering for global Order updates (Observer Pattern)
+                // This maintains data integrity: if another courier picks an order, it disappears from this list immediately.
                 s_bl.Order.AddObserver(RefreshList);
             }
-            catch { }
+            catch {/* Fallback if Observer registration is not supported */ }
 
             RefreshList();
         }
 
+        /// <summary>
+        /// Event handler triggered when the window is closing.
+        /// Removes the observer to prevent memory leaks and unnecessary background updates.
+        /// </summary>
         private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
             try
             {
                 s_bl.Order.RemoveObserver(RefreshList);
             }
-            catch { }
+            catch {/* Fallback */ }
         }
 
+        /// <summary>
+        /// Fetches the latest available orders from the Business Logic layer.
+        /// The BL is responsible for filtering orders based on the courier's maximum delivery distance.
+        /// </summary>
         private void RefreshList()
         {
             try
             {
-                // שליפת רשימת ההזמנות הפתוחות הרלוונטיות לשליח (לפי ה-BL)
-                // ה-BL כבר מסנן לפי מרחק מירבי של השליח
+                // Fetch only open orders that are relevant to this specific courier's profile
                 IEnumerable<BO.OpenOrderInList> data = s_bl.Order.GetOpenOrdersForCourier(_courierId, _courierId);
 
                 _allOrders = data.ToList();
 
-                // הפעלת מיון ברירת מחדל (או מה שנבחר)
+                // Apply the currently selected sorting logic to the new data
                 ApplySort();
             }
             catch (Exception ex)
             {
-                // במקרה של שגיאה (למשל אין חיבור), שלא יקרוס
+                // Silent catch or simple logging to ensure the UI remains responsive during network/logic hiccups
             }
         }
 
+        /// <summary>
+        /// Handles the UI sorting logic based on the user's selection in the ComboBox.
+        /// Ensures thread-safe updates using the Dispatcher.
+        /// </summary>
         private void ApplySort()
         {
-            // תיקון: בדיקה שהטבלה קיימת לפני שמנסים לגשת אליה
-            // מונע את הקריסה בזמן שהחלון רק נבנה
+            // Safety Check: Ensure UI elements and data are initialized before processing
+            // Prevents crashes during the early stages of window loading
             if (OrdersDataGrid == null || cmbSort == null || _allOrders == null) return;
 
             var list = _allOrders.AsEnumerable();
 
-            // מיון לפי הבחירה ב-ComboBox
+            // Perform sorting based on the ComboBox index
             switch (cmbSort.SelectedIndex)
             {
-                case 0: // Air Distance (Closest First)
+                case 0: // Sort by Air Distance (Closest First)
                     list = list.OrderBy(o => o.AirDistance);
                     break;
-                case 1: // Time Left (Urgent First)
+                case 1: // Sort by Time Left (Urgent/Expiring First)
                     list = list.OrderBy(o => o.TimeLeft);
                     break;
-                case 2: // Order ID
+                case 2: // Sort by Order ID (System Default)
                     list = list.OrderBy(o => o.OrderId);
                     break;
             }
 
-            // עדכון ה-DataGrid ב-Thread הראשי
+            // Update the DataGrid ItemsSource on the Main UI Thread
             Dispatcher.Invoke(() =>
             {
                 OrdersDataGrid.ItemsSource = list.ToList();
             });
         }
 
+        /// <summary>
+        /// Event handler for sorting ComboBox selection changes.
+        /// </summary>
         private void cmbSort_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             ApplySort();
         }
 
+        /// <summary>
+        /// Manually triggers a data refresh.
+        /// </summary>
         private void btnRefresh_Click(object sender, RoutedEventArgs e)
         {
             RefreshList();
         }
 
+        /// <summary>
+        /// Logic for picking/collecting an order from the list.
+        /// Includes a confirmation dialog and error handling for race conditions.
+        /// </summary>
         private void btnCollect_Click(object sender, RoutedEventArgs e)
         {
-            // שליפת השורה שנלחצה
+            // Extract the order object from the button's DataContext (the specific row clicked)
             var button = sender as Button;
             var order = button?.DataContext as BO.OpenOrderInList;
 
             if (order == null) return;
 
-            // אישור פעולה
+            // UX: Confirm the action before making a permanent change in the database
             MessageBoxResult result = MessageBox.Show(
                 $"Do you want to collect Order #{order.OrderId}?\nAddress: {order.Address}",
                 "Confirm Collection",
@@ -130,24 +164,30 @@ namespace PL.Screens_for_couriers
             {
                 try
                 {
-                    // שיוך ההזמנה לשליח (עדכון ב-BL)
+                    // Call the BL to assign the order to this courier.
+                    // This changes the order status from 'Open' to 'InProgress'.
                     s_bl.Order.AssignOrderToCourier(_courierId, _courierId, order.OrderId);
 
                     MessageBox.Show("Order assigned successfully!", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
 
-                    // סגירת החלון כדי לחזור לדשבורד (ששם תופיע ההזמנה ב-'Active Assignment')
+                    // Close the selection window to return to the Dashboard, 
+                    // where the new order will appear in the 'Active Assignment' section.
                     Close();
                 }
                 catch (Exception ex)
                 {
+                    // Handle potential errors (e.g., if the order was picked by another courier just seconds ago)
                     MessageBox.Show($"Failed to collect order: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
 
-                    // רענון הרשימה - אולי מישהו אחר תפס את ההזמנה בינתיים
+                    // Refresh the list to remove the unavailable order
                     RefreshList();
                 }
             }
         }
 
+        /// <summary>
+        /// Standard window close handler.
+        /// </summary>
         private void btnClose_Click(object sender, RoutedEventArgs e)
         {
             Close();

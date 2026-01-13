@@ -16,17 +16,25 @@ using System.Windows.Shapes;
 namespace PL.Screens_for_couriers
 {
     /// <summary>
-    /// Interaction logic for CourierDashboardWindow.xaml
+    /// Interaction logic for CourierDashboardWindow.xaml.
+    /// Acts as the main interface for a logged-in courier to manage their profile 
+    /// and view their current active delivery assignment.
     /// </summary>
     public partial class CourierDashboardWindow : Window
     {
+        // Access to the Business Logic Layer (BL)
         static readonly BlApi.IBl s_bl = BlApi.Factory.Get();
 
         
         private int _courierId;
         private double? _maxCompanyDistance;
 
-        // Dependency Property לשליח
+        #region Dependency Properties (WPF Data Binding)
+
+        /// <summary>
+        /// Dependency Property for the currently logged-in courier entity.
+        /// Enables automatic UI updates when the courier data changes.
+        /// </summary>
         public BO.Courier CurrentCourier
         {
             get { return (BO.Courier)GetValue(CurrentCourierProperty); }
@@ -35,7 +43,9 @@ namespace PL.Screens_for_couriers
         public static readonly DependencyProperty CurrentCourierProperty =
             DependencyProperty.Register("CurrentCourier", typeof(BO.Courier), typeof(CourierDashboardWindow));
 
-        // Dependency Property להזמנה בטיפול
+        /// <summary>
+        /// Dependency Property representing the order currently being handled by the courier.
+        /// </summary>
         public BO.OrderInProgress? CurrentOrder
         {
             get { return (BO.OrderInProgress?)GetValue(CurrentOrderProperty); }
@@ -44,7 +54,10 @@ namespace PL.Screens_for_couriers
         public static readonly DependencyProperty CurrentOrderProperty =
             DependencyProperty.Register("CurrentOrder", typeof(BO.OrderInProgress), typeof(CourierDashboardWindow));
 
-        // Dependency Property לנראות (האם יש הזמנה פעילה)
+        /// <summary>
+        /// Dependency Property to track if the courier has an active assignment.
+        /// Used in XAML to toggle visibility and enable/disable UI elements.
+        /// </summary>
         public bool IsOrderActive
         {
             get { return (bool)GetValue(IsOrderActiveProperty); }
@@ -53,10 +66,17 @@ namespace PL.Screens_for_couriers
         public static readonly DependencyProperty IsOrderActiveProperty =
             DependencyProperty.Register("IsOrderActive", typeof(bool), typeof(CourierDashboardWindow));
 
-        // עזרים ויזואליים לסטטוס
+        #endregion
+
+
+        // Visual helper properties for status display
         public string StatusText => CurrentCourier?.IsActive == true ? "Active" : "Inactive";
         public Brush StatusColor => CurrentCourier?.IsActive == true ? Brushes.Green : Brushes.Red;
 
+        /// <summary>
+        /// Constructor for the Courier Dashboard.
+        /// </summary>
+        /// <param name="courierId">The ID of the authenticated courier.</param>
         public CourierDashboardWindow(int courierId)
         {
             InitializeComponent();
@@ -64,20 +84,25 @@ namespace PL.Screens_for_couriers
             _maxCompanyDistance = s_bl.Admin.GetConfig().MaxRange;
         }
 
+        /// <summary>
+        /// Initialization logic: registers the window as an observer and loads initial data.
+        /// </summary>
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
-            // רישום לקבלת עדכונים בזמן אמת (Stage 5 Observer)
-            // אנו מעבירים את ה-ID של השליח ואת הפונקציה שתרענן את המסך
+            // Register for real-time updates (Stage 5 Observer Pattern).
+            // Whenever the BL notifies a change for this courier, the UI will refresh automatically.
             try
             {
                 s_bl.Courier.AddObserver(_courierId, () => Dispatcher.Invoke(RefreshData));
             }
-            catch { /* התעלמות אם ה-Observer לא נתמך עדיין */ }
+            catch { }
 
             RefreshData();
         }
 
-        // הסרת הרישום בסגירת החלון כדי למנוע זליגת זיכרון
+        /// <summary>
+        /// Cleanup logic: removes the observer registration to prevent memory leaks.
+        /// </summary>
         private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
             try
@@ -87,66 +112,70 @@ namespace PL.Screens_for_couriers
             catch { }
         }
 
+        /// <summary>
+        /// Refreshes the window data by fetching fresh objects from the Business Logic Layer.
+        /// </summary>
         private void RefreshData()
         {
             try
             {
-                // טעינת השליח מחדש מה-BL
-                // שינוי: שימוש ב-GetCourier עם requesterId (_courierId)
+                // Re-load courier data from the database.
                 CurrentCourier = s_bl.Courier.GetCourier(_courierId, _courierId);
 
-                // --- התוספת החשובה: הכנסת הסיסמה לתיבה המוסתרת ---
+                // Manual sync for PasswordBox: Since PasswordBox doesn't support two-way binding, 
+                // we manually update it when the underlying model changes.
                 if (CurrentCourier != null && !string.IsNullOrEmpty(CurrentCourier.Password))
                 {
-                    // בדיקה כדי למנוע איפוס אם הסיסמה כבר מוצגת נכון
+                   
                     if (pbPassword.Password != CurrentCourier.Password)
                     {
                         pbPassword.Password = CurrentCourier.Password;
                     }
                 }
 
-                // עדכון הזמנה שבטיפול
+                // Update active assignment status
                 CurrentOrder = CurrentCourier.CurrentOrder;
                 IsOrderActive = (CurrentOrder != null);
 
-                // רענון ה-UI מתבצע אוטומטית ע"י ה-Dependency Properties
+               
             }
             catch (Exception ex)
             {
-                // אם השליח נמחק או שיש שגיאה קריטית
+                // If data cannot be loaded (e.g., courier deleted), inform the user and exit.
                 MessageBox.Show($"Error loading data: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
                 Close();
             }
         }
 
-        // עדכון פרטי שליח
+        /// <summary>
+        /// Validates business rules and updates the courier's profile in the database.
+        /// </summary>
         private void btnUpdateCourier_Click(object sender, RoutedEventArgs e)
         {
             try
             {
-                // 1. בדיקת מרחק מירבי
+                // Business Rule 1: Max distance validation against company policy.
                 if (CurrentCourier.MaxDistance == null || CurrentCourier.MaxDistance > _maxCompanyDistance)
                 {
                     MessageBox.Show($"Max distance cannot exceed company limit ({_maxCompanyDistance} km).", "Validation Error", MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
                 }
 
-                // 2. בדיקת שינוי רכב באמצע משלוח
-                // שינוי: שימוש ב-GetCourier לשליפת הנתונים הישנים
+                // Business Rule 2: Prevent changing vehicle type while a delivery is in progress.
                 var oldData = s_bl.Courier.GetCourier(_courierId, _courierId);
 
                 if (IsOrderActive && oldData.DeliveryType != CurrentCourier.DeliveryType)
                 {
                     MessageBox.Show("Cannot change vehicle type while a delivery is in progress!", "Action Denied", MessageBoxButton.OK, MessageBoxImage.Warning);
-                    RefreshData(); // שחזור הערך הישן
+                    RefreshData(); // Restore original value
                     return;
                 }
 
-                // שינוי: שימוש ב-UpdateCourier עם requesterId
+                // Persist changes via BL
                 s_bl.Courier.UpdateCourier(_courierId, CurrentCourier);
 
                 MessageBox.Show("Details updated successfully!", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
-                // אין חובה לקרוא ל-RefreshData אם ה-Observer עובד, אבל זה לא מזיק
+                
                 RefreshData();
             }
             catch (Exception ex)
@@ -156,7 +185,9 @@ namespace PL.Screens_for_couriers
             }
         }
 
-        // בחירת הזמנה חדשה
+        /// <summary>
+        /// Opens the order selection dialog. Only available for active couriers.
+        /// </summary>
         private void btnPickOrder_Click(object sender, RoutedEventArgs e)
         {
             if (!CurrentCourier.IsActive)
@@ -165,13 +196,15 @@ namespace PL.Screens_for_couriers
                 return;
             }
 
-            // כאן ייפתח חלון בחירת הזמנה (יש לממש בהמשך)
             new OrderSelectionWindow(_courierId).ShowDialog();
-            // רענון לאחר בחירה פוטנציאלית
+
+            // Refresh dashboard after the selection window closes
             RefreshData();
         }
 
-        // סיום טיפול בהזמנה
+        /// <summary>
+        /// Reports the completion of the current delivery assignment.
+        /// </summary>
         private void btnFinishDelivery_Click(object sender, RoutedEventArgs e)
         {
             if (cmbEndStatus.SelectedItem == null)
@@ -199,12 +232,17 @@ namespace PL.Screens_for_couriers
             }
         }
 
-        // היסטוריה
+        /// <summary>
+        /// Opens the courier's personal delivery history window.
+        /// </summary>
         private void btnHistory_Click(object sender, RoutedEventArgs e)
         {
             new CourierHistoryWindow(_courierId).Show();
         }
 
+        /// <summary>
+        /// Syncs the PasswordBox content with the logical entity on every keystroke.
+        /// </summary>
         private void pbPassword_PasswordChanged(object sender, RoutedEventArgs e)
         {
             if (CurrentCourier != null)

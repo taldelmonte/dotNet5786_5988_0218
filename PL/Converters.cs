@@ -11,16 +11,15 @@ namespace PL
 {
 
     /// <summary>
-    /// Converter to set IsReadOnly to True when the window is in 'Update' mode.
-    /// This prevents sensitive data like ID from being changed after creation.
+    /// Converter to set an element's IsReadOnly property based on the current window mode.
+    /// Logic: Returns True (ReadOnly) if the mode is "Update". 
+    /// This prevents users from changing immutable fields (like IDs) once they are created.
     /// </summary>
-
-
     public class ConvertUpdateToTrue : IValueConverter
     {
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
-            // If the button content is "Update", the field should be ReadOnly
+            // If the bound string (e.g., ActionButtonContent) is "Update", set ReadOnly to true.
             return (string)value == "Update";
         }
 
@@ -31,8 +30,9 @@ namespace PL
     }
 
     /// <summary>
-    /// Converter to manage control visibility based on the action mode.
-    /// Returns Visible for 'Update' mode and Collapsed for 'Add' mode.
+    /// Converter to toggle control visibility based on the action mode.
+    /// Returns 'Visible' for "Update" mode and 'Collapsed' for "Add" mode.
+    /// Useful for showing statistics or history that only exist for already saved entities.
     /// </summary>
     public class ConvertUpdateToVisible : IValueConverter
     {
@@ -60,6 +60,7 @@ namespace PL
             
             if (value is BO.OrderStatus status)
             {
+                // Cancellation is only allowed before the order reaches a final state.
                 if (status == BO.OrderStatus.Open || status == BO.OrderStatus.InProgress)
                 {
                     return Visibility.Visible;
@@ -82,19 +83,19 @@ namespace PL
     {
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
-            // אם אין ערך (אולי בהוספה חדשה), נאפשר כברירת מחדל כדי לא לחסום סתם
+            // Default to enabled if no value is provided (e.g., during initialization/Add mode).
             if (value == null) return true;
 
-            // המרה בטוחה למחרוזת כדי למנוע בעיות של זיהוי טיפוסים
+            // Safe string conversion to handle various enum or string inputs.
             string status = value.ToString();
 
-            // נאפשר את הכפתור אך ורק אם הסטטוס הוא אחד מהבאים:
+            // Enable editing only for active delivery stages.
             if (status == "Open" || status == "InProgress" || status == "Ordered" || status == "PickedUp")
             {
                 return true;
             }
 
-            // בכל מקרה אחר (Delivered, Cancelled, Refused וכו') - נחזיר שקר (כפתור אפור)
+            // Disable for final states (Delivered, Cancelled, Refused, etc.).
             return false;
         }
 
@@ -104,16 +105,21 @@ namespace PL
         }
     }
 
+    /// <summary>
+    /// Logic Inversion Converter: Converts a Boolean to WPF Visibility.
+    /// Logic: True -> Collapsed, False -> Visible.
+    /// Useful for showing "No Data Found" messages or placeholder UI when a condition is False.
+    /// </summary>
     public class InverseBooleanToVisibilityConverter : IValueConverter
     {
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
-            // אם הערך הוא "אמת", אנחנו רוצים להסתיר (Collapsed)
-            // אם הערך הוא "שקר", אנחנו רוצים להציג (Visible)
+            // If the value is true, hide the element.
             if (value is bool boolValue && boolValue)
             {
                 return Visibility.Collapsed;
             }
+            // If the value is false, show the element.
             return Visibility.Visible;
         }
 
