@@ -20,7 +20,7 @@ namespace PL
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
             // If the bound string (e.g., ActionButtonContent) is "Update", set ReadOnly to true.
-            return (string)value == "Update";
+            return (string)value == "Update Order";
         }
 
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
@@ -39,7 +39,7 @@ namespace PL
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
             // Statistical data (like Join Date) should only be visible when updating an existing entity
-            return (string)value == "Update" ? Visibility.Visible : Visibility.Collapsed;
+            return (string)value == "Update Order" ? Visibility.Visible : Visibility.Collapsed;
         }
 
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)

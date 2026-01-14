@@ -217,11 +217,17 @@ namespace PL.Screens_for_couriers
             {
                 BO.DeliveryEndType endType = (BO.DeliveryEndType)cmbEndStatus.SelectedItem;
 
-                // כאן תבוא הקריאה לפונקציה בשכבת ה-BL שמסיימת משלוח (למשל בממשק IDelivery או ICourier)
-                // מכיוון ש-CourierImplementation ששלחת לא מכיל פונקציה כזו, השארתי את זה כהערה.
-                // bl.Delivery.CompleteDelivery(_courierId, CurrentOrder.Id, endType);
+                if (CurrentOrder != null)
+                {
+                    s_bl.Order.CompleteOrderDelivery(_courierId, CurrentCourier.Id, CurrentOrder.DeliveryId, endType);
+                }
+                else
+                {
+                    MessageBox.Show("No active order found.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                    return;
+                }
 
-                MessageBox.Show($"Delivery marked as {endType}. (Logic not implemented in supplied BL snippet)", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show($"Delivery marked as {endType}.", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
 
                 RefreshData();
                 cmbEndStatus.SelectedItem = null;
@@ -247,7 +253,6 @@ namespace PL.Screens_for_couriers
         {
             if (CurrentCourier != null)
             {
-                // מעדכן את האובייקט הלוגי בכל פעם שיש שינוי בתיבה
                 CurrentCourier.Password = pbPassword.Password;
             }
         }

@@ -1,7 +1,7 @@
 ﻿<Window x:Class="PL.LoginWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Login - WedEase" Height="550" Width="800"
+        Title="Login" Height="550" Width="800"
         WindowStartupLocation="CenterScreen" Background="#E0F7FA" FontFamily="Segoe UI">
 
     <Window.Resources>
@@ -87,9 +87,10 @@
 
                 <Label Content="Password" Foreground="#004D40" FontWeight="SemiBold" Margin="5,15,0,2"/>
                 <Grid Height="40">
-                    <PasswordBox x:Name="pbPassword" VerticalContentAlignment="Center"/>
-
-                    <TextBox x:Name="txtVisiblePassword" Visibility="Collapsed" VerticalContentAlignment="Center"/>
+                    <PasswordBox x:Name="pbPassword" 
+                     VerticalContentAlignment="Center"
+                     PasswordChanged="pbPassword_PasswordChanged" />
+                    <TextBox x:Name="txtVisiblePassword" Visibility="Collapsed" VerticalContentAlignment="Center" />
 
                     <Button x:Name="btnTogglePassword" Click="btnTogglePassword_Click"
                              HorizontalAlignment="Right" Width="40" 

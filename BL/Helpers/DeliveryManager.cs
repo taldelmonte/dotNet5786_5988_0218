@@ -25,74 +25,85 @@ namespace Helpers
         {
             try
             {
-                // 1. Get coordinates (Latitude/Longitude) for the source address
+                // 1. קבלת קואורדינטות
                 var coordsFrom = GetCoordinates(addressFrom);
                 if (coordsFrom == null) return null;
 
-                // 2. Get coordinates (Latitude/Longitude) for the destination address
                 var coordsTo = GetCoordinates(addressTo);
                 if (coordsTo == null) return null;
 
-                // 3. Determine routing profile based on vehicle type [Requirement: Specific grouping]
+                // 2. קביעת פרופיל נסיעה
                 string profile;
-
                 switch (vehicleType)
                 {
-                    // Requirement: Car and Motorcycle share the same "Driving" route logic.
                     case BO.DeliveryType.Car:
                     case BO.DeliveryType.Motorcycle:
                         profile = "driving";
                         break;
-
-                    // Requirement: Bicycle and Walking (Foot) share the same "Walking" route logic.
-                    // (Note: OSRM has 'bike', but requirements state they should be calculated as the same)
                     case BO.DeliveryType.Bicycle:
-                    case BO.DeliveryType.Walking: // Assuming enum is named Foot or Walking
+                    case BO.DeliveryType.Walking:
                         profile = "walking";
                         break;
-
                     default:
-                        // Fallback for any unknown type
                         profile = "walking";
                         break;
                 }
 
-                // 4. Build the routing request URL (OSRM Router)
-                // Format: /route/v1/{profile}/{lon1},{lat1};{lon2},{lat2}
+                // 3. בניית URL
                 string url = $"http://router.project-osrm.org/route/v1/{profile}/{coordsFrom.Value.lon},{coordsFrom.Value.lat};{coordsTo.Value.lon},{coordsTo.Value.lat}?overview=false";
 
-                // 5. Send synchronous network request
-                // Using .Result forces the thread to wait for the response (Sync over Async), as required for Stage 4.
-                string jsonResponse = client.GetStringAsync(url).Result;
+                // 4. הוספת User-Agent (חשוב מאוד!)
+                if (!client.DefaultRequestHeaders.Contains("User-Agent"))
+                {
+                    client.DefaultRequestHeaders.Add("User-Agent", "Mozilla/5.0 (dotnet-student-project)");
+                }
 
-                // 6. Manual Parsing of the JSON response to extract "distance"
-                // Logic searches for the key "distance" and extracts the numeric value following it.
-                int distIndex = jsonResponse.IndexOf("distance");
+                // 5. שליחת בקשה
+                var response = client.GetAsync(url).Result;
+
+                // בדיקה שהשרת ענה בהצלחה (קוד 200)
+                if (!response.IsSuccessStatusCode)
+                {
+                    System.Diagnostics.Debug.WriteLine($"OSRM Error: {response.StatusCode}");
+                    return null;
+                }
+
+                string jsonResponse = response.Content.ReadAsStringAsync().Result;
+
+                // הדפסה לדיבאג - נראה את זה בחלון ה-Output
+                System.Diagnostics.Debug.WriteLine($"OSRM Response: {jsonResponse}");
+
+                // 6. פירסור ידני מתוקן (מדלג על נקודותיים)
+                int distIndex = jsonResponse.IndexOf("\"distance\""); // מחפש עם גרשיים ליתר ביטחון
                 if (distIndex == -1) return null;
 
-                // "distance":1234.5  -> Skip 10 chars ("distance":)
+                // מדלגים על המילה "distance"
                 int start = distIndex + 10;
 
-                // Find the end of the number (comma or closing brace)
+                // מחפשים את הנקודותיים החל מהמקום שעצרנו בו
+                int colonIndex = jsonResponse.IndexOf(':', start);
+                if (colonIndex == -1) return null;
+
+                // המספר מתחיל תו אחד אחרי הנקודותיים
+                start = colonIndex + 1;
+
+                // מציאת סוף המספר (פסיק או סוגר מסולסל)
                 int end = jsonResponse.IndexOf(",", start);
                 if (end == -1) end = jsonResponse.IndexOf("}", start);
+                if (end == -1) return null;
 
-                if (end == -1) return null; // Parsing error
+                string distStr = jsonResponse.Substring(start, end - start).Trim(); // Trim מנקה רווחים אם יש
 
-                string distStr = jsonResponse.Substring(start, end - start);
-
-                // Parse the string to double (Meters) and convert to Kilometers
                 if (double.TryParse(distStr, NumberStyles.Any, CultureInfo.InvariantCulture, out double meters))
                 {
-                    return meters / 1000.0; // Convert Meters to KM
+                    return meters / 1000.0; // המרה לקילומטרים
                 }
 
                 return null;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                // Return null in case of network error, timeout, or parsing failure
-                // The system handles null by marking the delivery as "Failed" if needed later.
+                System.Diagnostics.Debug.WriteLine($"Error in GetActualDistance: {ex.Message}");
                 return null;
             }
         }
@@ -107,7 +118,7 @@ namespace Helpers
             {
                 // Construct URL for Nominatim API
                 string encodedAddress = Uri.EscapeDataString(address);
-                string url = $"https://nominatim.openstreetmap.org/search?q={encodedAddress}&format=xml&polygon=1&addressdetails=1";
+                string url = $"https://nominatim.openstreetmap.org/search?q={encodedAddress}&format=xml&polygon=1&addressdetails=1&accept-language=en";
                 // Nominatim requires a User-Agent header to identify the application
                 if (!client.DefaultRequestHeaders.Contains("User-Agent"))
                     client.DefaultRequestHeaders.Add("User-Agent", "Mozilla/5.0 (dotnet-student-project)");

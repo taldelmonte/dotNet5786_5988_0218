@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:bo="clr-namespace:BO;assembly=BL"
         mc:Ignorable="d"
-        Title="Pick a New Order - WedEase" Height="700" Width="1100"
+        Title="Pick a New Order" Height="700" Width="1100"
         WindowStartupLocation="CenterScreen" Background="#E0F7FA" FontFamily="Segoe UI"
         Loaded="Window_Loaded" Closing="Window_Closing">
 
@@ -178,15 +178,18 @@
             </DataGrid>
         </Border>
 
-        <Button Grid.Row="3" Content="Close" Click="btnClose_Click" Width="100" Height="40" Margin="0,15,0,0" HorizontalAlignment="Right" Background="#37474F">
-            <Button.Template>
-                <ControlTemplate TargetType="Button">
-                    <Border Background="{TemplateBinding Background}" CornerRadius="10">
-                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                    </Border>
-                </ControlTemplate>
-            </Button.Template>
-        </Button>
+       <Button Grid.Row="3" Content="Close" Click="btnClose_Click" 
+        Width="100" Height="40" Margin="0,15,0,0" 
+        HorizontalAlignment="Right" 
+        Background="#37474F" Foreground="White" FontWeight="SemiBold">
+    <Button.Template>
+        <ControlTemplate TargetType="Button">
+            <Border Background="{TemplateBinding Background}" CornerRadius="10" BorderBrush="#546E7A" BorderThickness="1">
+                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+        </ControlTemplate>
+    </Button.Template>
+</Button>
 
     </Grid>
 </Window>

@@ -36,9 +36,9 @@ internal class OrderImplementation : IOrder
         OrderManager.CancelOrder(requesterId, orderId);
     }
 
-    public void CompleteOrderDelivery(int requesterId, int courierId, int deliveryId)
+    public void CompleteOrderDelivery(int requesterId, int courierId, int deliveryId, BO.DeliveryEndType endType)
     {
-        OrderManager.CompleteOrderDelivery(requesterId, courierId, deliveryId);
+        OrderManager.CompleteOrderDelivery(requesterId, courierId, deliveryId, endType);
     }
 
     public void DeleteOrder(int requesterId, int orderId)

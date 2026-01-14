@@ -57,6 +57,12 @@ namespace Helpers
                     case DO.DeliveryEndType.Cancelled:
                         return BO.OrderStatus.Cancelled; // Canceled
 
+                    case DO.DeliveryEndType.NotAtHome:
+                        return BO.OrderStatus.Open; // Open
+
+                    case DO.DeliveryEndType.Failed:
+                        return BO.OrderStatus.Open; // Open
+
                     default: // Default or other types (like "customer not home" which returns to open status?)
                         return BO.OrderStatus.Delivered;
                 }
@@ -927,7 +933,7 @@ namespace Helpers
         /// <param name="requesterId">The ID of the user making the request (Must be the Courier).</param>
         /// <param name="courierId">The ID of the courier performing the delivery.</param>
         /// <param name="deliveryId">The ID of the delivery to complete.</param>
-        internal static void CompleteOrderDelivery(int requesterId, int courierId, int deliveryId)
+        internal static void CompleteOrderDelivery(int requesterId, int courierId, int deliveryId, BO.DeliveryEndType endType)
         {
             // 1. Validation: Verify the requester is the courier associated with the operation [cite: 1746]
             if (requesterId != courierId)
@@ -954,11 +960,30 @@ namespace Helpers
                 throw new BlInvalidOperationException("This delivery has already been completed or closed.");
             }
 
+            switch (endType)
+            {
+                case BO.DeliveryEndType.Delivered:
+                case BO.DeliveryEndType.Refused:
+                case BO.DeliveryEndType.NotAtHome:
+                    break;
+
+                case BO.DeliveryEndType.Cancelled:
+                    throw new BlSecurityException("Action Denied: Cancellation ('Canceled') must be performed by a Manager.");
+
+                case BO.DeliveryEndType.Failed:
+                    throw new BlInvalidOperationException("Action Denied: 'Failed' status is a system state during creation, not a reportable outcome.");
+
+                default:
+                    throw new BlInvalidOperationException("Invalid delivery end type.");
+            }
+
+            DO.DeliveryEndType doEndType = (DO.DeliveryEndType)(int)endType;
+
             // 5. Update the Delivery entity [cite: 1746]
             // Set EndType to 'Delivered' and EndTime to the current Simulation Clock.
             DO.Delivery updatedDelivery = delivery with
             {
-                DeliveryEndType = DO.DeliveryEndType.Delivered, // [cite: 1747]
+                DeliveryEndType = doEndType, // [cite: 1747]
                 EndTime = AdminManager.Now // [cite: 1747]
             };
 
@@ -1008,7 +1033,7 @@ namespace Helpers
 
             if (activeDelivery != null)
             {
-                // Blocking the possibility of handling two orders simultaneously [cite: 16]
+                // Blocking the possibility of handling two orders simultaneously
                 throw new BlInvalidOperationException("Action Blocked: You are currently handling another active order. You must complete it before choosing a new one.");
             }
 
@@ -1045,7 +1070,8 @@ namespace Helpers
                     order.FullAddress,
                     (BO.DeliveryType)courier.DeliveryType
                     )
-            }; 
+               // ActualDistance = 10
+            };
 
             // 6. Save to DAL
             try
@@ -1069,7 +1095,7 @@ namespace Helpers
         /// <param name="filterType">Optional filter for Order Type (null means no filter).</param>
         /// <param name="sortBy">Optional sort field (null defaults to sorting by End Status).</param>
         /// <returns>A collection of BO.ClosedDeliveryInList objects.</returns>
-        internal static IEnumerable<ClosedDeliveryInList> GetClosedDeliveries(int requesterId, int courierId,BO. OrderType? filterField, ClosedDeliveryInListSortBy? sortField)
+        internal static IEnumerable<ClosedDeliveryInList> GetClosedDeliveries(int requesterId, int courierId, BO.OrderType? filterField, ClosedDeliveryInListSortBy? sortField)
         {
             // 1. Permission Check
             // A courier can only view their own history. Admin can view anyone's history.
@@ -1214,7 +1240,7 @@ namespace Helpers
                                       CourierId = courierId, // The ID of the courier looking at the list
                                       OrderId = o.Id,
                                       OrderType = (BO.OrderType)o.OrderType,
-                                      Attributes = o.WeightVolume, 
+                                      Attributes = o.WeightVolume,
                                       Address = o.FullAddress,
 
                                       // Distance Data

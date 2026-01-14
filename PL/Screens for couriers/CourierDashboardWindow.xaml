@@ -7,9 +7,16 @@
         xmlns:bo="clr-namespace:BO;assembly=BL"        
         xmlns:local="clr-namespace:PL"
         mc:Ignorable="d"
-        Title="Courier Dashboard - WedEase" Height="900" Width="1200"
-        WindowStartupLocation="CenterScreen" Background="#E0F7FA" FontFamily="Segoe UI"
+        Title="Courier Dashboard" 
+        Height="750" Width="1100" 
+        MinWidth="800" MinHeight="600"
+        WindowStartupLocation="CenterScreen" 
+        Background="#E0F7FA" FontFamily="Segoe UI"
         DataContext="{Binding RelativeSource={RelativeSource Mode=Self}}"
+        
+        ResizeMode="CanResize"
+        WindowStyle="SingleBorderWindow"
+        
         Loaded="Window_Loaded">
 
     <Window.Resources>

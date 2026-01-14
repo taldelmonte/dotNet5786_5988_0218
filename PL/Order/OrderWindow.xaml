@@ -6,7 +6,7 @@
         xmlns:converters="clr-namespace:PL" 
         xmlns:local="clr-namespace:PL.Order"
         mc:Ignorable="d"
-        Title="Order Details - WedEase" Height="850" Width="980" 
+        Title="Order Details" Height="850" Width="980" 
         WindowStartupLocation="CenterScreen" Background="#E0F7FA" FontFamily="Segoe UI"
         DataContext="{Binding RelativeSource={RelativeSource Mode=Self}}"
         Loaded="Window_Loaded" 
@@ -177,8 +177,10 @@
 
                 <Label Content="Address:" Grid.Row="3" Grid.Column="0"/>
                 <TextBox Text="{Binding CurrentOrder.Address, Mode=TwoWay, NotifyOnValidationError=true, ValidatesOnExceptions=true}" 
-                         IsEnabled="{Binding CurrentOrder.Status, Converter={StaticResource StatusToIsEnabledKey}}"
-                         Grid.Row="3" Grid.Column="1"/>
+                 IsEnabled="{Binding CurrentOrder.Status, Converter={StaticResource StatusToIsEnabledKey}}"
+                 Grid.Row="3" Grid.Column="1"
+                 PreviewTextInput="Address_PreviewTextInput"
+                 DataObject.Pasting="Address_Pasting"/> 
 
                 <Label Content="Order Type:" Grid.Row="4" Grid.Column="0"/>
                 <Grid Grid.Row="4" Grid.Column="1">
@@ -300,12 +302,24 @@
                         IsEnabled="{Binding CurrentOrder.Status, Converter={StaticResource StatusToIsEnabledKey}}"
                         Click="btnAction_Click"/>
 
-                <Button Content="🗑 Delete Order" 
-                        Width="160" Height="45" Margin="10,0" 
-                        Background="#B71C1C" Foreground="White" FontWeight="Bold"
-                        Click="btnCancel_Click"
-                        Visibility="{Binding ActionButtonContent, Converter={StaticResource ConvertUpdateToVisibleKey}}">
+                <Button Content="🚫 Cancel Order" 
+                Width="160" Height="45" Margin="10,0" 
+                Background="#B71C1C" Foreground="White" FontWeight="Bold"
+                Click="btnCancel_Click"
+                IsEnabled="{Binding CurrentOrder.Status, Converter={StaticResource StatusToIsEnabledKey}}">
+
+                    <Button.Style>
+                        <Style TargetType="Button">
+                            <Setter Property="Visibility" Value="Visible"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding CurrentOrder.Id}" Value="0">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
                 </Button>
+
             </StackPanel>
         </Grid>
     </ScrollViewer>

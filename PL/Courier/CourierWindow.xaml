@@ -6,7 +6,7 @@
         xmlns:local="clr-namespace:PL.Courier"
         xmlns:converters="clr-namespace:PL" 
         mc:Ignorable="d"
-        Title="Courier Details - WedEase" Height="800" Width="900"
+        Title="Courier Details" Height="800" Width="900"
         WindowStartupLocation="CenterScreen" Background="#E0F7FA" FontFamily="Segoe UI"
         DataContext="{Binding RelativeSource={RelativeSource Mode=Self}}"
         Loaded="Window_Loaded" 

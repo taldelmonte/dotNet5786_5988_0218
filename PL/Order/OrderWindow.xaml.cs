@@ -13,6 +13,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
+using System.Text.RegularExpressions;
 
 namespace PL.Order
 {
@@ -59,7 +60,7 @@ namespace PL.Order
         public OrderWindow(int id = 0)
         {
             // Determine the mode based on whether an ID was provided
-            ActionButtonContent = (id == 0) ? "Add" : "Update";
+            ActionButtonContent = (id == 0) ? "Add Order" : "Update Order";
 
             try
             {
@@ -198,6 +199,74 @@ namespace PL.Order
             if (CurrentOrder?.Id != 0)
             {
                 s_bl.Order.RemoveObserver(CurrentOrder!.Id, RefreshOrder);
+            }
+        }
+
+        /// <summary>
+        /// Event handler to prevent typing non-English characters.
+        /// Allows only: English letters (a-z, A-Z), Numbers (0-9), space, comma, dot, and dash.
+        /// </summary>
+        private void Address_PreviewTextInput(object sender, TextCompositionEventArgs e)
+        {
+            // הביטוי הזה אומר: "כל מה שהוא *לא* אנגלית, מספרים או סימני פיסוק בסיסיים"
+            Regex regex = new Regex("[^a-zA-Z0-9 ,.-]");
+
+            // אם הקלט תואם לביטוי (כלומר הוא תו אסור, כמו עברית), אנחנו חוסמים אותו
+            e.Handled = regex.IsMatch(e.Text);
+
+            if (e.Handled)
+            {
+                MessageBox.Show("Please enter address in English only.", "Language Restriction", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+        }
+
+        /// <summary>
+        /// Event handler to prevent PASTING non-English text (Ctrl+V).
+        /// Safe version: Prevents crashes by handling clipboard access carefully.
+        /// </summary>
+        private void Address_Pasting(object sender, DataObjectPastingEventArgs e)
+        {
+            try
+            {
+                // בדיקה בטוחה: האם מה שמנסים להדביק הוא טקסט?
+                if (e.SourceDataObject.GetDataPresent(DataFormats.Text, true))
+                {
+                    // שליפה בטוחה של הטקסט (שימוש ב-as string כדי למנוע קריסה אם ההמרה נכשלת)
+                    string text = e.SourceDataObject.GetData(DataFormats.Text) as string;
+
+                    if (string.IsNullOrEmpty(text)) return;
+
+                    // בדיקת ה-Regex (אותה בדיקה כמו קודם)
+                    Regex regex = new Regex("[^a-zA-Z0-9 ,.-]");
+
+                    if (regex.IsMatch(text))
+                    {
+                        // 1. קודם כל מבטלים את הפקודה מיידית
+                        e.CancelCommand();
+                        e.Handled = true;
+
+                        // 2. את הודעת השגיאה מציגים דרך ה-Dispatcher
+                        // זה גורם להודעה לקפוץ *אחרי* שהאירוע מסתיים, ומונע את הקריסה
+                        Dispatcher.BeginInvoke(new Action(() =>
+                        {
+                            MessageBox.Show("Cannot paste Hebrew or special characters in the address field.",
+                                            "Paste Error",
+                                            MessageBoxButton.OK,
+                                            MessageBoxImage.Warning);
+                        }));
+                    }
+                }
+                else
+                {
+                    // אם זה לא טקסט (למשל תמונה), מבטלים את ההדבקה
+                    e.CancelCommand();
+                }
+            }
+            catch (Exception)
+            {
+                // במקרה הכי גרוע של שגיאה בגישה ללוח הגזירים - פשוט מבטלים את ההדבקה
+                // בלי להקריס את התוכנה
+                e.CancelCommand();
             }
         }
     }

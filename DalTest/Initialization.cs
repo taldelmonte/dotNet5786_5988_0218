@@ -110,12 +110,7 @@ public static class Initialization
     ("Menachem Begin Rd 121, Tel Aviv-Yafo, Israel", 32.070388, 34.792217, 1.50, 2.1, 1.8),
     ("Yigal Alon St 65, Tel Aviv-Yafo, Israel", 32.072799, 34.791570, 1.69, 2.5, 2.0),
     ("HaRakevet St 58, Tel Aviv-Yafo, Israel", 32.060211, 34.784548, 0.44, 0.8, 0.6),
-    ("Derech Hashalom 5, Givatayim, Israel", 32.070091, 34.807432, 2.52, 3.5, 3.2),
-    ("Ayalon Mall, Givatayim, Israel", 32.072233, 34.811459, 3.01, 4.4, 4.0),
     ("Rothschild Blvd 22, Tel Aviv-Yafo, Israel", 32.063445, 34.772229, 0.89, 1.3, 1.1),
-    ("Dizengoff Center, Tel Aviv-Yafo, Israel", 32.075781, 34.774222, 1.76, 2.8, 2.2),
-    ("Azrieli Center, Tel Aviv-Yafo, Israel", 32.074049, 34.792819, 1.69, 2.3, 2.0),
-    ("Tel Aviv HaHagana Railway Station, Tel Aviv-Yafo, Israel", 32.054388, 34.784588, 1.01, 1.4, 1.2)
 };
 
     // ================================

@@ -8,6 +8,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using System.Text.RegularExpressions;
 
 namespace PL
 {
@@ -181,8 +182,61 @@ namespace PL
 
         public int OrdersLate { get { return (int)GetValue(OrdersLateProperty); } set { SetValue(OrdersLateProperty, value); } }
         public static readonly DependencyProperty OrdersLateProperty = DependencyProperty.Register("OrdersLate", typeof(int), typeof(MainWindow));
-        
+
         #endregion
+
+        /// <summary>
+        /// Event handler to prevent typing non-English characters.
+        /// Allows only: English letters, Numbers, space, comma, dot, and dash.
+        /// </summary>
+        private void Address_PreviewTextInput(object sender, TextCompositionEventArgs e)
+        {
+            Regex regex = new Regex("[^a-zA-Z0-9 ,.-]");
+            e.Handled = regex.IsMatch(e.Text);
+
+            if (e.Handled)
+            {
+                MessageBox.Show("Please enter address in English only.", "Language Restriction", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+        }
+
+        /// <summary>
+        /// Event handler to prevent PASTING non-English text safely.
+        /// </summary>
+        private void Address_Pasting(object sender, DataObjectPastingEventArgs e)
+        {
+            try
+            {
+                if (e.SourceDataObject.GetDataPresent(DataFormats.Text, true))
+                {
+                    string text = e.SourceDataObject.GetData(DataFormats.Text) as string;
+                    if (string.IsNullOrEmpty(text)) return;
+
+                    Regex regex = new Regex("[^a-zA-Z0-9 ,.-]");
+                    if (regex.IsMatch(text))
+                    {
+                        e.CancelCommand();
+                        e.Handled = true;
+
+                        Dispatcher.BeginInvoke(new Action(() =>
+                        {
+                            MessageBox.Show("Cannot paste Hebrew or special characters in the address field.",
+                                            "Paste Error", MessageBoxButton.OK, MessageBoxImage.Warning);
+                        }));
+                    }
+                }
+                else
+                {
+                    e.CancelCommand(); 
+                }
+            }
+            catch
+            {
+                e.CancelCommand(); 
+            }
+        }
+
+       
 
         #region Event Handlers (UI Actions)
 
@@ -568,6 +622,7 @@ namespace PL
         }
 
         #endregion
+
     }
 
 }

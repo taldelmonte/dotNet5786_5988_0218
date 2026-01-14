@@ -51,7 +51,8 @@ public interface IOrder : IObservable
     // Parameters: requesterId - ID of the user requesting
     //             courierId - ID of the courier
     //             deliveryId - ID of the delivery
-    void CompleteOrderDelivery(int requesterId, int courierId, int deliveryId);
+    //             endType -  The type of end statue
+    void CompleteOrderDelivery(int requesterId, int courierId, int deliveryId, BO.DeliveryEndType endType);
 
     // Assign order to courier for processing
     // Parameters: requesterId - ID of the user requesting
@@ -83,5 +84,4 @@ public interface IOrder : IObservable
     // Parameters: orderId - ID of the order to check
     // Returns: The current status of the order (BO.OrderStatus)
     BO.OrderStatus GetOrderStatus(int orderId);
-
 }
