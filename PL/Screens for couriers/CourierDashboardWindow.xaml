@@ -343,8 +343,8 @@
                                             <ColumnDefinition Width="1*"/>
                                         </Grid.ColumnDefinitions>
 
-                                        <ComboBox x:Name="cmbEndStatus" 
-                                                  ItemsSource="{Binding Source={StaticResource DeliveryEndTypeCollectionKey}}" 
+                                        <ComboBox ItemsSource="{Binding Source={StaticResource DeliveryEndTypeCollectionKey}}" 
+                                                  SelectedItem="{Binding SelectedDeliveryEndType, Mode=TwoWay}"
                                                   Height="45" Margin="0,0,10,0" VerticalContentAlignment="Center"/>
 
                                         <Button Grid.Column="1" Content="✅ Finish Delivery" Click="btnFinishDelivery_Click" 

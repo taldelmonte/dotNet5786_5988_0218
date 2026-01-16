@@ -27,11 +27,6 @@ namespace PL.Order
         // Admin ID retrieved from configuration for permission-based requests
         private readonly int requesterId = s_bl.Admin.GetConfig().AdminID;// admin ID
 
-        /// <summary>
-        /// Holds the currently selected sorting option (Status, Schedule, Distance, etc.).
-        /// </summary>
-        public string SelectedSortOption { get; set; } = "None";
-
 
         #region Dependency Properties (WPF Data Binding)
 
@@ -39,6 +34,8 @@ namespace PL.Order
         /// Dependency Property for the Order List. 
         /// Binding the DataGrid to this property allows for automatic UI updates when the list changes.
         /// </summary>
+        
+        //1. Order List
         public IEnumerable<BO.OrderInList> OrderList
         {
             get { return (IEnumerable<BO.OrderInList>)GetValue(OrderListProperty); }
@@ -47,6 +44,51 @@ namespace PL.Order
 
         public static readonly DependencyProperty OrderListProperty =
             DependencyProperty.Register("OrderList", typeof(IEnumerable<BO.OrderInList>), typeof(OrderListWindow), new PropertyMetadata(null));
+       
+        
+        // 2. Selected Status Filter (Replaces cbStatusFilter)
+        public BO.OrderStatus? SelectedStatusFilter
+        {
+            get { return (BO.OrderStatus?)GetValue(SelectedStatusFilterProperty); }
+            set { SetValue(SelectedStatusFilterProperty, value); }
+        }
+        public static readonly DependencyProperty SelectedStatusFilterProperty =
+            DependencyProperty.Register("SelectedStatusFilter", typeof(BO.OrderStatus?), typeof(OrderListWindow),
+                new PropertyMetadata(null, OnFilterChanged)); // Callback triggers RefreshList automatically
+
+
+        // 3. Is Grouping Enabled (Replaces chkGroupByStatus)
+        public bool IsGroupingEnabled
+        {
+            get { return (bool)GetValue(IsGroupingEnabledProperty); }
+            set { SetValue(IsGroupingEnabledProperty, value); }
+        }
+        public static readonly DependencyProperty IsGroupingEnabledProperty =
+            DependencyProperty.Register("IsGroupingEnabled", typeof(bool), typeof(OrderListWindow),
+                new PropertyMetadata(false, OnGroupingChanged));
+
+
+        // 4. Selected Sort Index (Replaces cbSortSelector)
+        // 0=Default, 1=Status, 2=Schedule, 3=Distance
+        public int SelectedSortIndex
+        {
+            get { return (int)GetValue(SelectedSortIndexProperty); }
+            set { SetValue(SelectedSortIndexProperty, value); }
+        }
+        public static readonly DependencyProperty SelectedSortIndexProperty =
+            DependencyProperty.Register("SelectedSortIndex", typeof(int), typeof(OrderListWindow),
+                new PropertyMetadata(0, OnFilterChanged));
+
+
+        // 5. Selected Order (Replaces dgOrders.SelectedItem)
+        public BO.OrderInList? SelectedOrder
+        {
+            get { return (BO.OrderInList?)GetValue(SelectedOrderProperty); }
+            set { SetValue(SelectedOrderProperty, value); }
+        }
+        public static readonly DependencyProperty SelectedOrderProperty =
+            DependencyProperty.Register("SelectedOrder", typeof(BO.OrderInList), typeof(OrderListWindow), new PropertyMetadata(null));
+
 
         #endregion
 
@@ -57,7 +99,6 @@ namespace PL.Order
         /// <param name="filterField">Optional: The field to filter by on startup.</param>
         /// <param name="filterValue">Optional: The value to match for the initial filter.</param>
         public OrderListWindow(BO.OrderInListSortBy? filterField = null, object? filterValue = null)
-
         {
             InitializeComponent();
             // Step 1: Handle Initial Routing/Filtering
@@ -66,8 +107,7 @@ namespace PL.Order
                 // CASE A: Filter by Order Status (Standard status filter)
                 if (filterField == BO.OrderInListSortBy.Status && filterValue is BO.OrderStatus status)
                 {
-                    // Setting the ComboBox triggers cbStatusFilter_SelectionChanged -> RefreshList()
-                    cbStatusFilter.SelectedItem = status;
+                    SelectedStatusFilter = status;
                 }
                 // CASE B: Custom Filter (e.g., "Late" or "On Time" from dashboard counters)
                 else
@@ -76,14 +116,13 @@ namespace PL.Order
                     {
                         // Direct fetch of filtered list from BL
                         OrderList = s_bl.Order.GetOrders(requesterId, filterField, filterValue, BO.OrderInListSortBy.OrderId);
+                        // Apply visual grouping for a cleaner UI
+                        ApplyGroupingOnly();
                     }
                     catch (Exception ex)
                     {
                         MessageBox.Show($"Error loading list: {ex.Message}");
                     }
-
-                    // Apply visual grouping for a cleaner UI
-                    ApplyGroupingOnly();
                 }
             }
             else
@@ -117,30 +156,21 @@ namespace PL.Order
             BO.OrderInListSortBy? filterField = null;
             object? filterValue = null;
 
-            if (cbStatusFilter.SelectedItem is BO.OrderStatus selectedStatus)
+            if (SelectedStatusFilter.HasValue)
             {
                 filterField = BO.OrderInListSortBy.Status;
-                filterValue = selectedStatus;
+                filterValue = SelectedStatusFilter.Value;
             }
 
             // 2. Prepare Sorting Parameters
             BO.OrderInListSortBy? sortField = null;
 
-            switch (SelectedSortOption)
+            switch (SelectedSortIndex)
             {
-                case "Status":
-                    sortField = BO.OrderInListSortBy.Status;
-                    break;
-                case "Schedule":
-                    sortField = BO.OrderInListSortBy.ScheduleStatus;
-                    break;
-                case "Distance":
-                    sortField = BO.OrderInListSortBy.AirDistance;
-                    break;
-                case "None":
-                default:
-                    sortField = BO.OrderInListSortBy.OrderId; // Default system sort
-                    break;
+                case 1: sortField = BO.OrderInListSortBy.Status; break;
+                case 2: sortField = BO.OrderInListSortBy.ScheduleStatus; break;
+                case 3: sortField = BO.OrderInListSortBy.AirDistance; break;
+                default: sortField = BO.OrderInListSortBy.OrderId; break;
             }
 
             // 3. Data Request from BL
@@ -168,53 +198,36 @@ namespace PL.Order
             view.GroupDescriptions.Clear();
 
             // If the "Group" checkbox is checked, organize rows by Status
-            if (chkGroupByStatus.IsChecked == true)
+            if (IsGroupingEnabled)
             {
                 view.GroupDescriptions.Add(new PropertyGroupDescription("Status"));
             }
-
             view.Refresh();
         }
 
-        // Helper to apply filters and grouping logic on the View
-        private void ApplyFiltersAndGrouping()
+        // Called when Status or Sort changes
+        private static void OnFilterChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
-            ApplyGroupingOnly();
+            if (d is OrderListWindow window) window.RefreshList();
+        }
+
+        // Called when Group CheckBox changes
+        private static void OnGroupingChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            if (d is OrderListWindow window) window.ApplyGroupingOnly();
         }
 
         #region UI Event Handlers
-
-        /// <summary>
-        /// Triggers a refresh when the status filter is changed.
-        /// </summary>
-        private void cbStatusFilter_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            RefreshList();
-        }
-
-        /// <summary>
-        /// Triggers a refresh when the sorting method is changed.
-        /// </summary>
-        private void cbSortSelector_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            if (cbSortSelector.SelectedItem is ComboBoxItem item && item.Tag != null)
-            {
-                SelectedSortOption = item.Tag.ToString();
-                RefreshList();
-            }
-        }
 
         /// <summary>
         /// Resets all filters and sorts to default values.
         /// </summary>
         private void btnClearFilter_Click(object sender, RoutedEventArgs e)
         {
-            cbStatusFilter.SelectedItem = null;
-            cbSortSelector.SelectedIndex = 0;
-            SelectedSortOption = "None";
+            SelectedStatusFilter = null;
+            SelectedSortIndex = 0;
 
-            RefreshList();
-            //ApplyFiltersAndGrouping();
+            //RefreshList();
         }
 
         /// <summary>
@@ -230,7 +243,6 @@ namespace PL.Order
         /// </summary>
         private void btnAdd_Click(object sender, RoutedEventArgs e)
         {
-            //MessageBox.Show("Add Button Clicked! (New Order Mode)", "Test Message");
             new OrderWindow().Show(); // Opens in Add Mode (ID=0)
         }
 
@@ -239,12 +251,10 @@ namespace PL.Order
         /// </summary>
         private void dgOrders_MouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
-            if (dgOrders.SelectedItem is BO.OrderInList selectedOrder)
+            if (SelectedOrder != null)
             {
                 // Open in Update Mode
-                new OrderWindow(selectedOrder.OrderId).Show();
-                // MessageBox.Show($"Double Click! Selected Order ID: {selectedOrder.OrderId}", "Test Message");
-
+                new OrderWindow(SelectedOrder.OrderId).Show();
             }
         }
 

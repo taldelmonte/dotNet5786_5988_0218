@@ -26,23 +26,10 @@ namespace PL.Courier
         // The ID of the administrator making the request (retrieved from system configuration)
         private readonly int requesterId = s_bl.Admin.GetConfig().AdminID;// admin ID
 
-
-        /// <summary>
-        /// Property bound to the ComboBox selection for filtering the list by vehicle type. 
-        /// Null represents "All" (no filter).
-        /// </summary>
-        public BO.DeliveryType? SelectedDeliveryType { get; set; } = null;
-
-        /// <summary>
-        /// Property bound to the sorting selection (e.g., Name, Type, Active).
-        /// </summary>
-        public string SelectedSortOption { get; set; } = "None";
-
-        /// <summary>
-        /// Property bound to the currently selected item in the DataGrid.
-        /// </summary>
+        // המאפיין שמחזיק את השורה שנבחרה בטבלה (DataGrid)
         public BO.CourierInList? SelectedCourier { get; set; }
 
+        
         /// <summary>
         /// Constructor for the Courier List Window.
         /// Initializes components and sets up initial data loading.
@@ -60,8 +47,6 @@ namespace PL.Courier
             // Register for the Window.Loaded event in the code-behind.
             // This ensures the observer is registered only when the window is fully loaded.
             Loaded += Window_Loaded;
-
-
             Closed += Window_Closed;
         }
 
@@ -78,35 +63,43 @@ namespace PL.Courier
             set { SetValue(CourierListProperty, value); }
         }
 
-
-
         // Registering the DependencyProperty with the WPF framework.
         // This enables powerful features like Data Binding, Animation, and value inheritance.
         // Note: We specified 'typeof(IEnumerable<BO.CourierInList>)' to match the BL return type.
         public static readonly DependencyProperty CourierListProperty =
         DependencyProperty.Register("CourierList", typeof(IEnumerable<BO.CourierInList>), typeof(CourierListWindow), new PropertyMetadata(null));
-        #endregion
-
-
-        /// <summary>
-        /// Event handler for sorting selection changes. Updates the local state and refreshes the view.
-        /// </summary>
-        private void cbSortSelector_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        // --- מסנן סוג רכב (Dependency Property) ---
+        public BO.DeliveryType? SelectedDeliveryType
         {
-            if (cbSortSelector.SelectedItem is ComboBoxItem selectedItem && selectedItem.Tag != null)
-            {
-                SelectedSortOption = selectedItem.Tag.ToString()!;
-                RefreshList();
-            }
+            get { return (BO.DeliveryType?)GetValue(SelectedDeliveryTypeProperty); }
+            set { SetValue(SelectedDeliveryTypeProperty, value); }
         }
 
-        /// <summary>
-        /// Event handler for filtering selection changes (Vehicle Type).
-        /// </summary>
-        private void cbSelector_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        public static readonly DependencyProperty SelectedDeliveryTypeProperty =
+            DependencyProperty.Register(nameof(SelectedDeliveryType), typeof(BO.DeliveryType?), typeof(CourierListWindow),
+            new PropertyMetadata(null, OnFilterChanged)); // הרשמה לאירוע שינוי
+
+
+        // --- מסנן מיון (Dependency Property) ---
+        public string SelectedSortOption
         {
-            // Simply call the helper method to refresh the view
-            RefreshList();
+            get { return (string)GetValue(SelectedSortOptionProperty); }
+            set { SetValue(SelectedSortOptionProperty, value); }
+        }
+
+        public static readonly DependencyProperty SelectedSortOptionProperty =
+            DependencyProperty.Register(nameof(SelectedSortOption), typeof(string), typeof(CourierListWindow),
+            new PropertyMetadata("None", OnFilterChanged)); // הרשמה לאירוע שינוי
+        #endregion
+
+        /// <summary>
+        /// פונקציית עזר שמופעלת אוטומטית כאשר אחד ממסנני ה-Dependency Properties משתנה.
+        /// היא דואגת לקרוא ל-RefreshList.
+        /// </summary>
+        private static void OnFilterChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            var window = d as CourierListWindow;
+            window?.RefreshList();
         }
 
         /// <summary>
@@ -165,7 +158,7 @@ namespace PL.Courier
         /// </summary>
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
-           
+
             s_bl.Courier.AddObserver(CourierListObserver);
         }
 
@@ -199,7 +192,6 @@ namespace PL.Courier
             }
         }
 
-
         /// <summary>
         /// Resets all filters and sorting options to their default "Show All" state.
         /// </summary>
@@ -209,11 +201,8 @@ namespace PL.Courier
             SelectedDeliveryType = null;
             SelectedSortOption = "None";
 
-            // 2. Explicitly clear the selection in the ComboBox UI element
-            cbVehicleSelector.SelectedIndex = -1;
-            cbSortSelector.SelectedIndex = 0; // Reset to "Default"
-            // 3. Refresh the list to show all couriers from the BL
-            RefreshList();
+            // 2. Refresh the list to show all couriers from the BL
+           // RefreshList();
         }
 
         /// <summary>
@@ -262,8 +251,5 @@ namespace PL.Courier
                 }
             }
         }
-
-
-
     }
 }

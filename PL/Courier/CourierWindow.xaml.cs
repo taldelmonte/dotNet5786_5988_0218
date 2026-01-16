@@ -27,12 +27,6 @@ namespace PL.Courier
         private readonly int requesterId = s_bl.Admin.GetConfig().AdminID;
 
 
-        /// <summary>
-        /// Controls the text displayed on the main action button ("Add" or "Update").
-        /// </summary>
-        public string ActionButtonContent { get; set; }
-
-
         #region Dependency Properties (WPF Data Binding)
 
         /// <summary>
@@ -46,6 +40,15 @@ namespace PL.Courier
         }
         public static readonly DependencyProperty CurrentCourierProperty =
             DependencyProperty.Register("CurrentCourier", typeof(BO.Courier), typeof(CourierWindow), new PropertyMetadata(null));
+
+
+        public string ActionButtonContent
+        {
+            get { return (string)GetValue(ActionButtonContentProperty); }
+            set { SetValue(ActionButtonContentProperty, value); }
+        }
+        public static readonly DependencyProperty ActionButtonContentProperty =
+            DependencyProperty.Register("ActionButtonContent", typeof(string), typeof(CourierWindow), new PropertyMetadata("Add"));
         #endregion
 
         // Default constructor redirects to Add Mode
@@ -61,20 +64,21 @@ namespace PL.Courier
         {
             // 1. Determine Window Mode (Add vs Update)
             ActionButtonContent = (id == 0) ? "Add" : "Update";
+            this.Loaded += Window_Loaded;
+            this.Closing += Window_Closing;
+
             // 2. Initial Setup
             InitializeComponent();
-            try
 
+            try
             {
                 // Initialize the courier object based on the mode
                 if (id == 0)
-
                 {
                     // Add mode: Create a new empty courier object
                     CurrentCourier = new BO.Courier();
                 }
                 else
-
                 {
                     // Update mode: Load existing courier details from the BL layer
                     CurrentCourier = s_bl.Courier.GetCourier(requesterId, id);
@@ -92,8 +96,9 @@ namespace PL.Courier
                 // If loading fails, show error and close the window
                 MessageBox.Show($"Error: {ex.Message}", "Loading Failed", MessageBoxButton.OK, MessageBoxImage.Error);
                 this.Close();
+                return;
             }
-            InitializeComponent();
+            //InitializeComponent();
             this.DataContext = this;
         }
 
@@ -101,10 +106,8 @@ namespace PL.Courier
         /// Event handler for the single Add/Update button.
         /// </summary>
         private void btnAction_Click(object sender, RoutedEventArgs e)
-
         {
             try
-
             {
                 // 1. Validation & Smart Undo Mechanism
                 if (ActionButtonContent == "Update")
@@ -120,7 +123,7 @@ namespace PL.Courier
 
                     if (isIdEmpty || isNameEmpty || isPhoneEmpty || isPasswordEmpty || hasVisualErrors)
                     {
-                       
+
                         string errorMsg = "One or more fields are invalid.";
 
                         if (isIdEmpty)
@@ -132,10 +135,10 @@ namespace PL.Courier
                         else if (isPasswordEmpty)
                             errorMsg = "Password is required.";
 
-                        
+
                         errorMsg += "\n\nThe original value will be restored.";
 
-                       
+
                         MessageBox.Show(errorMsg, "Validation Error", MessageBoxButton.OK, MessageBoxImage.Warning);
 
                         // Trigger "Smart Undo": Re-fetch original data from the DB to clear invalid user changes
@@ -249,7 +252,7 @@ namespace PL.Courier
             {
                 // Update the 'Password' property of the current courier object
                 // with the plain text currently inside the PasswordBox.
-                CurrentCourier.Password = ((PasswordBox)sender).Password;
+                CurrentCourier.Password = pbPassword.Password;
             }
         }
 
@@ -291,7 +294,5 @@ namespace PL.Courier
                 }
             }
         }
-        
-
     }
 }

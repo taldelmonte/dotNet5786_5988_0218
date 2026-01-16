@@ -29,6 +29,43 @@ namespace PL.Screens_for_couriers
         // without constant database requests.
         private List<BO.ClosedDeliveryInList> _allDeliveries = new();
 
+        private readonly Action _observerAction;
+
+
+        #region Dependency Properties (WPF Data Binding)
+        // 1. The list displayed in the DataGrid
+        public IEnumerable<BO.ClosedDeliveryInList> FilteredDeliveries
+        {
+            get { return (IEnumerable<BO.ClosedDeliveryInList>)GetValue(FilteredDeliveriesProperty); }
+            set { SetValue(FilteredDeliveriesProperty, value); }
+        }
+        public static readonly DependencyProperty FilteredDeliveriesProperty =
+            DependencyProperty.Register("FilteredDeliveries", typeof(IEnumerable<BO.ClosedDeliveryInList>), typeof(CourierHistoryWindow));
+
+
+        // 2. Selected Filter (Status) - Replaces ComboBox Name
+        public BO.DeliveryEndType? SelectedFilterStatus
+        {
+            get { return (BO.DeliveryEndType?)GetValue(SelectedFilterStatusProperty); }
+            set { SetValue(SelectedFilterStatusProperty, value); }
+        }
+        public static readonly DependencyProperty SelectedFilterStatusProperty =
+            DependencyProperty.Register("SelectedFilterStatus", typeof(BO.DeliveryEndType?), typeof(CourierHistoryWindow),
+                new PropertyMetadata(null, OnFilterOrSortChanged)); // Trigger update automatically
+
+
+        // 3. Selected Sort Option - Replaces ComboBox Name
+        public int SelectedSortIndex
+        {
+            get { return (int)GetValue(SelectedSortIndexProperty); }
+            set { SetValue(SelectedSortIndexProperty, value); }
+        }
+        public static readonly DependencyProperty SelectedSortIndexProperty =
+            DependencyProperty.Register("SelectedSortIndex", typeof(int), typeof(CourierHistoryWindow),
+                new PropertyMetadata(0, OnFilterOrSortChanged)); // Trigger update automatically
+
+        #endregion
+
         /// <summary>
         /// Constructor for the Courier History Window.
         /// </summary>
@@ -37,6 +74,9 @@ namespace PL.Screens_for_couriers
         {
             InitializeComponent();
             _courierId = courierId;
+            _observerAction = () => Dispatcher.Invoke(RefreshList);
+            this.Loaded += Window_Loaded;
+            this.Closing += Window_Closing;
         }
 
         /// <summary>
@@ -49,7 +89,7 @@ namespace PL.Screens_for_couriers
             // the history list updates automatically.
             try
             {
-                s_bl.Courier.AddObserver(_courierId, () => Dispatcher.Invoke(RefreshList));
+                s_bl.Courier.AddObserver(_courierId, _observerAction);
             }
             catch { }
 
@@ -63,7 +103,7 @@ namespace PL.Screens_for_couriers
         {
             try
             {
-                s_bl.Courier.RemoveObserver(_courierId, () => Dispatcher.Invoke(RefreshList));
+                s_bl.Courier.RemoveObserver(_courierId, _observerAction);
             }
             catch { }
         }
@@ -95,49 +135,37 @@ namespace PL.Screens_for_couriers
         private void ApplyFilterAndSort()
         {
             // Safe Initialization check: prevents processing before UI elements are fully rendered.
-            if (HistoryDataGrid == null || _allDeliveries == null) return;
+            if (_allDeliveries == null) return;
 
             var list = _allDeliveries.AsEnumerable();
 
             // 1. Filtering Stage
             // Filter the history based on the completion outcome (e.g., Successfully Delivered vs. Refused).
-            if (cmbFilterStatus != null && cmbFilterStatus.SelectedItem != null)
+            if (SelectedFilterStatus != null)
             {
-                BO.DeliveryEndType selectedStatus = (BO.DeliveryEndType)cmbFilterStatus.SelectedItem;
-                list = list.Where(d => d.DeliveryEndType == selectedStatus);
+                list = list.Where(d => d.DeliveryEndType == SelectedFilterStatus);
             }
 
             // 2. Sorting Stage
             // Sort based on the user's selection in the ComboBox.
-            if (cmbSort != null && cmbSort.SelectedIndex >= 0)
+
+            switch (SelectedSortIndex)
             {
-                switch (cmbSort.SelectedIndex)
-                {
-                    case 0: // Date (Newest First)
-                        list = list.OrderByDescending(d => d.OrderId);
-                        break;
-                    case 1: // Date (Oldest First)
-                        list = list.OrderBy(d => d.OrderId);
-                        break;
-                    case 2: // Distance (High to Low)
-                        list = list.OrderByDescending(d => d.ActualDistance ?? 0);
-                        break;
-                    case 3: // Distance (Low to High)
-                        list = list.OrderBy(d => d.ActualDistance ?? 0);
-                        break;
-                }
+                case 0: // Date (Newest First)
+                    list = list.OrderByDescending(d => d.OrderId);
+                    break;
+                case 1: // Date (Oldest First)
+                    list = list.OrderBy(d => d.OrderId);
+                    break;
+                case 2: // Distance (High to Low)
+                    list = list.OrderByDescending(d => d.ActualDistance ?? 0);
+                    break;
+                case 3: // Distance (Low to High)
+                    list = list.OrderBy(d => d.ActualDistance ?? 0);
+                    break;
             }
-
             // Update the DataGrid source to reflect filtered and sorted data.
-            HistoryDataGrid.ItemsSource = list.ToList();
-        }
-
-        /// <summary>
-        /// Triggers visual updates whenever a filter or sort option is changed.
-        /// </summary>
-        private void FilterOrSort_Changed(object sender, SelectionChangedEventArgs e)
-        {
-            ApplyFilterAndSort();
+            FilteredDeliveries = list.ToList();
         }
 
         /// <summary>
@@ -145,8 +173,8 @@ namespace PL.Screens_for_couriers
         /// </summary>
         private void btnReset_Click(object sender, RoutedEventArgs e)
         {
-            cmbFilterStatus.SelectedItem = null;
-            cmbSort.SelectedIndex = 0; // Default to Newest First
+            SelectedFilterStatus = null;
+            SelectedSortIndex = 0; // Default to Newest First
         }
 
         /// <summary>
@@ -155,6 +183,15 @@ namespace PL.Screens_for_couriers
         private void btnClose_Click(object sender, RoutedEventArgs e)
         {
             Close();
+        }
+
+        // Callback wrapper to call non-static method
+        private static void OnFilterOrSortChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            if (d is CourierHistoryWindow window)
+            {
+                window.ApplyFilterAndSort();
+            }
         }
     }
 }

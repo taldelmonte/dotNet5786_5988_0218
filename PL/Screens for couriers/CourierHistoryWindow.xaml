@@ -8,9 +8,10 @@
         mc:Ignorable="d"
         Title="Delivery History" Height="700" Width="1000"
         WindowStartupLocation="CenterScreen" Background="#E0F7FA" FontFamily="Segoe UI"
-        Loaded="Window_Loaded" Closing="Window_Closing">
-
-    <Window.Resources>
+        Loaded="Window_Loaded" Closing="Window_Closing"
+        DataContext="{Binding RelativeSource={RelativeSource Mode=Self}}">
+    
+        <Window.Resources>
         <ObjectDataProvider x:Key="DeliveryEndTypeCollectionKey"
                             MethodName="GetValues"
                             ObjectType="{x:Type sys:Enum}">
@@ -221,19 +222,17 @@
 
                 <TextBlock Text="Filter:" VerticalAlignment="Center" Margin="0,0,10,0" FontWeight="SemiBold" Foreground="#546E7A"/>
 
-                <ComboBox x:Name="cmbFilterStatus" 
-                          Style="{StaticResource ModernComboBox}"
+                <ComboBox Style="{StaticResource ModernComboBox}"
                           ItemsSource="{Binding Source={StaticResource DeliveryEndTypeCollectionKey}}"
-                          SelectionChanged="FilterOrSort_Changed"
+                          SelectedItem="{Binding SelectedFilterStatus, Mode=TwoWay}"
                           ToolTip="Filter by status"/>
 
                 <Rectangle Width="1" Fill="#CFD8DC" Margin="20,5"/>
 
                 <TextBlock Text="Sort:" VerticalAlignment="Center" Margin="0,0,10,0" FontWeight="SemiBold" Foreground="#546E7A"/>
 
-                <ComboBox x:Name="cmbSort" 
-                          Style="{StaticResource ModernComboBox}"
-                          SelectionChanged="FilterOrSort_Changed" SelectedIndex="0">
+                <ComboBox Style="{StaticResource ModernComboBox}"
+                          SelectedIndex="{Binding SelectedSortIndex, Mode=TwoWay}">
                     <ComboBoxItem Content="📅 Date: Newest First"/>
                     <ComboBoxItem Content="📅 Date: Oldest First"/>
                     <ComboBoxItem Content="📏 Dist: High → Low"/>
@@ -249,7 +248,8 @@
                 <DropShadowEffect BlurRadius="10" ShadowDepth="1" Opacity="0.1"/>
             </Border.Effect>
 
-            <DataGrid x:Name="HistoryDataGrid" AutoGenerateColumns="False" IsReadOnly="True" 
+            <DataGrid ItemsSource="{Binding FilteredDeliveries}"
+                      AutoGenerateColumns="False" IsReadOnly="True" 
                       HeadersVisibility="Column" GridLinesVisibility="Horizontal"
                       HorizontalGridLinesBrush="#EEEEEE" Background="White" BorderThickness="0"
                       CanUserAddRows="False">

@@ -29,10 +29,6 @@ namespace PL.Order
         // Admin ID retrieved from configuration for permission-based requests
         private readonly int requesterId = s_bl.Admin.GetConfig().AdminID;// admin ID
 
-        /// <summary>
-        /// Property used to set the text of the main action button ("Add" or "Update").
-        /// </summary>
-        public string ActionButtonContent { get; set; }
 
 
         #region Dependency Properties
@@ -40,6 +36,16 @@ namespace PL.Order
         /// Dependency Property for the Order entity to enable WPF Data Binding.
         /// This allows the UI to update automatically when the object changes.
         /// </summary>
+        public string ActionButtonContent
+        {
+            get { return (string)GetValue(ActionButtonContentProperty); }
+            set { SetValue(ActionButtonContentProperty, value); }
+        }
+
+        public static readonly DependencyProperty ActionButtonContentProperty =
+            DependencyProperty.Register("ActionButtonContent", typeof(string), typeof(OrderWindow), new PropertyMetadata(string.Empty));
+
+
         public BO.Order? CurrentOrder
         {
             get { return (BO.Order?)GetValue(CurrentOrderProperty); }
@@ -59,6 +65,11 @@ namespace PL.Order
         /// <param name="id">Order ID. Use 0 for "Add Mode", otherwise "Update Mode".</param>
         public OrderWindow(int id = 0)
         {
+
+            InitializeComponent();
+            this.Loaded += Window_Loaded;
+            this.Closing += Window_Closing;
+
             // Determine the mode based on whether an ID was provided
             ActionButtonContent = (id == 0) ? "Add Order" : "Update Order";
 
@@ -88,9 +99,8 @@ namespace PL.Order
                 this.Close();
             }
 
-            InitializeComponent();
             // Set the DataContext to 'this' to enable binding to ActionButtonContent and CurrentOrder
-            this.DataContext = this;
+            //this.DataContext = this;
         }
 
         /// <summary>
@@ -101,7 +111,7 @@ namespace PL.Order
         {
             try
             {
-                if (ActionButtonContent == "Add")
+                if (ActionButtonContent == "Add Order")
                 {
                     // Call BL to add a new order
                     s_bl.Order.AddOrder(requesterId, CurrentOrder!);
@@ -208,10 +218,8 @@ namespace PL.Order
         /// </summary>
         private void Address_PreviewTextInput(object sender, TextCompositionEventArgs e)
         {
-            // הביטוי הזה אומר: "כל מה שהוא *לא* אנגלית, מספרים או סימני פיסוק בסיסיים"
             Regex regex = new Regex("[^a-zA-Z0-9 ,.-]");
 
-            // אם הקלט תואם לביטוי (כלומר הוא תו אסור, כמו עברית), אנחנו חוסמים אותו
             e.Handled = regex.IsMatch(e.Text);
 
             if (e.Handled)
@@ -228,25 +236,19 @@ namespace PL.Order
         {
             try
             {
-                // בדיקה בטוחה: האם מה שמנסים להדביק הוא טקסט?
                 if (e.SourceDataObject.GetDataPresent(DataFormats.Text, true))
                 {
-                    // שליפה בטוחה של הטקסט (שימוש ב-as string כדי למנוע קריסה אם ההמרה נכשלת)
                     string text = e.SourceDataObject.GetData(DataFormats.Text) as string;
 
                     if (string.IsNullOrEmpty(text)) return;
 
-                    // בדיקת ה-Regex (אותה בדיקה כמו קודם)
                     Regex regex = new Regex("[^a-zA-Z0-9 ,.-]");
 
                     if (regex.IsMatch(text))
                     {
-                        // 1. קודם כל מבטלים את הפקודה מיידית
                         e.CancelCommand();
                         e.Handled = true;
 
-                        // 2. את הודעת השגיאה מציגים דרך ה-Dispatcher
-                        // זה גורם להודעה לקפוץ *אחרי* שהאירוע מסתיים, ומונע את הקריסה
                         Dispatcher.BeginInvoke(new Action(() =>
                         {
                             MessageBox.Show("Cannot paste Hebrew or special characters in the address field.",
@@ -258,14 +260,11 @@ namespace PL.Order
                 }
                 else
                 {
-                    // אם זה לא טקסט (למשל תמונה), מבטלים את ההדבקה
                     e.CancelCommand();
                 }
             }
             catch (Exception)
             {
-                // במקרה הכי גרוע של שגיאה בגישה ללוח הגזירים - פשוט מבטלים את ההדבקה
-                // בלי להקריס את התוכנה
                 e.CancelCommand();
             }
         }

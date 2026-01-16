@@ -28,6 +28,7 @@ namespace PL.Screens_for_couriers
         
         private int _courierId;
         private double? _maxCompanyDistance;
+        private readonly Action _observerAction;
 
         #region Dependency Properties (WPF Data Binding)
 
@@ -66,6 +67,13 @@ namespace PL.Screens_for_couriers
         public static readonly DependencyProperty IsOrderActiveProperty =
             DependencyProperty.Register("IsOrderActive", typeof(bool), typeof(CourierDashboardWindow));
 
+        public BO.DeliveryEndType? SelectedDeliveryEndType
+        {
+            get { return (BO.DeliveryEndType?)GetValue(SelectedDeliveryEndTypeProperty); }
+            set { SetValue(SelectedDeliveryEndTypeProperty, value); }
+        }
+        public static readonly DependencyProperty SelectedDeliveryEndTypeProperty =
+            DependencyProperty.Register("SelectedDeliveryEndType", typeof(BO.DeliveryEndType?), typeof(CourierDashboardWindow), new PropertyMetadata(null));
         #endregion
 
 
@@ -82,6 +90,9 @@ namespace PL.Screens_for_couriers
             InitializeComponent();
             _courierId = courierId;
             _maxCompanyDistance = s_bl.Admin.GetConfig().MaxRange;
+            _observerAction = () => Dispatcher.Invoke(RefreshData);
+            this.Loaded += Window_Loaded;
+            this.Closing += Window_Closing;
         }
 
         /// <summary>
@@ -93,7 +104,7 @@ namespace PL.Screens_for_couriers
             // Whenever the BL notifies a change for this courier, the UI will refresh automatically.
             try
             {
-                s_bl.Courier.AddObserver(_courierId, () => Dispatcher.Invoke(RefreshData));
+                s_bl.Courier.AddObserver(_courierId, _observerAction);
             }
             catch { }
 
@@ -107,7 +118,7 @@ namespace PL.Screens_for_couriers
         {
             try
             {
-                s_bl.Courier.RemoveObserver(_courierId, () => Dispatcher.Invoke(RefreshData));
+                s_bl.Courier.RemoveObserver(_courierId, _observerAction);
             }
             catch { }
         }
@@ -207,7 +218,7 @@ namespace PL.Screens_for_couriers
         /// </summary>
         private void btnFinishDelivery_Click(object sender, RoutedEventArgs e)
         {
-            if (cmbEndStatus.SelectedItem == null)
+            if (SelectedDeliveryEndType == null)
             {
                 MessageBox.Show("Please select a delivery outcome.", "Validation", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
@@ -215,7 +226,7 @@ namespace PL.Screens_for_couriers
 
             try
             {
-                BO.DeliveryEndType endType = (BO.DeliveryEndType)cmbEndStatus.SelectedItem;
+                BO.DeliveryEndType endType = SelectedDeliveryEndType.Value;
 
                 if (CurrentOrder != null)
                 {
@@ -230,7 +241,7 @@ namespace PL.Screens_for_couriers
                 MessageBox.Show($"Delivery marked as {endType}.", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
 
                 RefreshData();
-                cmbEndStatus.SelectedItem = null;
+                SelectedDeliveryEndType = null;
             }
             catch (Exception ex)
             {

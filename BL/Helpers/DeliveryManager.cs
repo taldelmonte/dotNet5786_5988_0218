@@ -2,6 +2,7 @@
 using DalApi;
 using DO;
 using System.Globalization;
+using System.Text.Json;
 using System.Xml.Linq;
 
 namespace Helpers
@@ -25,14 +26,14 @@ namespace Helpers
         {
             try
             {
-                // 1. קבלת קואורדינטות
+                // 1. קבלת קואורדינטות (כולל בדיקת תקינות כתובת)
                 var coordsFrom = GetCoordinates(addressFrom);
-                if (coordsFrom == null) return null;
+                if (coordsFrom == null) return null; // הכתובת לא נמצאה או לא הייתה מלאה
 
                 var coordsTo = GetCoordinates(addressTo);
                 if (coordsTo == null) return null;
 
-                // 2. קביעת פרופיל נסיעה
+                // 2. קביעת פרופיל נסיעה נכון ל-OSRM
                 string profile;
                 switch (vehicleType)
                 {
@@ -41,119 +42,130 @@ namespace Helpers
                         profile = "driving";
                         break;
                     case BO.DeliveryType.Bicycle:
+                        profile = "cycling"; // פרופיל ייעודי לאופניים
+                        break;
                     case BO.DeliveryType.Walking:
-                        profile = "walking";
+                        profile = "walking"; // פרופיל הליכה (במקום foot שלא קיים)
                         break;
                     default:
-                        profile = "walking";
+                        profile = "driving";
                         break;
                 }
 
-                // 3. בניית URL
+                // 3. בניית ה-URL
+                // שימי לב: OSRM מקבל קודם Longitude ואז Latitude
                 string url = $"http://router.project-osrm.org/route/v1/{profile}/{coordsFrom.Value.lon},{coordsFrom.Value.lat};{coordsTo.Value.lon},{coordsTo.Value.lat}?overview=false";
 
-                // 4. הוספת User-Agent (חשוב מאוד!)
+                // 4. הוספת User-Agent (חובה לפי מדיניות Nominatim/OSM)
                 if (!client.DefaultRequestHeaders.Contains("User-Agent"))
                 {
-                    client.DefaultRequestHeaders.Add("User-Agent", "Mozilla/5.0 (dotnet-student-project)");
+                    client.DefaultRequestHeaders.Add("User-Agent", "DeliverySystemProject/1.0");
                 }
 
-                // 5. שליחת בקשה
+                // 5. שליחת בקשה סינכרונית (כפי שנדרש בשלב 4)
                 var response = client.GetAsync(url).Result;
 
-                // בדיקה שהשרת ענה בהצלחה (קוד 200)
                 if (!response.IsSuccessStatusCode)
-                {
-                    System.Diagnostics.Debug.WriteLine($"OSRM Error: {response.StatusCode}");
                     return null;
-                }
 
                 string jsonResponse = response.Content.ReadAsStringAsync().Result;
 
-                // הדפסה לדיבאג - נראה את זה בחלון ה-Output
-                System.Diagnostics.Debug.WriteLine($"OSRM Response: {jsonResponse}");
-
-                // 6. פירסור ידני מתוקן (מדלג על נקודותיים)
-                int distIndex = jsonResponse.IndexOf("\"distance\""); // מחפש עם גרשיים ליתר ביטחון
-                if (distIndex == -1) return null;
-
-                // מדלגים על המילה "distance"
-                int start = distIndex + 10;
-
-                // מחפשים את הנקודותיים החל מהמקום שעצרנו בו
-                int colonIndex = jsonResponse.IndexOf(':', start);
-                if (colonIndex == -1) return null;
-
-                // המספר מתחיל תו אחד אחרי הנקודותיים
-                start = colonIndex + 1;
-
-                // מציאת סוף המספר (פסיק או סוגר מסולסל)
-                int end = jsonResponse.IndexOf(",", start);
-                if (end == -1) end = jsonResponse.IndexOf("}", start);
-                if (end == -1) return null;
-
-                string distStr = jsonResponse.Substring(start, end - start).Trim(); // Trim מנקה רווחים אם יש
-
-                if (double.TryParse(distStr, NumberStyles.Any, CultureInfo.InvariantCulture, out double meters))
+                // 6. פירסור התשובה בצורה בטוחה
+                using (JsonDocument doc = JsonDocument.Parse(jsonResponse))
                 {
-                    return meters / 1000.0; // המרה לקילומטרים
+                    // בדיקה אם חזר מסלול
+                    if (doc.RootElement.TryGetProperty("routes", out JsonElement routes) && routes.GetArrayLength() > 0)
+                    {
+                        var route = routes[0];
+                        if (route.TryGetProperty("distance", out JsonElement distanceElement))
+                        {
+                            double meters = distanceElement.GetDouble();
+                            return meters / 1000.0; // המרה לקילומטרים
+                        }
+                    }
                 }
 
                 return null;
             }
             catch (Exception ex)
             {
+                // הדפסה לחלון ה-Output לצורך דיבאג
                 System.Diagnostics.Debug.WriteLine($"Error in GetActualDistance: {ex.Message}");
                 return null;
             }
         }
 
         /// <summary>
-        /// Private helper method for Geocoding (converting Address to Coordinates).
-        /// Uses OSM's Nominatim service.
+        /// פונקציית עזר להמרת כתובת לקואורדינטות.
+        /// כוללת ולידציה שהכתובת היא ברמת רחוב ולא עיר כללית.
         /// </summary>
         internal static (double lat, double lon)? GetCoordinates(string address)
         {
             try
             {
-                // Construct URL for Nominatim API
-                string encodedAddress = Uri.EscapeDataString(address);
-                string url = $"https://nominatim.openstreetmap.org/search?q={encodedAddress}&format=xml&polygon=1&addressdetails=1&accept-language=en";
-                // Nominatim requires a User-Agent header to identify the application
-                if (!client.DefaultRequestHeaders.Contains("User-Agent"))
-                    client.DefaultRequestHeaders.Add("User-Agent", "Mozilla/5.0 (dotnet-student-project)");
+                if (string.IsNullOrWhiteSpace(address)) return null;
 
-                // Send synchronous request (.Result)
+                // הוספנו addressdetails=1 כדי לקבל פירוט על סוג המקום (רחוב/עיר)
+                string encodedAddress = Uri.EscapeDataString(address);
+                string url = $"https://nominatim.openstreetmap.org/search?q={encodedAddress}&format=json&polygon=1&addressdetails=1&limit=1";
+
+                if (!client.DefaultRequestHeaders.Contains("User-Agent"))
+                    client.DefaultRequestHeaders.Add("User-Agent", "DeliverySystemProject/1.0");
+
                 var response = client.GetAsync(url).Result;
                 if (!response.IsSuccessStatusCode) return null;
 
-                // Parse XML response
-                var xmlContent = response.Content.ReadAsStringAsync().Result;
-                XElement xml = XElement.Parse(xmlContent);
+                string jsonContent = response.Content.ReadAsStringAsync().Result;
 
-                // Get the first result element
-                XElement? place = xml.Element("place");
-                if (place == null)
-                    throw new BlValidationException($"The address '{address}' was not found.");
+                using (JsonDocument doc = JsonDocument.Parse(jsonContent))
+                {
+                    // אם חזרה רשימה ריקה - הכתובת לא קיימת
+                    if (doc.RootElement.ValueKind != JsonValueKind.Array || doc.RootElement.GetArrayLength() == 0)
+                        return null;
 
-                //Detailed Validation Logic
-                ValidateAddressDetails(place, address);
+                    var firstResult = doc.RootElement[0];
 
+                    // --- בדיקת כתובת מלאה (התיקון החשוב) ---
+                    // אנחנו בודקים אם הכתובת מכילה רכיב של רחוב
+                    bool isSpecificAddress = false;
 
-                // Extract lat/lon attributes
-                double lat = double.Parse(place.Attribute("lat")!.Value, CultureInfo.InvariantCulture);
-                double lon = double.Parse(place.Attribute("lon")!.Value, CultureInfo.InvariantCulture);
+                    if (firstResult.TryGetProperty("address", out JsonElement addressDetails))
+                    {
+                        // בודקים אם קיים שדה שמעיד על רחוב או מספר בית
+                        if (addressDetails.TryGetProperty("road", out _) ||       // רחוב
+                            addressDetails.TryGetProperty("street", out _) ||     // רחוב (וריאציה)
+                            addressDetails.TryGetProperty("pedestrian", out _) || // מדרחוב
+                            addressDetails.TryGetProperty("house_number", out _)) // מספר בית
+                        {
+                            isSpecificAddress = true;
+                        }
+                    }
 
-                return (lat, lon);
-            }
-            catch (BlValidationException)
-            {
-                // Re-throw validation exceptions to be caught by the UI/Logical layer
-                throw;
+                    // אם לא מצאנו רחוב (למשל המשתמש כתב רק "פתח תקווה") - נחזיר null
+                    if (!isSpecificAddress)
+                    {
+                        System.Diagnostics.Debug.WriteLine($"Address '{address}' rejected: Not specific enough (missing street/road).");
+                        return null;
+                    }
+
+                    // חילוץ הקואורדינטות
+                    if (firstResult.TryGetProperty("lat", out JsonElement latEl) &&
+                        firstResult.TryGetProperty("lon", out JsonElement lonEl))
+                    {
+                        // Nominatim מחזיר את המספרים כמחרוזות
+                        if (double.TryParse(latEl.GetString(), NumberStyles.Any, CultureInfo.InvariantCulture, out double lat) &&
+                            double.TryParse(lonEl.GetString(), NumberStyles.Any, CultureInfo.InvariantCulture, out double lon))
+                        {
+                            return (lat, lon);
+                        }
+                    }
+                }
+
+                return null;
             }
             catch (Exception ex)
             {
-                // For other technical errors, return null or handle accordingly
+                System.Diagnostics.Debug.WriteLine($"Error in GetCoordinates: {ex.Message}");
                 return null;
             }
         }

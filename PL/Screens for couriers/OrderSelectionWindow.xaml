@@ -7,7 +7,8 @@
         mc:Ignorable="d"
         Title="Pick a New Order" Height="700" Width="1100"
         WindowStartupLocation="CenterScreen" Background="#E0F7FA" FontFamily="Segoe UI"
-        Loaded="Window_Loaded" Closing="Window_Closing">
+        Loaded="Window_Loaded" Closing="Window_Closing"
+        DataContext="{Binding RelativeSource={RelativeSource Mode=Self}}">
 
     <Window.Resources>
         <Style x:Key="CollectButtonStyle" TargetType="Button">
@@ -112,7 +113,8 @@
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                 <TextBlock Text="Sort By:" VerticalAlignment="Center" Margin="0,0,10,0" FontWeight="SemiBold" Foreground="#546E7A"/>
 
-                <ComboBox x:Name="cmbSort" Width="200" Style="{StaticResource ModernComboBox}" SelectionChanged="cmbSort_SelectionChanged" SelectedIndex="0">
+                <ComboBox Width="200" Style="{StaticResource ModernComboBox}" 
+                          SelectedIndex="{Binding SelectedSortIndex, Mode=TwoWay}">
                     <ComboBoxItem Content="📏 Air Distance (Closest)"/>
                     <ComboBoxItem Content="⏳ Time Left (Urgent)"/>
                     <ComboBoxItem Content="🆔 Order ID"/>
@@ -137,7 +139,8 @@
                 <DropShadowEffect BlurRadius="10" ShadowDepth="1" Opacity="0.1"/>
             </Border.Effect>
 
-            <DataGrid x:Name="OrdersDataGrid" AutoGenerateColumns="False" IsReadOnly="True" 
+            <DataGrid ItemsSource="{Binding AvailableOrders}"
+                      AutoGenerateColumns="False" IsReadOnly="True" 
                       HeadersVisibility="Column" GridLinesVisibility="Horizontal"
                       HorizontalGridLinesBrush="#EEEEEE" Background="White" BorderThickness="0"
                       CanUserAddRows="False" RowHeight="50">
@@ -178,18 +181,17 @@
             </DataGrid>
         </Border>
 
-       <Button Grid.Row="3" Content="Close" Click="btnClose_Click" 
-        Width="100" Height="40" Margin="0,15,0,0" 
-        HorizontalAlignment="Right" 
-        Background="#37474F" Foreground="White" FontWeight="SemiBold">
-    <Button.Template>
-        <ControlTemplate TargetType="Button">
-            <Border Background="{TemplateBinding Background}" CornerRadius="10" BorderBrush="#546E7A" BorderThickness="1">
-                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-            </Border>
-        </ControlTemplate>
-    </Button.Template>
-</Button>
-
+        <Button Grid.Row="3" Content="Close" Click="btnClose_Click" 
+                Width="100" Height="40" Margin="0,15,0,0" 
+                HorizontalAlignment="Right" 
+                Background="#37474F" Foreground="White" FontWeight="SemiBold">
+            <Button.Template>
+                <ControlTemplate TargetType="Button">
+                    <Border Background="{TemplateBinding Background}" CornerRadius="10" BorderBrush="#546E7A" BorderThickness="1">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                </ControlTemplate>
+            </Button.Template>
+        </Button>
     </Grid>
 </Window>

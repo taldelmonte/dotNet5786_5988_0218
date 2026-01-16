@@ -28,7 +28,36 @@ namespace PL
         public LoginWindow()
         {
             InitializeComponent();
+            DataContext = this;
         }
+
+
+        public string UserId
+        {
+            get { return (string)GetValue(UserIdProperty); }
+            set { SetValue(UserIdProperty, value); }
+        }
+        public static readonly DependencyProperty UserIdProperty =
+            DependencyProperty.Register("UserId", typeof(string), typeof(LoginWindow), new PropertyMetadata(""));
+
+        public string UserPassword
+        {
+            get { return (string)GetValue(UserPasswordProperty); }
+            set { SetValue(UserPasswordProperty, value); }
+        }
+        public static readonly DependencyProperty UserPasswordProperty =
+            DependencyProperty.Register("UserPassword", typeof(string), typeof(LoginWindow), new PropertyMetadata(""));
+
+        public bool IsPasswordVisible
+        {
+            get { return (bool)GetValue(IsPasswordVisibleProperty); }
+            set { SetValue(IsPasswordVisibleProperty, value); }
+        }
+        public static readonly DependencyProperty IsPasswordVisibleProperty =
+            DependencyProperty.Register("IsPasswordVisible", typeof(bool), typeof(LoginWindow), new PropertyMetadata(false));
+
+
+
 
         /// <summary>
         /// Event handler for the Login button. 
@@ -39,15 +68,14 @@ namespace PL
             // ===========================================
             // 1. Input Validation
             // ===========================================
-            if (string.IsNullOrWhiteSpace(txtUserId.Text) || !int.TryParse(txtUserId.Text, out int userId))
+            if (string.IsNullOrWhiteSpace(UserId) || !int.TryParse(UserId, out int userId))
             {
                 MessageBox.Show("Please enter a valid numeric User ID.", "Validation Error", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
-            string inputPassword = (txtVisiblePassword.Visibility == Visibility.Visible)
-                                    ? txtVisiblePassword.Text
-                                    : pbPassword.Password;
+            string inputPassword = IsPasswordVisible ? UserPassword : pbPassword.Password;
+                                   
 
             // ===========================================
             // 2. Authentication Process
@@ -63,12 +91,12 @@ namespace PL
                 {
                     case BO.UserRole.Admin:
                         new MainWindow().Show();
-                        ClearFields(false); 
+                        ClearFields(); 
                         break;
 
                     case BO.UserRole.Courier:
                         new PL.Screens_for_couriers.CourierDashboardWindow(userId).Show();
-                        ClearFields(false);
+                        ClearFields();
                         break;
 
                     default:
@@ -79,31 +107,10 @@ namespace PL
             catch (BO.BlAuthenticationException ex)
             {
                 MessageBox.Show(ex.Message, "Login Failed", MessageBoxButton.OK, MessageBoxImage.Error);
-                txtUserId.Focus();
-                txtUserId.SelectAll();
             }
             catch (Exception ex)
             {
                 MessageBox.Show("System Error: " + ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
-            }
-        }
-
-        /// <summary>
-        /// Resets the login form fields.
-        /// </summary>
-        /// <param name="setFocus">If true, sets focus back to User ID field (bringing window to front).</param>
-        private void ClearFields(bool setFocus = true)
-        {
-            txtUserId.Clear();
-            pbPassword.Clear();
-            txtVisiblePassword.Clear();
-
-            pbPassword.Visibility = Visibility.Visible;
-            txtVisiblePassword.Visibility = Visibility.Collapsed;
-
-            if (setFocus)
-            {
-                txtUserId.Focus();
             }
         }
 
@@ -113,38 +120,39 @@ namespace PL
         /// </summary>
         private void btnTogglePassword_Click(object sender, RoutedEventArgs e)
         {
-            if (pbPassword.Visibility == Visibility.Visible)
+            if (!IsPasswordVisible)
             {
-                pbPassword.Visibility = Visibility.Collapsed;
-                txtVisiblePassword.Visibility = Visibility.Visible;
-
-                txtVisiblePassword.Focus();
-                txtVisiblePassword.CaretIndex = txtVisiblePassword.Text.Length;
+                UserPassword = pbPassword.Password;
             }
             else
             {
-                txtVisiblePassword.Visibility = Visibility.Collapsed;
-                pbPassword.Visibility = Visibility.Visible;
-
-                pbPassword.Focus();
+                pbPassword.Password = UserPassword;
             }
+
+            IsPasswordVisible = !IsPasswordVisible;
         }
         private void pbPassword_PasswordChanged(object sender, RoutedEventArgs e)
         {
             if (_isSyncing) return;
 
             _isSyncing = true;
-            txtVisiblePassword.Text = pbPassword.Password; 
+            UserPassword = pbPassword.Password; 
             _isSyncing = false;
         }
-        private void txtVisiblePassword_TextChanged(object sender, TextChangedEventArgs e)
+
+        /// <summary>
+        /// </summary>
+        private void ClearFields()
         {
-            if (_isSyncing) return;
+            UserId = string.Empty;
+            UserPassword = string.Empty;
 
-            _isSyncing = true;
-            pbPassword.Password = txtVisiblePassword.Text; 
+            if (pbPassword != null)
+            {
+                pbPassword.Password = string.Empty;
+            }
+            IsPasswordVisible = false;
         }
-
 
     }
 }

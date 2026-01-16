@@ -29,6 +29,33 @@ namespace PL.Screens_for_couriers
         // Local cache of open orders to facilitate client-side sorting/filtering
         private List<BO.OpenOrderInList> _allOrders = new();
 
+        private readonly Action _observerAction;
+
+
+        #region Dependency Properties (WPF Data Binding)
+
+        // 1. Available Orders List (Replaces OrdersDataGrid.ItemsSource)
+        public IEnumerable<BO.OpenOrderInList> AvailableOrders
+        {
+            get { return (IEnumerable<BO.OpenOrderInList>)GetValue(AvailableOrdersProperty); }
+            set { SetValue(AvailableOrdersProperty, value); }
+        }
+        public static readonly DependencyProperty AvailableOrdersProperty =
+            DependencyProperty.Register("AvailableOrders", typeof(IEnumerable<BO.OpenOrderInList>), typeof(OrderSelectionWindow));
+
+        // 2. Selected Sort Index (Replaces cmbSort.SelectedIndex)
+        public int SelectedSortIndex
+        {
+            get { return (int)GetValue(SelectedSortIndexProperty); }
+            set { SetValue(SelectedSortIndexProperty, value); }
+        }
+        public static readonly DependencyProperty SelectedSortIndexProperty =
+            DependencyProperty.Register("SelectedSortIndex", typeof(int), typeof(OrderSelectionWindow),
+                new PropertyMetadata(0, OnSortChanged)); // Trigger logic on change
+
+        #endregion
+
+
         /// <summary>
         /// Constructor for the Order Selection Window.
         /// </summary>
@@ -37,6 +64,9 @@ namespace PL.Screens_for_couriers
         {
             InitializeComponent();
             _courierId = courierId;
+            _observerAction = () => Dispatcher.Invoke(RefreshList);
+            this.Loaded += Window_Loaded;
+            this.Closing += Window_Closing;
         }
 
         /// <summary>
@@ -50,7 +80,7 @@ namespace PL.Screens_for_couriers
             {
                 // Registering for global Order updates (Observer Pattern)
                 // This maintains data integrity: if another courier picks an order, it disappears from this list immediately.
-                s_bl.Order.AddObserver(RefreshList);
+                s_bl.Order.AddObserver(_observerAction);
             }
             catch {/* Fallback if Observer registration is not supported */ }
 
@@ -65,7 +95,7 @@ namespace PL.Screens_for_couriers
         {
             try
             {
-                s_bl.Order.RemoveObserver(RefreshList);
+                s_bl.Order.RemoveObserver(_observerAction);
             }
             catch {/* Fallback */ }
         }
@@ -100,12 +130,12 @@ namespace PL.Screens_for_couriers
         {
             // Safety Check: Ensure UI elements and data are initialized before processing
             // Prevents crashes during the early stages of window loading
-            if (OrdersDataGrid == null || cmbSort == null || _allOrders == null) return;
+            if (_allOrders == null) return;
 
             var list = _allOrders.AsEnumerable();
 
             // Perform sorting based on the ComboBox index
-            switch (cmbSort.SelectedIndex)
+            switch (SelectedSortIndex)
             {
                 case 0: // Sort by Air Distance (Closest First)
                     list = list.OrderBy(o => o.AirDistance);
@@ -117,20 +147,7 @@ namespace PL.Screens_for_couriers
                     list = list.OrderBy(o => o.OrderId);
                     break;
             }
-
-            // Update the DataGrid ItemsSource on the Main UI Thread
-            Dispatcher.Invoke(() =>
-            {
-                OrdersDataGrid.ItemsSource = list.ToList();
-            });
-        }
-
-        /// <summary>
-        /// Event handler for sorting ComboBox selection changes.
-        /// </summary>
-        private void cmbSort_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            ApplySort();
+            AvailableOrders = list.ToList();
         }
 
         /// <summary>
@@ -191,6 +208,15 @@ namespace PL.Screens_for_couriers
         private void btnClose_Click(object sender, RoutedEventArgs e)
         {
             Close();
+        }
+
+        // Callback to trigger sort when the property changes
+        private static void OnSortChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            if (d is OrderSelectionWindow window)
+            {
+                window.ApplySort();
+            }
         }
     }
 }

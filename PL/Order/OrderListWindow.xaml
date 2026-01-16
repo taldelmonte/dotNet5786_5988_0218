@@ -135,25 +135,24 @@
 
                 <Label Content="Filter:" VerticalAlignment="Center" Margin="0,0,2,0" Foreground="#00695C" FontWeight="SemiBold" FontSize="14"/>
 
-                <ComboBox x:Name="cbStatusFilter" Width="140" Height="30" Margin="0,0,10,0"
+                <ComboBox Width="140" Height="30" Margin="0,0,10,0"
                           ItemsSource="{Binding Source={StaticResource OrderStatusCollectionKey}}"
-                          SelectionChanged="cbStatusFilter_SelectionChanged"/>
+                          SelectedItem="{Binding SelectedStatusFilter, Mode=TwoWay}"/>
 
-                <CheckBox x:Name="chkGroupByStatus" Content="Group" 
+                <CheckBox Content="Group" 
                           VerticalAlignment="Center" FontSize="14" FontWeight="SemiBold" Foreground="#004D40"
-                          Checked="chkGroupByStatus_Checked" Unchecked="chkGroupByStatus_Checked"/>
+                          IsChecked="{Binding IsGroupingEnabled, Mode=TwoWay}"/>
 
                 <Border Width="1" Background="#B2DFDB" Margin="15,5"/>
 
                 <Label Content="Sort:" VerticalAlignment="Center" Margin="5,0,2,0" Foreground="#00695C" FontWeight="SemiBold" FontSize="14"/>
 
-                <ComboBox x:Name="cbSortSelector" Width="130" Height="30"
-                          SelectedIndex="0"
-                          SelectionChanged="cbSortSelector_SelectionChanged">
-                    <ComboBoxItem Content="Default (ID)" Tag="None"/>
-                    <ComboBoxItem Content="Status" Tag="Status"/>
-                    <ComboBoxItem Content="Schedule" Tag="Schedule"/>
-                    <ComboBoxItem Content="Distance" Tag="Distance"/>
+                <ComboBox Width="130" Height="30"
+                          SelectedIndex="{Binding SelectedSortIndex, Mode=TwoWay}">
+                    <ComboBoxItem Content="Default (ID)"/>
+                    <ComboBoxItem Content="Status"/>
+                    <ComboBoxItem Content="Schedule"/>
+                    <ComboBoxItem Content="Distance"/>
                 </ComboBox>
 
                 <Button Content="Clear" Click="btnClearFilter_Click" 
@@ -170,8 +169,9 @@
                 ClipToBounds="True"
                 Width="750" 
                 HorizontalAlignment="Center">
-            <DataGrid x:Name="dgOrders" 
-                      ItemsSource="{Binding OrderList}" 
+
+            <DataGrid ItemsSource="{Binding OrderList}" 
+                      SelectedItem="{Binding SelectedOrder, Mode=TwoWay}"
                       AutoGenerateColumns="False" 
                       IsReadOnly="True"
                       CanUserAddRows="False"
@@ -240,7 +240,7 @@
                     <DataGridTemplateColumn Width="*">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
-                                <Button Content="🗑️" 
+                                <Button Content="🚫" 
                                         Click="btnCancelOrder_Click"
                                         Width="40" Height="30"
                                         Background="Transparent" Foreground="#B71C1C"
