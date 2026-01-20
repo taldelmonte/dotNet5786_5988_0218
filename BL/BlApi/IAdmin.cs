@@ -37,7 +37,7 @@ public interface IAdmin
     /// Only updates values that have changed since the last update.
     /// </summary>
     /// <param name="config">BO.Config object with updated configuration values.</param>
-    void SetConfig(BO.Config config);
+    Task SetConfig(BO.Config config);
 
     #region Stage 5
     void AddConfigObserver(Action configObserver); //stage 5
@@ -46,4 +46,8 @@ public interface IAdmin
     void RemoveClockObserver(Action clockObserver); //stage 5
     #endregion Stage 5
 
+    #region Stage 7
+    void StartSimulator(int interval); //stage 7
+    void StopSimulator(); //stage 7
+    #endregion Stage 7
 }

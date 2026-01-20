@@ -10,6 +10,8 @@ internal class AdminImplementation : IAdmin
 
     public void ForwardClock(TimeUnit unit)
     {
+        AdminManager.ThrowOnSimulatorIsRunning();  //stage 7
+
         DateTime newClock = unit switch
         {
             TimeUnit.Minute => AdminManager.Now.AddMinutes(1),
@@ -35,17 +37,23 @@ internal class AdminImplementation : IAdmin
 
     public void InitializeDB()
     {
+        AdminManager.ThrowOnSimulatorIsRunning();  //stage 7
+
         AdminManager.InitializeDB();
     }
 
     public void ResetDB()
     {
+        AdminManager.ThrowOnSimulatorIsRunning();  //stage 7
+
         AdminManager.ResetDB();
     }
 
-    public void SetConfig(Config config)
+    public async Task SetConfig(Config config)
     {
-        AdminManager.SetConfig(config);
+        AdminManager.ThrowOnSimulatorIsRunning();  //stage 7
+
+        await AdminManager.SetConfig(config);
     }
 
     #region Stage 5
@@ -58,5 +66,17 @@ internal class AdminImplementation : IAdmin
     public void RemoveConfigObserver(Action configObserver) =>
     AdminManager.ConfigUpdatedObservers -= configObserver;
     #endregion Stage 5
+
+    #region Stage 7
+
+    public void StartSimulator(int interval)  //stage 7
+    {
+        AdminManager.ThrowOnSimulatorIsRunning();  //stage 7
+        AdminManager.Start(interval); //stage 7
+    }
+    public void StopSimulator()
+    => AdminManager.Stop(); //stage 7
+
+    #endregion Stage 7
 
 }

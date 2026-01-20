@@ -1,234 +1,234 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ArrayOfCourier xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
   <Courier>
-    <Id>288786396</Id>
+    <Id>268100035</Id>
     <FullName>Dani Levy</FullName>
-    <Phone>0514050243</Phone>
+    <Phone>0541775058</Phone>
     <Email>danilevy@gmail.com</Email>
     <Password>46708f23d682fef9aa996ecbb139bfb6c9ffdc039905ad6ad5c85a88b9411d97</Password>
     <IsActive>true</IsActive>
     <DeliveryType>Motorcycle</DeliveryType>
-    <StartWorkDate>2024-09-23T00:00:00</StartWorkDate>
-    <MaxDeliveryDistance>7.0359281177596955</MaxDeliveryDistance>
+    <StartWorkDate>2025-07-17T00:00:00</StartWorkDate>
+    <MaxDeliveryDistance>8.451154087911714</MaxDeliveryDistance>
   </Courier>
   <Courier>
-    <Id>215529875</Id>
+    <Id>389425478</Id>
     <FullName>Eli Amar</FullName>
-    <Phone>0539052320</Phone>
+    <Phone>0530353726</Phone>
     <Email>eliamar@gmail.com</Email>
     <Password>46708f23d682fef9aa996ecbb139bfb6c9ffdc039905ad6ad5c85a88b9411d97</Password>
     <IsActive>true</IsActive>
-    <DeliveryType>Motorcycle</DeliveryType>
-    <StartWorkDate>2024-09-07T00:00:00</StartWorkDate>
-    <MaxDeliveryDistance>14.879211142939376</MaxDeliveryDistance>
+    <DeliveryType>Walking</DeliveryType>
+    <StartWorkDate>2025-11-13T00:00:00</StartWorkDate>
+    <MaxDeliveryDistance>1.0952819720633533</MaxDeliveryDistance>
   </Courier>
   <Courier>
-    <Id>296820391</Id>
+    <Id>301766096</Id>
     <FullName>Yair Cohen</FullName>
-    <Phone>0594469154</Phone>
+    <Phone>0572186336</Phone>
     <Email>yaircohen@gmail.com</Email>
     <Password>db5904a71d795025150aa1ef2fb20c14c099fde2cd0bce2a57f61c64cd9cd295</Password>
     <IsActive>false</IsActive>
-    <DeliveryType>Motorcycle</DeliveryType>
-    <StartWorkDate>2025-08-06T00:00:00</StartWorkDate>
-    <MaxDeliveryDistance>8.401504961975103</MaxDeliveryDistance>
+    <DeliveryType>Walking</DeliveryType>
+    <StartWorkDate>2025-04-17T00:00:00</StartWorkDate>
+    <MaxDeliveryDistance>1.9112054038478685</MaxDeliveryDistance>
   </Courier>
   <Courier>
-    <Id>337494401</Id>
+    <Id>343052013</Id>
     <FullName>Ariela Levin</FullName>
-    <Phone>0560467122</Phone>
+    <Phone>0530772175</Phone>
     <Email>arielalevin@gmail.com</Email>
     <Password>a5150e724a1858d6117e6bc98753dd79ce70e48df9d51cda9bc52e752917724b</Password>
     <IsActive>true</IsActive>
     <DeliveryType>Car</DeliveryType>
-    <StartWorkDate>2024-03-15T00:00:00</StartWorkDate>
-    <MaxDeliveryDistance>11.173487864129548</MaxDeliveryDistance>
+    <StartWorkDate>2025-01-01T00:00:00</StartWorkDate>
+    <MaxDeliveryDistance>16.94277046103916</MaxDeliveryDistance>
   </Courier>
   <Courier>
-    <Id>323727362</Id>
+    <Id>348988198</Id>
     <FullName>Dina Klein</FullName>
-    <Phone>0553124877</Phone>
+    <Phone>0596323584</Phone>
     <Email>dinaklein@gmail.com</Email>
     <Password>1d707811988069ca760826861d6d63a10e8c3b7f171c4441a6472ea58c11711b</Password>
     <IsActive>true</IsActive>
-    <DeliveryType>Bicycle</DeliveryType>
-    <StartWorkDate>2025-04-06T00:00:00</StartWorkDate>
-    <MaxDeliveryDistance>2.6611946518345775</MaxDeliveryDistance>
+    <DeliveryType>Motorcycle</DeliveryType>
+    <StartWorkDate>2025-03-23T00:00:00</StartWorkDate>
+    <MaxDeliveryDistance>14.538281634875926</MaxDeliveryDistance>
   </Courier>
   <Courier>
-    <Id>279795635</Id>
+    <Id>273774512</Id>
     <FullName>Shira Israelof</FullName>
-    <Phone>0575289597</Phone>
+    <Phone>0533615092</Phone>
     <Email>shiraisraelof@gmail.com</Email>
     <Password>0ccb43e14f0161749041a76c48c270c9416edc00dbd706bbcba80b04059d59ed</Password>
     <IsActive>true</IsActive>
-    <DeliveryType>Walking</DeliveryType>
-    <StartWorkDate>2024-02-15T00:00:00</StartWorkDate>
-    <MaxDeliveryDistance>2.0076729987013664</MaxDeliveryDistance>
+    <DeliveryType>Motorcycle</DeliveryType>
+    <StartWorkDate>2024-07-30T00:00:00</StartWorkDate>
+    <MaxDeliveryDistance>10.297566004406157</MaxDeliveryDistance>
   </Courier>
   <Courier>
-    <Id>201501884</Id>
+    <Id>328545232</Id>
     <FullName>Omer Shaked</FullName>
-    <Phone>0573252633</Phone>
+    <Phone>0595252203</Phone>
     <Email>omershaked@gmail.com</Email>
     <Password>6239b479b97a15a5a494351afcc22b5b85627f37250649713c0d6f4d1d10100a</Password>
-    <IsActive>true</IsActive>
-    <DeliveryType>Bicycle</DeliveryType>
-    <StartWorkDate>2025-07-12T00:00:00</StartWorkDate>
-    <MaxDeliveryDistance>6.267909524498213</MaxDeliveryDistance>
+    <IsActive>false</IsActive>
+    <DeliveryType>Car</DeliveryType>
+    <StartWorkDate>2025-04-30T00:00:00</StartWorkDate>
+    <MaxDeliveryDistance>13.652443426563162</MaxDeliveryDistance>
   </Courier>
   <Courier>
-    <Id>218228334</Id>
+    <Id>282068621</Id>
     <FullName>Noa Bar</FullName>
-    <Phone>0527903109</Phone>
+    <Phone>0556402188</Phone>
     <Email>noabar@gmail.com</Email>
     <Password>2d36bd63cbb742cf8b2a680f98e87723d0f6d7e7c16202c7c22336dbd9d3e839</Password>
     <IsActive>true</IsActive>
-    <DeliveryType>Motorcycle</DeliveryType>
-    <StartWorkDate>2025-09-01T00:00:00</StartWorkDate>
-    <MaxDeliveryDistance>9.202384932841142</MaxDeliveryDistance>
+    <DeliveryType>Car</DeliveryType>
+    <StartWorkDate>2024-07-06T00:00:00</StartWorkDate>
+    <MaxDeliveryDistance>16.73941339540915</MaxDeliveryDistance>
   </Courier>
   <Courier>
-    <Id>290102396</Id>
+    <Id>354970575</Id>
     <FullName>Itay Mor</FullName>
-    <Phone>0580387543</Phone>
+    <Phone>0585005013</Phone>
     <Email>itaymor@gmail.com</Email>
     <Password>3bbe467a7717b9f36c0c9981044540d839bb9b47c89af43e1236ccc87fbaa90b</Password>
     <IsActive>true</IsActive>
-    <DeliveryType>Bicycle</DeliveryType>
-    <StartWorkDate>2025-07-18T00:00:00</StartWorkDate>
-    <MaxDeliveryDistance>4.407721669836856</MaxDeliveryDistance>
+    <DeliveryType>Walking</DeliveryType>
+    <StartWorkDate>2025-03-12T00:00:00</StartWorkDate>
+    <MaxDeliveryDistance>0.8713628263823034</MaxDeliveryDistance>
   </Courier>
   <Courier>
-    <Id>320129338</Id>
+    <Id>391463937</Id>
     <FullName>Lior Regev</FullName>
-    <Phone>0599691013</Phone>
+    <Phone>0571025815</Phone>
     <Email>liorregev@gmail.com</Email>
     <Password>4cd0f67e354a2737dfa743ce2c23baca18ed8d6ef0e49937a6a98c8bb4069071</Password>
     <IsActive>true</IsActive>
-    <DeliveryType>Bicycle</DeliveryType>
-    <StartWorkDate>2024-08-23T00:00:00</StartWorkDate>
-    <MaxDeliveryDistance>2.901636134262888</MaxDeliveryDistance>
+    <DeliveryType>Motorcycle</DeliveryType>
+    <StartWorkDate>2024-02-01T00:00:00</StartWorkDate>
+    <MaxDeliveryDistance>14.15325441006475</MaxDeliveryDistance>
   </Courier>
   <Courier>
-    <Id>311843785</Id>
+    <Id>280966702</Id>
     <FullName>Maya Ben Haim</FullName>
-    <Phone>0533675544</Phone>
+    <Phone>0513527373</Phone>
     <Email>mayabenhaim@gmail.com</Email>
     <Password>f44a747b64c48d253072473a9a0a740f02352e2652e7d1ff2d4f5b2af01bf2df</Password>
     <IsActive>true</IsActive>
-    <DeliveryType>Motorcycle</DeliveryType>
-    <StartWorkDate>2024-01-11T00:00:00</StartWorkDate>
-    <MaxDeliveryDistance>18.841773390034554</MaxDeliveryDistance>
+    <DeliveryType>Car</DeliveryType>
+    <StartWorkDate>2025-09-20T00:00:00</StartWorkDate>
+    <MaxDeliveryDistance>15.804767908324319</MaxDeliveryDistance>
   </Courier>
   <Courier>
-    <Id>300918632</Id>
+    <Id>295266625</Id>
     <FullName>Ronen Azulay</FullName>
-    <Phone>0572522014</Phone>
+    <Phone>0593434513</Phone>
     <Email>ronenazulay@gmail.com</Email>
     <Password>0fadf52a4580cfebb99e61162139af3d3a6403c1d36b83e4962b721d1c8cbd0b</Password>
     <IsActive>true</IsActive>
-    <DeliveryType>Bicycle</DeliveryType>
-    <StartWorkDate>2025-08-16T00:00:00</StartWorkDate>
-    <MaxDeliveryDistance>4.41930378821472</MaxDeliveryDistance>
+    <DeliveryType>Car</DeliveryType>
+    <StartWorkDate>2024-03-02T00:00:00</StartWorkDate>
+    <MaxDeliveryDistance>10.419535798284773</MaxDeliveryDistance>
   </Courier>
   <Courier>
-    <Id>302871076</Id>
+    <Id>237919854</Id>
     <FullName>Gilad Peretz</FullName>
-    <Phone>0586628839</Phone>
+    <Phone>0549282340</Phone>
     <Email>giladperetz@gmail.com</Email>
     <Password>f905024bd96c770881009fd87b22dd8d6831595072312a251cd3fa37f6861bc5</Password>
     <IsActive>true</IsActive>
-    <DeliveryType>Car</DeliveryType>
-    <StartWorkDate>2024-01-30T00:00:00</StartWorkDate>
-    <MaxDeliveryDistance>14.073581707873531</MaxDeliveryDistance>
+    <DeliveryType>Motorcycle</DeliveryType>
+    <StartWorkDate>2025-05-17T00:00:00</StartWorkDate>
+    <MaxDeliveryDistance>15.353124070156795</MaxDeliveryDistance>
   </Courier>
   <Courier>
-    <Id>343397447</Id>
+    <Id>251922449</Id>
     <FullName>Yasmin Tal</FullName>
-    <Phone>0572884555</Phone>
+    <Phone>0513573179</Phone>
     <Email>yasmintal@gmail.com</Email>
     <Password>67cbaa373c70e93a830a4f1b24fef71408a5cd3d174ed6edd4ff1238d7df9ac8</Password>
-    <IsActive>true</IsActive>
-    <DeliveryType>Bicycle</DeliveryType>
-    <StartWorkDate>2026-01-11T00:00:00</StartWorkDate>
-    <MaxDeliveryDistance>4.877255342120149</MaxDeliveryDistance>
+    <IsActive>false</IsActive>
+    <DeliveryType>Car</DeliveryType>
+    <StartWorkDate>2025-07-19T00:00:00</StartWorkDate>
+    <MaxDeliveryDistance>11.339503736718099</MaxDeliveryDistance>
   </Courier>
   <Courier>
-    <Id>333576416</Id>
+    <Id>362546658</Id>
     <FullName>Ben Shani</FullName>
-    <Phone>0542881692</Phone>
+    <Phone>0572068224</Phone>
     <Email>benshani@gmail.com</Email>
     <Password>bf28c18fb5f116beae7f0622737ecaffac1d7d5189537986cb43653b1f156ef7</Password>
     <IsActive>true</IsActive>
     <DeliveryType>Car</DeliveryType>
-    <StartWorkDate>2024-01-23T00:00:00</StartWorkDate>
-    <MaxDeliveryDistance>11.018770659257171</MaxDeliveryDistance>
+    <StartWorkDate>2025-10-02T00:00:00</StartWorkDate>
+    <MaxDeliveryDistance>13.055068123429992</MaxDeliveryDistance>
   </Courier>
   <Courier>
-    <Id>396253648</Id>
+    <Id>326805691</Id>
     <FullName>Roni Adler</FullName>
-    <Phone>0577651669</Phone>
+    <Phone>0560760782</Phone>
     <Email>roniadler@gmail.com</Email>
     <Password>9dda9fe4789ba13141c8751271ae772946f117349c0730d223368ffb93bdbf02</Password>
-    <IsActive>true</IsActive>
-    <DeliveryType>Car</DeliveryType>
-    <StartWorkDate>2024-05-20T00:00:00</StartWorkDate>
-    <MaxDeliveryDistance>12.999518843955354</MaxDeliveryDistance>
+    <IsActive>false</IsActive>
+    <DeliveryType>Bicycle</DeliveryType>
+    <StartWorkDate>2024-09-23T00:00:00</StartWorkDate>
+    <MaxDeliveryDistance>6.821617339644366</MaxDeliveryDistance>
   </Courier>
   <Courier>
-    <Id>248750070</Id>
+    <Id>235601615</Id>
     <FullName>Eden Moyal</FullName>
-    <Phone>0580573377</Phone>
+    <Phone>0522491402</Phone>
     <Email>edenmoyal@gmail.com</Email>
     <Password>ad8b8174aa38aba0c36a9a697d890c3357c9b0f8fe91308bf499c75e3bbceacf</Password>
     <IsActive>true</IsActive>
-    <DeliveryType>Motorcycle</DeliveryType>
-    <StartWorkDate>2025-08-24T00:00:00</StartWorkDate>
-    <MaxDeliveryDistance>9.501717924887888</MaxDeliveryDistance>
+    <DeliveryType>Car</DeliveryType>
+    <StartWorkDate>2024-03-12T00:00:00</StartWorkDate>
+    <MaxDeliveryDistance>15.943532144731817</MaxDeliveryDistance>
   </Courier>
   <Courier>
-    <Id>203168147</Id>
+    <Id>362388979</Id>
     <FullName>Yoav Levi</FullName>
-    <Phone>0539250844</Phone>
+    <Phone>0510273230</Phone>
     <Email>yoavlevi@gmail.com</Email>
     <Password>2a21543de293027b6ff031b13f5a5aabd536a0549c6bcc5d99511f394ed500a4</Password>
     <IsActive>true</IsActive>
-    <DeliveryType>Car</DeliveryType>
-    <StartWorkDate>2025-11-08T00:00:00</StartWorkDate>
-    <MaxDeliveryDistance>18.9341494810882</MaxDeliveryDistance>
+    <DeliveryType>Motorcycle</DeliveryType>
+    <StartWorkDate>2025-02-11T00:00:00</StartWorkDate>
+    <MaxDeliveryDistance>19.269818608566304</MaxDeliveryDistance>
   </Courier>
   <Courier>
-    <Id>319340808</Id>
+    <Id>201100454</Id>
     <FullName>Tal Mor</FullName>
-    <Phone>0537014760</Phone>
+    <Phone>0560103911</Phone>
     <Email>talmor@gmail.com</Email>
     <Password>b9701b0509f3f7756ef42d03a16f7c89066a7babdee2581114431f19b5413eb6</Password>
-    <IsActive>false</IsActive>
-    <DeliveryType>Bicycle</DeliveryType>
-    <StartWorkDate>2024-06-12T00:00:00</StartWorkDate>
-    <MaxDeliveryDistance>5.7305901905152</MaxDeliveryDistance>
+    <IsActive>true</IsActive>
+    <DeliveryType>Walking</DeliveryType>
+    <StartWorkDate>2025-05-25T00:00:00</StartWorkDate>
+    <MaxDeliveryDistance>2.093691669203087</MaxDeliveryDistance>
   </Courier>
   <Courier>
-    <Id>299850374</Id>
+    <Id>399882698</Id>
     <FullName>Nadav Ezra</FullName>
-    <Phone>0520947105</Phone>
+    <Phone>0542045947</Phone>
     <Email>nadavezra@gmail.com</Email>
     <Password>57a848f81ef1bc77d0b40e20cdb22d2e91930484455f7519f126cb40f71cffaa</Password>
     <IsActive>true</IsActive>
-    <DeliveryType>Motorcycle</DeliveryType>
-    <StartWorkDate>2025-01-19T00:00:00</StartWorkDate>
-    <MaxDeliveryDistance>13.840545118624107</MaxDeliveryDistance>
+    <DeliveryType>Car</DeliveryType>
+    <StartWorkDate>2024-02-04T00:00:00</StartWorkDate>
+    <MaxDeliveryDistance>13.709758324569213</MaxDeliveryDistance>
   </Courier>
   <Courier>
-    <Id>206565988</Id>
-    <FullName>Pninat Parnasa</FullName>
-    <Phone>0528878956</Phone>
-    <Email>PninatParnasa@gmail.com</Email>
-    <Password>5477795b9ebdc067e69ddd05b306bc58b5e26eb8f2880bd30f529da4596cc510</Password>
+    <Id>325710218</Id>
+    <FullName>Tal DelMonte</FullName>
+    <Phone>0546691780</Phone>
+    <Email>TalD@gmail.com</Email>
+    <Password>50bb4b99486b6f7ccc80c0e76b1e3cfcdd0b0e5527c66850b11234988df85c95</Password>
     <IsActive>true</IsActive>
-    <DeliveryType>Motorcycle</DeliveryType>
-    <StartWorkDate>2026-01-15T17:26:26</StartWorkDate>
-    <MaxDeliveryDistance>15</MaxDeliveryDistance>
+    <DeliveryType>Car</DeliveryType>
+    <StartWorkDate>2026-01-20T03:08:31</StartWorkDate>
+    <MaxDeliveryDistance>20</MaxDeliveryDistance>
   </Courier>
 </ArrayOfCourier>

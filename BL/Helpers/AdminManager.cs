@@ -22,8 +22,6 @@ internal static class AdminManager //stage 4
     internal static event Action? ConfigUpdatedObservers; //stage 5 - for config update observers
     internal static event Action? ClockUpdatedObservers; //stage 5 - for clock update observers
 
-    private static Task? _periodicTask = null; //stage 7
-
     /// <summary>
     /// Method to update application's clock from any BL class as may be required
     /// </summary>
@@ -43,7 +41,9 @@ internal static class AdminManager //stage 4
         //StudentManager.PeriodicStudentsUpdates(oldClock, newClock); //stage 4. to be removed in stage 7 and replaced as below
         //...
         // This method needs to be implemented in CourierManager (see next step)
-        CourierManager.UpdateInactiveCouriers(oldClock, newClock);
+        _ = Task.Run(() => CourierManager.UpdateInactiveCouriers(oldClock, newClock));
+
+
 
         //TO_DO: //stage 7
         //if (_periodicTask is null || _periodicTask.IsCompleted) //stage 7
@@ -82,8 +82,8 @@ internal static class AdminManager //stage 4
     /// <summary>
     /// Method for setting current configuration variables values for any BL class that may need it
     /// </summary>
-    [MethodImpl(MethodImplOptions.Synchronized)] //stage 7
-    internal static void SetConfig(BO.Config configuration) //stage 4
+    //[MethodImpl(MethodImplOptions.Synchronized)] //stage 7
+    internal static async Task SetConfig (BO.Config configuration) //stage 4
     {
         bool configChanged = false; // stage 5
 
@@ -119,7 +119,7 @@ internal static class AdminManager //stage 4
             else
             { 
                 // Attempt to fetch new coordinates (Geocoding) via the Helper class
-                var coords = Helpers.DeliveryManager.GetCoordinates(configuration.FullAddress);
+                var coords = await Helpers.DeliveryManager.GetCoordinates(configuration.FullAddress);
 
                 // If Geocoding fails (returns null), the address is invalid or not found on the map.
                 // We MUST throw an exception to prevent saving an address without coordinates.
@@ -205,9 +205,6 @@ internal static class AdminManager //stage 4
             AdminManager.UpdateClock(AdminManager.Now);  //stage 5 - needed since we want the label on Pl to be updated           
                                                          //AdminManager.SetConfig(AdminManager.GetConfig()); //
             ConfigUpdatedObservers?.Invoke();
-
-
-
         }
     }
 
@@ -272,13 +269,12 @@ internal static class AdminManager //stage 4
         {
             UpdateClock(Now.AddMinutes(s_interval));
 
-            ////TO_DO: //stage 7
-            ////Add calls here to any logic simulation that was required in stage 7
-            ////for example: course registration simulation
-            //if (_simulateTask is null || _simulateTask.IsCompleted)//stage 7
-            //    _simulateTask = Task.Run(() => StudentManager.SimulateCourseRegistrationAndGrade());
+            //TO_DO: //stage 7
+            //Add calls here to any logic simulation that was required in stage 7
+            //for example: course registration simulation
+            if (_simulateTask is null || _simulateTask.IsCompleted)//stage 7
+                _simulateTask = Task.Run(() => CourierManager.SimulateOrdersProcessingAsync());
 
-            ////etc...
 
             try
             {

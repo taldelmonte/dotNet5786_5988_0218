@@ -31,7 +31,6 @@ namespace PL
             DataContext = this;
         }
 
-
         public string UserId
         {
             get { return (string)GetValue(UserIdProperty); }
@@ -66,7 +65,7 @@ namespace PL
         private void btnLogin_Click(object sender, RoutedEventArgs e)
         {
             // ===========================================
-            // 1. Input Validation
+            // Input Validation
             // ===========================================
             if (string.IsNullOrWhiteSpace(UserId) || !int.TryParse(UserId, out int userId))
             {
@@ -78,14 +77,14 @@ namespace PL
                                    
 
             // ===========================================
-            // 2. Authentication Process
+            // Authentication Process
             // ===========================================
             try
             {
                 BO.UserRole role = s_bl.Courier.Login(userId, inputPassword);
 
                 // ===========================================
-                // 3. Routing based on the returned role
+                // Routing based on the returned role
                 // ===========================================
                 switch (role)
                 {

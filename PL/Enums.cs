@@ -31,7 +31,6 @@ namespace PL
     {
         static readonly IEnumerable<BO.OrderType> s_enums =
             (Enum.GetValues(typeof(BO.OrderType)) as IEnumerable<BO.OrderType>)!;
-
         public IEnumerator GetEnumerator() => s_enums.GetEnumerator();
     }
 }

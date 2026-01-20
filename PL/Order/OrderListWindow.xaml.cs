@@ -12,6 +12,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
+using PL.Helpers;
 
 namespace PL.Order
 {
@@ -27,6 +28,8 @@ namespace PL.Order
         // Admin ID retrieved from configuration for permission-based requests
         private readonly int requesterId = s_bl.Admin.GetConfig().AdminID;// admin ID
 
+        // Stage 7: Mutex for synchronizing UI updates for the order list
+        private readonly ObserverMutex _listMutex = new();
 
         #region Dependency Properties (WPF Data Binding)
 
@@ -34,8 +37,8 @@ namespace PL.Order
         /// Dependency Property for the Order List. 
         /// Binding the DataGrid to this property allows for automatic UI updates when the list changes.
         /// </summary>
-        
-        //1. Order List
+
+        // Order List
         public IEnumerable<BO.OrderInList> OrderList
         {
             get { return (IEnumerable<BO.OrderInList>)GetValue(OrderListProperty); }
@@ -46,7 +49,7 @@ namespace PL.Order
             DependencyProperty.Register("OrderList", typeof(IEnumerable<BO.OrderInList>), typeof(OrderListWindow), new PropertyMetadata(null));
        
         
-        // 2. Selected Status Filter (Replaces cbStatusFilter)
+        // Selected Status Filter (Replaces cbStatusFilter)
         public BO.OrderStatus? SelectedStatusFilter
         {
             get { return (BO.OrderStatus?)GetValue(SelectedStatusFilterProperty); }
@@ -57,7 +60,7 @@ namespace PL.Order
                 new PropertyMetadata(null, OnFilterChanged)); // Callback triggers RefreshList automatically
 
 
-        // 3. Is Grouping Enabled (Replaces chkGroupByStatus)
+        // Is Grouping Enabled (Replaces chkGroupByStatus)
         public bool IsGroupingEnabled
         {
             get { return (bool)GetValue(IsGroupingEnabledProperty); }
@@ -68,7 +71,7 @@ namespace PL.Order
                 new PropertyMetadata(false, OnGroupingChanged));
 
 
-        // 4. Selected Sort Index (Replaces cbSortSelector)
+        // Selected Sort Index (Replaces cbSortSelector)
         // 0=Default, 1=Status, 2=Schedule, 3=Distance
         public int SelectedSortIndex
         {
@@ -80,7 +83,7 @@ namespace PL.Order
                 new PropertyMetadata(0, OnFilterChanged));
 
 
-        // 5. Selected Order (Replaces dgOrders.SelectedItem)
+        // Selected Order (Replaces dgOrders.SelectedItem)
         public BO.OrderInList? SelectedOrder
         {
             get { return (BO.OrderInList?)GetValue(SelectedOrderProperty); }
@@ -101,7 +104,7 @@ namespace PL.Order
         public OrderListWindow(BO.OrderInListSortBy? filterField = null, object? filterValue = null)
         {
             InitializeComponent();
-            // Step 1: Handle Initial Routing/Filtering
+            // Handle Initial Routing/Filtering
             if (filterField != null && filterValue != null)
             {
                 // CASE A: Filter by Order Status (Standard status filter)
@@ -131,7 +134,7 @@ namespace PL.Order
                 RefreshList();
             }
 
-            // Step 2: Register Observer for Real-Time Updates
+            // Register Observer for Real-Time Updates
             // Ensures the list updates automatically if an order is picked up, delivered, or cancelled elsewhere.
             Loaded += (s, e) => s_bl.Order.AddObserver(OrderListObserver);
             Closed += (s, e) => s_bl.Order.RemoveObserver(OrderListObserver);
@@ -143,8 +146,29 @@ namespace PL.Order
         /// </summary>
         private void OrderListObserver()
         {
-            Dispatcher.Invoke(() => RefreshList());
-        }
+            // Check if update is already in progress
+            if (_listMutex.CheckAndSetLoadInProgressOrRestartRequired())
+                return;
+
+            // Execute on UI Thread
+            Dispatcher.BeginInvoke(async () =>
+            {
+                try
+                {
+                    RefreshList();
+                }
+                catch
+                {
+                    // Swallow exceptions during background updates
+                }
+
+                // Check for restart request
+                if (await _listMutex.UnsetLoadInProgressAndCheckRestartRequested())
+                {
+                    OrderListObserver();
+                }
+            });
+        }        
 
         /// <summary>
         /// Main orchestrator for data retrieval.
@@ -152,7 +176,7 @@ namespace PL.Order
         /// </summary>
         private void RefreshList()
         {
-            // 1. Prepare Filtering Parameters
+            // Prepare Filtering Parameters
             BO.OrderInListSortBy? filterField = null;
             object? filterValue = null;
 
@@ -162,7 +186,7 @@ namespace PL.Order
                 filterValue = SelectedStatusFilter.Value;
             }
 
-            // 2. Prepare Sorting Parameters
+            // Prepare Sorting Parameters
             BO.OrderInListSortBy? sortField = null;
 
             switch (SelectedSortIndex)
@@ -173,7 +197,7 @@ namespace PL.Order
                 default: sortField = BO.OrderInListSortBy.OrderId; break;
             }
 
-            // 3. Data Request from BL
+            // Data Request from BL
             try
             {
                 OrderList = s_bl.Order.GetOrders(requesterId, filterField, filterValue, sortField);
@@ -183,7 +207,7 @@ namespace PL.Order
                 MessageBox.Show($"Error fetching list: {ex.Message}");
             }
 
-            // 4. Re-apply UI Grouping
+            // Re-apply UI Grouping
             ApplyGroupingOnly();
         }
 

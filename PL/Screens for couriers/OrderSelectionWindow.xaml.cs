@@ -11,6 +11,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
+using PL.Helpers;
 
 namespace PL.Screens_for_couriers
 {
@@ -31,10 +32,12 @@ namespace PL.Screens_for_couriers
 
         private readonly Action _observerAction;
 
+        // Stage 7: Mutex for synchronizing UI updates
+        private readonly ObserverMutex _selectionMutex = new();
 
         #region Dependency Properties (WPF Data Binding)
 
-        // 1. Available Orders List (Replaces OrdersDataGrid.ItemsSource)
+        // Available Orders List (Replaces OrdersDataGrid.ItemsSource)
         public IEnumerable<BO.OpenOrderInList> AvailableOrders
         {
             get { return (IEnumerable<BO.OpenOrderInList>)GetValue(AvailableOrdersProperty); }
@@ -43,7 +46,7 @@ namespace PL.Screens_for_couriers
         public static readonly DependencyProperty AvailableOrdersProperty =
             DependencyProperty.Register("AvailableOrders", typeof(IEnumerable<BO.OpenOrderInList>), typeof(OrderSelectionWindow));
 
-        // 2. Selected Sort Index (Replaces cmbSort.SelectedIndex)
+        // Selected Sort Index (Replaces cmbSort.SelectedIndex)
         public int SelectedSortIndex
         {
             get { return (int)GetValue(SelectedSortIndexProperty); }
@@ -64,9 +67,41 @@ namespace PL.Screens_for_couriers
         {
             InitializeComponent();
             _courierId = courierId;
-            _observerAction = () => Dispatcher.Invoke(RefreshList);
+            // Set DataContext
+            this.DataContext = this;
             this.Loaded += Window_Loaded;
             this.Closing += Window_Closing;
+        }
+
+        /// <summary>
+        /// Observer method that refreshes the available orders list.
+        /// Stage 7: Thread-safe implementation using ObserverMutex.
+        /// </summary>
+        private void OrderSelectionObserver()
+        {
+            // Check if update is in progress
+            if (_selectionMutex.CheckAndSetLoadInProgressOrRestartRequired())
+                return;
+
+            // Execute on UI Thread
+            Dispatcher.BeginInvoke(async () =>
+            {
+                try
+                {
+                    // RefreshList is async, so we await it
+                    await RefreshList();
+                }
+                catch
+                {
+                    // Swallow errors
+                }
+
+                // Check for restart
+                if (await _selectionMutex.UnsetLoadInProgressAndCheckRestartRequested())
+                {
+                    OrderSelectionObserver();
+                }
+            });
         }
 
         /// <summary>
@@ -84,7 +119,7 @@ namespace PL.Screens_for_couriers
             }
             catch {/* Fallback if Observer registration is not supported */ }
 
-            RefreshList();
+            _ = RefreshList();
         }
 
         /// <summary>
@@ -104,13 +139,13 @@ namespace PL.Screens_for_couriers
         /// Fetches the latest available orders from the Business Logic layer.
         /// The BL is responsible for filtering orders based on the courier's maximum delivery distance.
         /// </summary>
-        private void RefreshList()
+        private async Task RefreshList()
         {
             try
             {
+                Mouse.OverrideCursor = Cursors.Wait;
                 // Fetch only open orders that are relevant to this specific courier's profile
-                IEnumerable<BO.OpenOrderInList> data = s_bl.Order.GetOpenOrdersForCourier(_courierId, _courierId);
-
+                var data = await s_bl.Order.GetOpenOrdersForCourier(_courierId, _courierId);
                 _allOrders = data.ToList();
 
                 // Apply the currently selected sorting logic to the new data
@@ -119,6 +154,10 @@ namespace PL.Screens_for_couriers
             catch (Exception ex)
             {
                 // Silent catch or simple logging to ensure the UI remains responsive during network/logic hiccups
+            }
+            finally
+            {
+                Mouse.OverrideCursor = null;
             }
         }
 
@@ -155,14 +194,14 @@ namespace PL.Screens_for_couriers
         /// </summary>
         private void btnRefresh_Click(object sender, RoutedEventArgs e)
         {
-            RefreshList();
+            OrderSelectionObserver();
         }
 
         /// <summary>
         /// Logic for picking/collecting an order from the list.
         /// Includes a confirmation dialog and error handling for race conditions.
         /// </summary>
-        private void btnCollect_Click(object sender, RoutedEventArgs e)
+        private async void btnCollect_Click(object sender, RoutedEventArgs e)
         {
             // Extract the order object from the button's DataContext (the specific row clicked)
             var button = sender as Button;
@@ -183,7 +222,7 @@ namespace PL.Screens_for_couriers
                 {
                     // Call the BL to assign the order to this courier.
                     // This changes the order status from 'Open' to 'InProgress'.
-                    s_bl.Order.AssignOrderToCourier(_courierId, _courierId, order.OrderId);
+                    await s_bl.Order.AssignOrderToCourier(_courierId, _courierId, order.OrderId);
 
                     MessageBox.Show("Order assigned successfully!", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
 
@@ -197,7 +236,7 @@ namespace PL.Screens_for_couriers
                     MessageBox.Show($"Failed to collect order: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
 
                     // Refresh the list to remove the unavailable order
-                    RefreshList();
+                    await RefreshList();
                 }
             }
         }

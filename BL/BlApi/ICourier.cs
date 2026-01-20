@@ -22,7 +22,7 @@ public interface ICourier : IObservable
     //   requesterId - ID of the user requesting the details
     //   courierId - ID of the courier
     // Returns: BO.Courier object with all courier details
-    BO.Courier GetCourier(int requesterId, int courierId);
+    Task<BO.Courier> GetCourier(int requesterId, int courierId);
 
     // Update an existing courier
     // Parameters:

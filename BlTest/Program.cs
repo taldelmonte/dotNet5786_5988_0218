@@ -10,7 +10,6 @@ namespace BlTest
 {
     internal class Program
     {
-        // גישה לשכבת ה-BL
         static readonly IBl s_bl = BlApi.Factory.Get();
         static void Main(string[] args)
         {
@@ -155,7 +154,6 @@ namespace BlTest
                             {
                                 try
                                 {
-                                    // שולחים את ה-ID שהמשתמש הזין
                                     s_bl.Courier.AddCourier(inputId, cToAdd);
                                     Console.WriteLine("Courier added successfully!");
                                 }
@@ -171,29 +169,23 @@ namespace BlTest
                             break;
 
                         case "2":
-                            // 1. קודם נשאל איזה שליח רוצים לראות
                             Console.WriteLine("Enter Courier ID to view:");
                             int idToGet;
 
-                            // בדיקה שהקלט תקין עבור השליח המבוקש
                             if (int.TryParse(Console.ReadLine(), out idToGet))
                             {
-                                // 2. עכשיו נשאל מי מבקש את המידע (בשביל האימות ב-BL)
                                 Console.WriteLine("Enter your ID (for authorization):");
                                 int requesterId;
 
-                                // בדיקה שהקלט תקין עבור המזהה של המשתמש
                                 if (int.TryParse(Console.ReadLine(), out requesterId))
                                 {
                                     try
                                     {
-                                        // שולחים ל-BL: מי המבקש (requesterId) ומי השליח המבוקש (idToGet)
                                         var c = s_bl.Courier.GetCourier(requesterId, idToGet);
                                         PrintObject(c);
                                     }
                                     catch (Exception ex)
                                     {
-                                        // ה-BL יזרוק שגיאה אם ה-requesterId הוא לא המנהל וגם לא השליח עצמו
                                         Console.WriteLine($"Error: {ex.Message}");
                                     }
                                 }
@@ -215,8 +207,6 @@ namespace BlTest
                             {
                                 try
                                 {
-                                    // אנחנו שולחים את ה-ID שהוקלד.
-                                    // הפרמטרים null, null הם כי ב-BL הפונקציה מצפה גם לסינון ומיון (אופציונליים)
                                     var list = s_bl.Courier.GetCouriers(listRequesterId);
 
                                     Console.WriteLine($"Found {list.Count()} couriers:");
@@ -227,7 +217,6 @@ namespace BlTest
                                 }
                                 catch (Exception ex)
                                 {
-                                    // כאן תיתפס השגיאה אם ה-ID אינו של מנהל
                                     Console.WriteLine($"Error: {ex.Message}");
                                 }
                             }
@@ -250,7 +239,6 @@ namespace BlTest
                             cToUpd.MaxDistance = ReadDouble("New Max Distance: ");
                             cToUpd.DeliveryType = ReadEnum<DeliveryType>("New Delivery Type: ");
 
-                            // תיקון: שואלים את המשתמש
                             Console.Write("Is Active? (y/n): ");
                             cToUpd.IsActive = (Console.ReadLine() == "y");
 
@@ -261,7 +249,6 @@ namespace BlTest
                             {
                                 try
                                 {
-                                    // שולחים את ה-ID שהמשתמש הזין
                                     s_bl.Courier.UpdateCourier(updtRequesterId, cToUpd);
                                     Console.WriteLine("Courier updated successfully!");
                                 }
@@ -280,10 +267,8 @@ namespace BlTest
                             Console.WriteLine("Enter Courier ID to delete:");
                             int courierIdToDelete;
 
-                            // התיקון: הוספתי את הקליטה של ה-ID שרוצים למחוק
                             if (int.TryParse(Console.ReadLine(), out courierIdToDelete))
                             {
-                                // רק אם הקליטה הראשונה הצליחה, ממשיכים לבקש אישור מנהל
                                 Console.WriteLine("Enter your ID:");
                                 int DeleteRequesterId;
 
@@ -291,7 +276,6 @@ namespace BlTest
                                 {
                                     try
                                     {
-                                        // עכשיו שני המשתנים מלאים בערכים ואפשר לשלוח אותם
                                         s_bl.Courier.DeleteCourier(DeleteRequesterId, courierIdToDelete);
                                         Console.WriteLine("Courier deleted successfully!");
                                     }
@@ -357,20 +341,14 @@ namespace BlTest
                     switch (choice)
                     {
                         case "1": // AddOrder
-                                  // יצירת אובייקט חדש (ה-ID הוא 0 אוטומטית, לא צריך לגעת בו)
                             BO.Order oToAdd = new BO.Order();
 
                             Console.WriteLine("Enter details for new Order:");
 
-                            // --- קליטת נתוני חובה ---
-                            // שימי לב: השתמשתי ב-Address לפי המחלקה ששלחת
                             oToAdd.Address = ReadString("Address (City, Street): ");
                             oToAdd.CustomerName = ReadString("Customer Name: ");
                             oToAdd.CustomerPhone = ReadString("Customer Phone: ");
 
-                            // --- קליטת נתונים נוספים (היו חסרים לך קודם) ---
-                            // קליטת סוג הזמנה (Enum)
-                            // הערה: ודאי שיש לך פונקציית עזר ReadEnum, או שתשתמשי ב-TryParse פשוט
                             Console.WriteLine("Enter Order Type (Standard/Express...):");
                             string typeInput = Console.ReadLine();
                             if (Enum.TryParse(typeof(BO.OrderType), typeInput, out var result))
@@ -379,11 +357,9 @@ namespace BlTest
                             }
                             else
                             {
-                                oToAdd.Type = BO.OrderType.Standard; // ברירת מחדל אם הקלט שגוי
+                                oToAdd.Type = BO.OrderType.Standard; 
                             }
 
-                            // קליטת מספרים (אופציונלי)
-                            // אם אין לך ReadDouble, אפשר להשתמש ב-double.TryParse בדומה ל-int
                             Console.WriteLine("Enter Attributes (Weight/Volume) [Optional]:");
                             double attrVal;
                             if (double.TryParse(Console.ReadLine(), out attrVal))
@@ -391,19 +367,15 @@ namespace BlTest
                                 oToAdd.Attributes = attrVal;
                             }
 
-                            // קליטת טקסט חופשי (אופציונלי)
                             oToAdd.Description = ReadString("Description [Optional]: ");
 
 
-                            // --- שליחה ל-BL ---
-                            // כאן אנחנו מבקשים את ה-ID של המנהל שמבצע את ההוספה
                             Console.WriteLine("Enter Manager ID to authorize adding:");
                             int mgrId;
                             if (int.TryParse(Console.ReadLine(), out mgrId))
                             {
                                 try
                                 {
-                                    // שולחים ל-BL את המזהה של המנהל ואת ההזמנה שיצרנו
                                     s_bl.Order.AddOrder(mgrId, oToAdd);
                                     Console.WriteLine("[V] Order Added Successfully.");
                                 }
@@ -420,10 +392,8 @@ namespace BlTest
                             break;
 
                         case "2": // GetOrder
-                                  // 1. קולטים את מספר ההזמנה שרוצים לראות
                             int oId = ReadInt("Enter Order ID: ");
 
-                            // 2. מבקשים מהמשתמש להזדהות (כדי שה-BL יבדוק הרשאות)
                             Console.WriteLine("Enter your ID (for permission check):");
                             int requesterId;
 
@@ -431,13 +401,11 @@ namespace BlTest
                             {
                                 try
                                 {
-                                    // שולחים: מי המבקש (requesterId) ואיזו הזמנה רוצים (oId)
                                     var o = s_bl.Order.GetOrder(requesterId, oId);
                                     PrintObject(o);
                                 }
                                 catch (Exception ex)
                                 {
-                                    // תופס שגיאות כמו "הזמנה לא קיימת" או "אין לך הרשאה"
                                     Console.WriteLine($"Error: {ex.Message}");
                                 }
                             }
@@ -449,21 +417,17 @@ namespace BlTest
 
                         case "3": // GetOrders
                             Console.WriteLine("Enter Admin ID to view list:");
-                            int listRequesterId; // שם ייחודי למשתנה
+                            int listRequesterId; 
 
                             if (int.TryParse(Console.ReadLine(), out listRequesterId))
                             {
                                 try
                                 {
-                                    // שולחים את ה-ID, ושלושה null-ים עבור פרמטרים אופציונליים של סינון ומיון
-                                    // שימי לב: השתמשתי בשם GetOrdersList לפי מה ששלחת ב-BL.
-                                    // אם בממשק (IOrder) זה נקרא GetOrders, תשני את השם בהתאם.
                                     var oList = s_bl.Order.GetOrders(listRequesterId, null, null, null);
 
                                     Console.WriteLine($"Total Orders: {oList.Count()}");
                                     foreach (var item in oList)
                                     {
-                                        // שימי לב שב-OrderInList המאפיין הוא OrderId ולא Id
                                         Console.WriteLine($"ID: {item.OrderId} | Status: {item.Status} | {item.OrderType}");
                                     }
                                 }
@@ -481,7 +445,6 @@ namespace BlTest
                         case "4": // UpdateOrder
                             Console.WriteLine("Enter Order ID to update:");
 
-                            // תיקון 1: יצירת האובייקט עם ה-ID בתוך האתחול (בגלל ה-init)
                             BO.Order oUpd = new BO.Order
                             {
                                 Id = ReadInt("ID: ")
@@ -490,21 +453,16 @@ namespace BlTest
                             Console.WriteLine("Enter new details:");
                             oUpd.CustomerName = ReadString("Name: ");
 
-                            // תיקון 2: השם הנכון הוא Address ולא CustomerAddress
                             oUpd.Address = ReadString("Address: ");
-
-                            // תיקון 3: מחקתי את CustomerEmail כי הוא לא קיים ב-BO.Order
 
                             oUpd.CustomerPhone = ReadString("Phone: ");
 
-                            // קליטת סוג הזמנה (אם יש לך ReadEnum - תשתמשי בו, אחרת כך:)
                             Console.WriteLine("Enter Order Type (Standard/Express...):");
                             if (Enum.TryParse(typeof(BO.OrderType), Console.ReadLine(), out var typeResult))
                             {
                                 oUpd.Type = (BO.OrderType)typeResult;
                             }
 
-                            // קליטת מאפיינים
                             double attrValUpdate;
                             Console.Write("Attributes (Weight/Vol): ");
                             if (double.TryParse(Console.ReadLine(), out attrValUpdate))
@@ -512,7 +470,6 @@ namespace BlTest
                                 oUpd.Attributes = attrValUpdate;
                             }
 
-                            // תיקון 4: החלפת ADMIN_ID בבקשת מזהה מהמשתמש
                             Console.WriteLine("Enter Manager ID to authorize update:");
                             int updRequesterId;
                             if (int.TryParse(Console.ReadLine(), out updRequesterId))
@@ -536,7 +493,6 @@ namespace BlTest
                         case "5": // DeleteOrder
                             int delId = ReadInt("Order ID to Delete: ");
 
-                            // בקשת זיהוי מנהל
                             Console.WriteLine("Enter Manager ID to authorize deletion:");
                             int delRequesterId;
 
@@ -544,7 +500,6 @@ namespace BlTest
                             {
                                 try
                                 {
-                                    // שליחת המזהה של המבקש + המזהה של ההזמנה למחיקה
                                     s_bl.Order.DeleteOrder(delRequesterId, delId);
                                     Console.WriteLine("[V] Order Deleted.");
                                 }
@@ -560,11 +515,9 @@ namespace BlTest
                             break;
 
                         case "6": // AssignOrderToCourier
-                                  // קליטת הנתונים לפעולה
                             int courierIdToAssign = ReadInt("Enter Courier ID: ");
                             int orderIdToAssign = ReadInt("Enter Order ID: ");
 
-                            // בקשת זיהוי מנהל
                             Console.WriteLine("Enter Manager ID to authorize assignment:");
                             int assignRequesterId;
 
@@ -572,8 +525,6 @@ namespace BlTest
                             {
                                 try
                                 {
-                                    // סדר הפרמטרים: מזהה המנהל, מזהה השליח, מזהה ההזמנה
-                                    // (לפי מה שמופיע בתמונה ששלחת)
                                     s_bl.Order.AssignOrderToCourier(assignRequesterId, courierIdToAssign, orderIdToAssign);
                                     Console.WriteLine("[V] Order Assigned Successfully.");
                                 }
@@ -602,7 +553,6 @@ namespace BlTest
                             {
                                 var status = s_bl.Order.GetOrderStatus(statId);
 
-                                // הדפסת הסטטוס
                                 Console.WriteLine($"Order Status: {status}");
                             }
                             catch (Exception ex)
@@ -612,10 +562,8 @@ namespace BlTest
                             break;
 
                         case "9": // GetOpenOrdersForCourier
-                                  // 1. קלט: עבור איזה שליח מחפשים הזמנות פתוחות?
                             int cForOpen = ReadInt("Courier ID to find orders for: ");
 
-                            // 2. קלט: מי מבקש את המידע? (לצורך אימות הרשאה)
                             Console.WriteLine("Enter your ID (for permission check):");
                             int openOrderRequesterId;
 
@@ -623,18 +571,12 @@ namespace BlTest
                             {
                                 try
                                 {
-                                    // שולחים 4 פרמטרים:
-                                    // 1. המזהה של המבקש
-                                    // 2. המזהה של השליח
-                                    // 3+4. null עבור סינון ומיון (אופציונליים)
                                     var openOrders = s_bl.Order.GetOpenOrdersForCourier(openOrderRequesterId, cForOpen, null, null);
 
                                     Console.WriteLine($"Found {openOrders.Count()} orders suitable for courier {cForOpen}:");
 
                                     foreach (var item in openOrders)
                                     {
-                                        // שימי לב: תוודאי שבמחלקה OpenOrderInList יש מאפיין בשם Address.
-                                        // אם השם שונה (למשל CustomerAddress), תשני כאן בהתאם.
                                         Console.WriteLine($" - Order {item.OrderId} at {item.Address}");
                                     }
                                 }
@@ -652,7 +594,6 @@ namespace BlTest
                         case "10": // CancelOrder
                             int cancelId = ReadInt("Order ID to Cancel: ");
 
-                            // בקשת זיהוי מנהל לביצוע הביטול
                             Console.WriteLine("Enter Manager ID to authorize cancellation:");
                             int cancelRequesterId;
 
@@ -675,7 +616,6 @@ namespace BlTest
                             break;
 
                         case "11": // GetOrdersSummary
-                                   // בקשת זיהוי מנהל לצפייה בדו"ח
                             Console.WriteLine("Enter Admin ID to view summary:");
                             int summaryRequesterId;
 
@@ -684,10 +624,8 @@ namespace BlTest
                                 try
                                 {
                                     Console.WriteLine("Fetching Orders Summary Matrix...");
-                                    // שליחת ה-ID שהוקלד
                                     int[,] summary = s_bl.Order.GetOrdersSummary(summaryRequesterId);
 
-                                    // הדפסת המטריצה
                                     Console.WriteLine("\nSummary Table:");
                                     int rows = summary.GetLength(0);
                                     int cols = summary.GetLength(1);
@@ -716,7 +654,6 @@ namespace BlTest
                         case "12": // GetClosedDeliveries
                             int cClosed = ReadInt("Courier ID: ");
 
-                            // בקשת זיהוי (מנהל או השליח עצמו)
                             Console.WriteLine("Enter your ID (for permission check):");
                             int closedRequesterId;
 
@@ -724,14 +661,11 @@ namespace BlTest
                             {
                                 try
                                 {
-                                    // הפרמטרים: המזהה של המבקש, המזהה של השליח שרוצים לראות, ושני null לסינון/מיון
                                     var closedDeliveries = s_bl.Order.GetClosedDeliveries(closedRequesterId, cClosed, null, null);
 
                                     Console.WriteLine($"Closed Deliveries for Courier {cClosed}:");
                                     foreach (var d in closedDeliveries)
                                     {
-                                        // שימי לב: השתמשתי בשמות המאפיינים כפי שהם בדרך כלל ב-BO (כמו DeliveryId)
-                                        // אם השמות אצלך שונים (למשל Id), תשני בהתאם
                                         Console.WriteLine($" - DelID: {d.DeliveryId}, Order: {d.OrderId}, Status: {d.DeliveryEndType}");
                                     }
                                 }
@@ -762,7 +696,6 @@ namespace BlTest
             do
             {
                 Console.Write(msg);
-                // מנסים לקלוט. אם הצליח - יוצאים מהלולאה ומחזירים את המספר.
             } while (!int.TryParse(Console.ReadLine(), out result));
 
             return result;

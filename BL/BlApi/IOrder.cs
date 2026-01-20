@@ -34,7 +34,7 @@ public interface IOrder : IObservable
     // Update an existing order
     // Parameters: requesterId - ID of the user requesting the update
     //             order - BO.Order object with updated data
-    void UpdateOrder(int requesterId, BO.Order order);
+    Task UpdateOrder(int requesterId, BO.Order order);
 
     // Cancel an order
     // Parameters: requesterId - ID of the user requesting the cancellation
@@ -45,7 +45,7 @@ public interface IOrder : IObservable
     void DeleteOrder(int requesterId, int orderId);
 
     // Add a new order
-    void AddOrder(int requesterId, BO.Order newOrder);
+    Task AddOrder(int requesterId, BO.Order newOrder);
 
     // Complete delivery of an order
     // Parameters: requesterId - ID of the user requesting
@@ -58,7 +58,7 @@ public interface IOrder : IObservable
     // Parameters: requesterId - ID of the user requesting
     //             courierId - ID of the courier
     //             orderId - ID of the order
-    void AssignOrderToCourier(int requesterId, int courierId, int orderId);
+    Task AssignOrderToCourier(int requesterId, int courierId, int orderId);
 
     // Get closed deliveries handled by a courier
     // Parameters: requesterId - ID of the user requesting
@@ -76,7 +76,7 @@ public interface IOrder : IObservable
     //             filterField - nullable enum to select filter property
     //             sortField - nullable enum to select sort property
     // Returns: IEnumerable of BO.OpenOrderInList
-    IEnumerable<BO.OpenOrderInList> GetOpenOrdersForCourier(int requesterId, int courierId,
+    Task<IEnumerable<BO.OpenOrderInList>> GetOpenOrdersForCourier(int requesterId, int courierId,
                                                             BO.OrderType? filterField = null,
                                                            BO.OpenOrderInListSortBy? sortField = null);
 

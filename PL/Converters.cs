@@ -129,24 +129,18 @@ namespace PL
         }
     }
 
-    /// <summary>
-    /// ממיר שמקבל TimeSpan ומציג אותו בצורה ידידותית.
-    /// אם הזמן עבר (שלילי), מוצגת הודעה "Time's Up!".
-    /// </summary>
+    
     public class TimeSpanToFriendlyTextConverter : IValueConverter
     {
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
             if (value is TimeSpan ts)
             {
-                // אם הזמן שלילי (כלומר עבר הזמן)
                 if (ts.TotalSeconds < 0)
                 {
                     return "⚠️ Time's Up!";
                 }
 
-                // אם הזמן חיובי, מציגים בפורמט ימים.שעות:דקות:שניות
-                // ה- \. משמש להפרדה כדי שזה ייראה יפה
                 return ts.ToString(@"d\.hh\:mm\:ss");
             }
             return "";
@@ -155,6 +149,27 @@ namespace PL
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
         {
             throw new NotImplementedException();
+        }
+    }
+  
+    public class NotBooleanConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            if (value is bool boolValue)
+            {
+                return !boolValue;
+            }
+            return false;
+        }
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            if (value is bool boolValue)
+            {
+                return !boolValue;
+            }
+            return false;
         }
     }
 }

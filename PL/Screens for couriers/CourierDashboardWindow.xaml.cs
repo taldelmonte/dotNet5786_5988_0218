@@ -12,6 +12,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
+using PL.Helpers;
 
 namespace PL.Screens_for_couriers
 {
@@ -24,11 +25,13 @@ namespace PL.Screens_for_couriers
     {
         // Access to the Business Logic Layer (BL)
         static readonly BlApi.IBl s_bl = BlApi.Factory.Get();
-
         
         private int _courierId;
         private double? _maxCompanyDistance;
-        private readonly Action _observerAction;
+       // private readonly Action _observerAction;
+
+        // Stage 7: Mutex for synchronizing UI updates
+        private readonly ObserverMutex _dashboardMutex = new();
 
         #region Dependency Properties (WPF Data Binding)
 
@@ -90,9 +93,40 @@ namespace PL.Screens_for_couriers
             InitializeComponent();
             _courierId = courierId;
             _maxCompanyDistance = s_bl.Admin.GetConfig().MaxRange;
-            _observerAction = () => Dispatcher.Invoke(RefreshData);
+
             this.Loaded += Window_Loaded;
             this.Closing += Window_Closing;
+        }
+
+        /// <summary>
+        /// Observer callback method triggered by the BL.
+        /// Stage 7: Implements thread-safe UI updates using ObserverMutex.
+        /// </summary>
+        private void DashboardObserver()
+        {
+            // Check if update is in progress
+            if (_dashboardMutex.CheckAndSetLoadInProgressOrRestartRequired())
+                return;
+
+            // Execute on UI Thread
+            Dispatcher.BeginInvoke(async () =>
+            {
+                try
+                {
+                    // RefreshData is now a Task, so we can await it
+                    await RefreshData();
+                }
+                catch
+                {
+                    // Swallow errors
+                }
+
+                // Check for restart
+                if (await _dashboardMutex.UnsetLoadInProgressAndCheckRestartRequested())
+                {
+                    DashboardObserver();
+                }
+            });
         }
 
         /// <summary>
@@ -104,11 +138,12 @@ namespace PL.Screens_for_couriers
             // Whenever the BL notifies a change for this courier, the UI will refresh automatically.
             try
             {
-                s_bl.Courier.AddObserver(_courierId, _observerAction);
+                s_bl.Courier.AddObserver(_courierId, DashboardObserver);
             }
             catch { }
-
-            RefreshData();
+           
+            // Initial Load (Fire and forget, but handled safely)
+            _ = RefreshData();
         }
 
         /// <summary>
@@ -118,7 +153,7 @@ namespace PL.Screens_for_couriers
         {
             try
             {
-                s_bl.Courier.RemoveObserver(_courierId, _observerAction);
+                s_bl.Courier.RemoveObserver(_courierId, DashboardObserver);
             }
             catch { }
         }
@@ -126,12 +161,12 @@ namespace PL.Screens_for_couriers
         /// <summary>
         /// Refreshes the window data by fetching fresh objects from the Business Logic Layer.
         /// </summary>
-        private void RefreshData()
+        private async Task RefreshData()
         {
             try
             {
                 // Re-load courier data from the database.
-                CurrentCourier = s_bl.Courier.GetCourier(_courierId, _courierId);
+                CurrentCourier = await s_bl.Courier.GetCourier(_courierId, _courierId);
 
                 // Manual sync for PasswordBox: Since PasswordBox doesn't support two-way binding, 
                 // we manually update it when the underlying model changes.
@@ -161,7 +196,7 @@ namespace PL.Screens_for_couriers
         /// <summary>
         /// Validates business rules and updates the courier's profile in the database.
         /// </summary>
-        private void btnUpdateCourier_Click(object sender, RoutedEventArgs e)
+        private async void btnUpdateCourier_Click(object sender, RoutedEventArgs e)
         {
             try
             {
@@ -173,12 +208,12 @@ namespace PL.Screens_for_couriers
                 }
 
                 // Business Rule 2: Prevent changing vehicle type while a delivery is in progress.
-                var oldData = s_bl.Courier.GetCourier(_courierId, _courierId);
+                var oldData = await s_bl.Courier.GetCourier(_courierId, _courierId);
 
                 if (IsOrderActive && oldData.DeliveryType != CurrentCourier.DeliveryType)
                 {
                     MessageBox.Show("Cannot change vehicle type while a delivery is in progress!", "Action Denied", MessageBoxButton.OK, MessageBoxImage.Warning);
-                    RefreshData(); // Restore original value
+                    await RefreshData(); // Restore original value
                     return;
                 }
 
@@ -187,12 +222,12 @@ namespace PL.Screens_for_couriers
 
                 MessageBox.Show("Details updated successfully!", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
                 
-                RefreshData();
+                await RefreshData();
             }
             catch (Exception ex)
             {
                 MessageBox.Show($"Update failed: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
-                RefreshData();
+                await RefreshData();
             }
         }
 
@@ -207,16 +242,15 @@ namespace PL.Screens_for_couriers
                 return;
             }
 
-            new OrderSelectionWindow(_courierId).ShowDialog();
-
-            // Refresh dashboard after the selection window closes
-            RefreshData();
+            var orderWindow = new OrderSelectionWindow(_courierId);
+            orderWindow.Closed += async (s, args) => await RefreshData();
+            orderWindow.Show();
         }
 
         /// <summary>
         /// Reports the completion of the current delivery assignment.
         /// </summary>
-        private void btnFinishDelivery_Click(object sender, RoutedEventArgs e)
+        private async void btnFinishDelivery_Click(object sender, RoutedEventArgs e)
         {
             if (SelectedDeliveryEndType == null)
             {
@@ -240,7 +274,7 @@ namespace PL.Screens_for_couriers
 
                 MessageBox.Show($"Delivery marked as {endType}.", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
 
-                RefreshData();
+                await RefreshData();
                 SelectedDeliveryEndType = null;
             }
             catch (Exception ex)

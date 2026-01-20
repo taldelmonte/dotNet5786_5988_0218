@@ -1,14 +1,9 @@
-﻿using System.Text;
+﻿using PL.Helpers;
+using System.Text;
+using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
 using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
-using System.Text.RegularExpressions;
 
 namespace PL
 {
@@ -23,8 +18,13 @@ namespace PL
         // Variable to hold the open Courier Window instance (Singleton logic)
         private Courier.CourierListWindow? _courierWindow = null;
 
-         //Placeholder for Order Window 
-         private Order.OrderListWindow? _orderWindow = null;
+        //Placeholder for Order Window 
+        private Order.OrderListWindow? _orderWindow = null;
+
+        // Stage 7: Separate mutexes for different update channels
+        private readonly ObserverMutex _clockMutex = new();
+        private readonly ObserverMutex _dashboardMutex = new();
+        private readonly ObserverMutex _configMutex = new();
 
         /// <summary>
         /// Constructor: Initializes the window and subscribes to lifecycle events
@@ -183,6 +183,17 @@ namespace PL
         public int OrdersLate { get { return (int)GetValue(OrdersLateProperty); } set { SetValue(OrdersLateProperty, value); } }
         public static readonly DependencyProperty OrdersLateProperty = DependencyProperty.Register("OrdersLate", typeof(int), typeof(MainWindow));
 
+        // --- Simulator State ---
+        public bool IsSimulatorRunning { get { return (bool)GetValue(IsSimulatorRunningProperty); } set { SetValue(IsSimulatorRunningProperty, value); } }
+        public static readonly DependencyProperty IsSimulatorRunningProperty = DependencyProperty.Register("IsSimulatorRunning", typeof(bool), typeof(MainWindow));
+
+        public int Interval
+        {
+            get { return (int)GetValue(IntervalProperty); }
+            set { SetValue(IntervalProperty, value); }
+        }
+        public static readonly DependencyProperty IntervalProperty =
+            DependencyProperty.Register("Interval", typeof(int), typeof(MainWindow), new PropertyMetadata(1));
         #endregion
 
         /// <summary>
@@ -227,16 +238,14 @@ namespace PL
                 }
                 else
                 {
-                    e.CancelCommand(); 
+                    e.CancelCommand();
                 }
             }
             catch
             {
-                e.CancelCommand(); 
+                e.CancelCommand();
             }
         }
-
-       
 
         #region Event Handlers (UI Actions)
 
@@ -262,9 +271,9 @@ namespace PL
         /// Saves the system configuration from UI fields to the Business Logic layer.
         /// Includes validation and a "Smart Undo" mechanism for invalid inputs.
         /// </summary>
-        private void btnSaveConfig_Click(object sender, RoutedEventArgs e)
+        private async void btnSaveConfig_Click(object sender, RoutedEventArgs e)
         {
-            // 1. Check for visual validation errors (Red borders) and mandatory fields        
+            // Check for visual validation errors (Red borders) and mandatory fields        
             bool hasVisualErrors = !IsPageValid(this);
             bool isPasswordEmpty = string.IsNullOrWhiteSpace(pbAdminPass.Password);
 
@@ -287,7 +296,7 @@ namespace PL
 
                 MessageBox.Show(sb.ToString(), "Validation Error", MessageBoxButton.OK, MessageBoxImage.Warning);
 
-                // 2. Clear current bindings to force a clean refresh from the DB
+                // Clear current bindings to force a clean refresh from the DB
                 ClearValue(ConfigMaxRangeProperty);
                 ClearValue(ConfigMaxTimeProperty);
                 ClearValue(ConfigRiskRangeProperty);
@@ -299,12 +308,12 @@ namespace PL
                 ClearValue(ConfigSpeedBicycleProperty);
                 ClearValue(ConfigSpeedWalkingProperty);
 
-                // 3. Restore data from the database
+                // Restore data from the database
                 configObserver();
 
-                return; 
+                return;
             }
-                try
+            try
             {
                 // Fetch the current config to preserve internal metadata (like coordinates)
                 BO.Config currentConfig = s_bl.Admin.GetConfig();
@@ -319,9 +328,9 @@ namespace PL
                 }
 
 
-                // 3. Update Configuration Object from UI Fields
+                // Update Configuration Object from UI Fields
                 // Map UI properties to the logical Config object
-                
+
                 currentConfig.FullAddress = ConfigAddress;
                 currentConfig.MaxRange = ConfigMaxRange;
 
@@ -339,13 +348,13 @@ namespace PL
                 // Admin ID
                 currentConfig.AdminID = ConfigAdminId;
 
-                // 4. Save changes to Business Logic
+                // Save changes to Business Logic
                 // The BL will automatically recalculate coordinates if the address changed.
-                s_bl.Admin.SetConfig(currentConfig);
+                await s_bl.Admin.SetConfig(currentConfig);
 
                 MessageBox.Show("Configuration updated successfully!", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
 
-                // 5. Refresh the UI to ensure synchronization
+                // Refresh the UI to ensure synchronization
                 configObserver();// Sync UI with the final processed object
             }
             catch (Exception ex)
@@ -378,7 +387,6 @@ namespace PL
                 filterField = BO.OrderInListSortBy.Status;
                 filterValue = status;
             }
-            // 4. ניסיון להמיר ל-ScheduleStatus (עבור: Late, OnTime, InRisk)
             else if (Enum.TryParse(tag, out BO.ScheduleStatus schedule))
             {
                 filterField = BO.OrderInListSortBy.ScheduleStatus;
@@ -398,12 +406,23 @@ namespace PL
         #region Observers (Automatic Real-Time Updates)
         /// <summary>
         /// Updates the clock property when time changes.
+        /// Using Mutex to handle rapid updates from Simulator.
         /// </summary>
         private void clockObserver()
         {
-            Dispatcher.Invoke(() =>
+            if (_clockMutex.CheckAndSetLoadInProgressOrRestartRequired())
+                return;
+
+            Dispatcher.BeginInvoke(async () =>
             {
-                CurrentTime = s_bl.Admin.GetClock();
+                try
+                {
+                    CurrentTime = s_bl.Admin.GetClock();
+                }
+                catch { }
+
+                if (await _clockMutex.UnsetLoadInProgressAndCheckRestartRequested())
+                    clockObserver();
             });
         }
 
@@ -412,23 +431,31 @@ namespace PL
         /// </summary>
         private void dashboardObserver()
         {
-            Dispatcher.Invoke(() =>
+            if (_dashboardMutex.CheckAndSetLoadInProgressOrRestartRequired())
+                return;
+
+            Dispatcher.BeginInvoke(async () =>
             {
-                // Fetch all orders
-                var allOrders = s_bl.Order.GetOrders(s_bl.Admin.GetConfig().AdminID);
+                try
+                {
+                    // Fetch all orders - Consider if you can optimize this later
+                    var allOrders = s_bl.Order.GetOrders(s_bl.Admin.GetConfig().AdminID);
 
-                // Count orders by status and ScheduleStatus
-                OrdersOpen = allOrders.Count(o => o.Status == BO.OrderStatus.Open);
-                OrdersInProgress = allOrders.Count(o => o.Status == BO.OrderStatus.InProgress);
-                OrdersDelivered = allOrders.Count(o => o.Status == BO.OrderStatus.Delivered);
-                OrdersRefused = allOrders.Count(o => o.Status == BO.OrderStatus.Refused);
-                OrdersCancelled = allOrders.Count(o => o.Status == BO.OrderStatus.Cancelled);
+                    // Count orders by status and ScheduleStatus
+                    OrdersOpen = allOrders.Count(o => o.Status == BO.OrderStatus.Open);
+                    OrdersInProgress = allOrders.Count(o => o.Status == BO.OrderStatus.InProgress);
+                    OrdersDelivered = allOrders.Count(o => o.Status == BO.OrderStatus.Delivered);
+                    OrdersRefused = allOrders.Count(o => o.Status == BO.OrderStatus.Refused);
+                    OrdersCancelled = allOrders.Count(o => o.Status == BO.OrderStatus.Cancelled);
 
-                OrdersOnTime = allOrders.Count(o => o.ScheduleStatus == BO.ScheduleStatus.OnTime);
-                OrdersInRisk = allOrders.Count(o => o.ScheduleStatus == BO.ScheduleStatus.InRisk);
-                OrdersLate = allOrders.Count(o => o.ScheduleStatus == BO.ScheduleStatus.Late);
+                    OrdersOnTime = allOrders.Count(o => o.ScheduleStatus == BO.ScheduleStatus.OnTime);
+                    OrdersInRisk = allOrders.Count(o => o.ScheduleStatus == BO.ScheduleStatus.InRisk);
+                    OrdersLate = allOrders.Count(o => o.ScheduleStatus == BO.ScheduleStatus.Late);
+                }
+                catch { }
 
-
+                if (await _dashboardMutex.UnsetLoadInProgressAndCheckRestartRequested())
+                    dashboardObserver();
             });
         }
 
@@ -455,27 +482,33 @@ namespace PL
         /// </summary>
         private void configObserver()
         {
-            Dispatcher.Invoke(() =>
+            if (_configMutex.CheckAndSetLoadInProgressOrRestartRequired())
+                return;
+
+            Dispatcher.BeginInvoke(async () =>
             {
-                var config = s_bl.Admin.GetConfig();
-                if (config != null)
+                try
                 {
-                    if (config.MaxRange != null) ConfigMaxRange = (double)config.MaxRange;
-                    ConfigMaxTime = config.MaxDeliveryTime;
-                    ConfigRiskRange = config.RiskRange;
-                    ConfigInactivity = config.InactivityRange;
-                    ConfigAdminId = config.AdminID;
-                    ConfigAddress = config.FullAddress ?? "";
-                    ConfigSpeedCar = (double)config.AverageSpeedCar;
-                    ConfigSpeedMotorcycle = (double)config.AverageSpeedMotorcycle;
-                    ConfigSpeedBicycle = (double)config.AverageSpeedBicycle;
-                    ConfigSpeedWalking = (double)config.AverageSpeedWalking;
-                    //pbAdminPass.Password = "";
-                    pbAdminPass.Password = config.AdminPassword;
-
-
-
+                    var config = s_bl.Admin.GetConfig();
+                    if (config != null)
+                    {
+                        if (config.MaxRange != null) ConfigMaxRange = (double)config.MaxRange;
+                        ConfigMaxTime = config.MaxDeliveryTime;
+                        ConfigRiskRange = config.RiskRange;
+                        ConfigInactivity = config.InactivityRange;
+                        ConfigAdminId = config.AdminID;
+                        ConfigAddress = config.FullAddress ?? "";
+                        ConfigSpeedCar = (double)config.AverageSpeedCar;
+                        ConfigSpeedMotorcycle = (double)config.AverageSpeedMotorcycle;
+                        ConfigSpeedBicycle = (double)config.AverageSpeedBicycle;
+                        ConfigSpeedWalking = (double)config.AverageSpeedWalking;
+                        pbAdminPass.Password = config.AdminPassword;
+                    }
                 }
+                catch { }
+
+                if (await _configMutex.UnsetLoadInProgressAndCheckRestartRequested())
+                    configObserver();
             });
         }
 
@@ -510,6 +543,13 @@ namespace PL
             s_bl.Admin.RemoveClockObserver(clockObserver);
             s_bl.Admin.RemoveConfigObserver(configObserver);
             s_bl.Order.RemoveObserver(dashboardObserver);
+
+            // Stop Simulator if running
+            try
+            {
+                s_bl.Admin.StopSimulator();
+            }
+            catch { }
 
             // Close all other child windows
             CloseOtherWindows();
@@ -555,7 +595,6 @@ namespace PL
                 if (_orderWindow.WindowState == WindowState.Minimized)
                     _orderWindow.WindowState = WindowState.Normal;
             }
-
         }
 
         #endregion
@@ -618,11 +657,48 @@ namespace PL
                 }
                 finally { Mouse.OverrideCursor = null; }
             }
+        }
+        #endregion
+        #region Simulator (Stage 7)
 
+        /// <summary>
+        /// Toggles the simulator state (Start/Stop) based on the current flag.
+        /// </summary>
+        private void btnToggleSimulator_Click(object sender, RoutedEventArgs e)
+        {
+            if (IsSimulatorRunning)
+            {
+                try
+                {
+                    s_bl.Admin.StopSimulator();
+                    IsSimulatorRunning = false;
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Error stopping simulator: " + ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
+            else
+            {
+                if (Interval <= 0)
+                {
+                    MessageBox.Show("Please enter a positive speed value.", "Invalid Speed", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
+                try
+                {
+                    s_bl.Admin.StartSimulator(Interval);
+                    IsSimulatorRunning = true;
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Error starting simulator: " + ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
         }
 
         #endregion
-
     }
-
 }
+

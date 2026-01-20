@@ -24,6 +24,7 @@ namespace Helpers
             var values = props.Select(p => $"{p.Name}={p.GetValue(t)}");
             return string.Join(", ", values);
         }
+
         // Checks if the provided password is strong enough
         internal static void TestStrongPassword(string password)
         {
@@ -59,8 +60,6 @@ namespace Helpers
                 return builder.ToString();
             }
         }
-
-
     }
 }
 

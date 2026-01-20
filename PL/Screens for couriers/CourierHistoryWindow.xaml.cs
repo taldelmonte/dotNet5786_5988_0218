@@ -11,6 +11,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
+using PL.Helpers;
 
 namespace PL.Screens_for_couriers
 {
@@ -29,11 +30,11 @@ namespace PL.Screens_for_couriers
         // without constant database requests.
         private List<BO.ClosedDeliveryInList> _allDeliveries = new();
 
-        private readonly Action _observerAction;
-
+        // Stage 7: Mutex for synchronizing UI updates
+        private readonly ObserverMutex _historyMutex = new();
 
         #region Dependency Properties (WPF Data Binding)
-        // 1. The list displayed in the DataGrid
+        // The list displayed in the DataGrid
         public IEnumerable<BO.ClosedDeliveryInList> FilteredDeliveries
         {
             get { return (IEnumerable<BO.ClosedDeliveryInList>)GetValue(FilteredDeliveriesProperty); }
@@ -43,7 +44,7 @@ namespace PL.Screens_for_couriers
             DependencyProperty.Register("FilteredDeliveries", typeof(IEnumerable<BO.ClosedDeliveryInList>), typeof(CourierHistoryWindow));
 
 
-        // 2. Selected Filter (Status) - Replaces ComboBox Name
+        // Selected Filter (Status) - Replaces ComboBox Name
         public BO.DeliveryEndType? SelectedFilterStatus
         {
             get { return (BO.DeliveryEndType?)GetValue(SelectedFilterStatusProperty); }
@@ -54,7 +55,7 @@ namespace PL.Screens_for_couriers
                 new PropertyMetadata(null, OnFilterOrSortChanged)); // Trigger update automatically
 
 
-        // 3. Selected Sort Option - Replaces ComboBox Name
+        // Selected Sort Option - Replaces ComboBox Name
         public int SelectedSortIndex
         {
             get { return (int)GetValue(SelectedSortIndexProperty); }
@@ -74,9 +75,39 @@ namespace PL.Screens_for_couriers
         {
             InitializeComponent();
             _courierId = courierId;
-            _observerAction = () => Dispatcher.Invoke(RefreshList);
+
             this.Loaded += Window_Loaded;
             this.Closing += Window_Closing;
+        }
+
+        /// <summary>
+        /// Observer callback method triggered by the BL.
+        /// Stage 7: Implements thread-safe UI updates using ObserverMutex.
+        /// </summary>
+        private void HistoryObserver()
+        {
+            // Check if update is in progress
+            if (_historyMutex.CheckAndSetLoadInProgressOrRestartRequired())
+                return;
+
+            // Execute on UI Thread
+            Dispatcher.BeginInvoke(async () =>
+            {
+                try
+                {
+                    RefreshList();
+                }
+                catch
+                {
+                    // Swallow errors
+                }
+
+                // Check for restart
+                if (await _historyMutex.UnsetLoadInProgressAndCheckRestartRequested())
+                {
+                    HistoryObserver();
+                }
+            });
         }
 
         /// <summary>
@@ -89,11 +120,12 @@ namespace PL.Screens_for_couriers
             // the history list updates automatically.
             try
             {
-                s_bl.Courier.AddObserver(_courierId, _observerAction);
+                s_bl.Courier.AddObserver(_courierId, HistoryObserver);
             }
             catch { }
 
-            RefreshList();
+            // Initial load
+            HistoryObserver();
         }
 
         /// <summary>
@@ -103,7 +135,7 @@ namespace PL.Screens_for_couriers
         {
             try
             {
-                s_bl.Courier.RemoveObserver(_courierId, _observerAction);
+                s_bl.Courier.RemoveObserver(_courierId, HistoryObserver);
             }
             catch { }
         }
@@ -117,6 +149,8 @@ namespace PL.Screens_for_couriers
             {
                 // Fetch the list of closed deliveries for this specific courier.
                 IEnumerable<BO.ClosedDeliveryInList> data = s_bl.Order.GetClosedDeliveries(_courierId, _courierId);
+
+                // Materialize to list immediately
                 _allDeliveries = data.ToList();
 
                 // Re-apply current UI filters and sorting to the new data.
@@ -139,16 +173,15 @@ namespace PL.Screens_for_couriers
 
             var list = _allDeliveries.AsEnumerable();
 
-            // 1. Filtering Stage
+            // Filtering Stage
             // Filter the history based on the completion outcome (e.g., Successfully Delivered vs. Refused).
             if (SelectedFilterStatus != null)
             {
                 list = list.Where(d => d.DeliveryEndType == SelectedFilterStatus);
             }
 
-            // 2. Sorting Stage
+            // Sorting Stage
             // Sort based on the user's selection in the ComboBox.
-
             switch (SelectedSortIndex)
             {
                 case 0: // Date (Newest First)

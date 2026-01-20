@@ -11,6 +11,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
+using PL.Helpers;
 
 namespace PL.Courier
 {
@@ -26,7 +27,9 @@ namespace PL.Courier
         // The ID of the administrator making the request (retrieved from system configuration)
         private readonly int requesterId = s_bl.Admin.GetConfig().AdminID;// admin ID
 
-        // המאפיין שמחזיק את השורה שנבחרה בטבלה (DataGrid)
+        // Stage 7: Mutex for synchronizing UI updates
+        private readonly ObserverMutex _listMutex = new();
+        
         public BO.CourierInList? SelectedCourier { get; set; }
 
         
@@ -68,7 +71,7 @@ namespace PL.Courier
         // Note: We specified 'typeof(IEnumerable<BO.CourierInList>)' to match the BL return type.
         public static readonly DependencyProperty CourierListProperty =
         DependencyProperty.Register("CourierList", typeof(IEnumerable<BO.CourierInList>), typeof(CourierListWindow), new PropertyMetadata(null));
-        // --- מסנן סוג רכב (Dependency Property) ---
+        // ---  (Dependency Property) ---
         public BO.DeliveryType? SelectedDeliveryType
         {
             get { return (BO.DeliveryType?)GetValue(SelectedDeliveryTypeProperty); }
@@ -77,10 +80,10 @@ namespace PL.Courier
 
         public static readonly DependencyProperty SelectedDeliveryTypeProperty =
             DependencyProperty.Register(nameof(SelectedDeliveryType), typeof(BO.DeliveryType?), typeof(CourierListWindow),
-            new PropertyMetadata(null, OnFilterChanged)); // הרשמה לאירוע שינוי
+            new PropertyMetadata(null, OnFilterChanged));
 
 
-        // --- מסנן מיון (Dependency Property) ---
+        // --- (Dependency Property) ---
         public string SelectedSortOption
         {
             get { return (string)GetValue(SelectedSortOptionProperty); }
@@ -89,13 +92,10 @@ namespace PL.Courier
 
         public static readonly DependencyProperty SelectedSortOptionProperty =
             DependencyProperty.Register(nameof(SelectedSortOption), typeof(string), typeof(CourierListWindow),
-            new PropertyMetadata("None", OnFilterChanged)); // הרשמה לאירוע שינוי
+            new PropertyMetadata("None", OnFilterChanged)); 
         #endregion
 
-        /// <summary>
-        /// פונקציית עזר שמופעלת אוטומטית כאשר אחד ממסנני ה-Dependency Properties משתנה.
-        /// היא דואגת לקרוא ל-RefreshList.
-        /// </summary>
+        
         private static void OnFilterChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             var window = d as CourierListWindow;
@@ -150,7 +150,29 @@ namespace PL.Courier
         /// </summary>
         private void CourierListObserver()
         {
-            Dispatcher.Invoke(() => RefreshList());
+            // Stage 7: Check if an update is already in progress
+            if (_listMutex.CheckAndSetLoadInProgressOrRestartRequired())
+                return;
+
+            // Execute the update on the UI thread asynchronously
+            Dispatcher.BeginInvoke(async () =>
+            {
+                try
+                {
+                    // Do the actual work (Data Retrieval & UI Update)
+                    RefreshList();
+                }
+                catch
+                {
+                    // Swallow exceptions during background updates to prevent crashing
+                }
+
+                // Stage 7: Check if a restart was requested while we were working
+                if (await _listMutex.UnsetLoadInProgressAndCheckRestartRequested())
+                {
+                    CourierListObserver(); // Restart the update process
+                }
+            });
         }
 
         /// <summary>
@@ -175,14 +197,13 @@ namespace PL.Courier
         /// <summary>
         /// Opens the detailed CourierWindow when a row is double-clicked.
         /// </summary>
-        private void DataGrid_MouseDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        private async void DataGrid_MouseDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
         {
-
             try
             {
                 if (SelectedCourier == null) return;
                 // Verify courier accessibility before opening window
-                s_bl.Courier.GetCourier(requesterId, SelectedCourier.Id);
+                await s_bl.Courier.GetCourier(requesterId, SelectedCourier.Id);
 
                 new CourierWindow(SelectedCourier.Id).Show();
             }
@@ -197,11 +218,11 @@ namespace PL.Courier
         /// </summary>
         private void btnClearFilter_Click(object sender, RoutedEventArgs e)
         {
-            // 1. Reset the logic property used for filtering
+            // Reset the logic property used for filtering
             SelectedDeliveryType = null;
             SelectedSortOption = "None";
 
-            // 2. Refresh the list to show all couriers from the BL
+            // Refresh the list to show all couriers from the BL
            // RefreshList();
         }
 
@@ -236,7 +257,7 @@ namespace PL.Courier
             {
                 try
                 {
-                    // 3. Call the BL Delete method
+                    // Call the BL Delete method
                     // The BL checks if the courier has history or active orders
                     s_bl.Courier.DeleteCourier(requesterId, courierToDelete.Id);
 
@@ -246,7 +267,7 @@ namespace PL.Courier
                 }
                 catch (Exception ex)
                 {
-                    // 4. Handle logical errors (e.g., trying to delete a courier with history)
+                    // Handle logical errors (e.g., trying to delete a courier with history)
                     MessageBox.Show(ex.Message, "Deletion Failed", MessageBoxButton.OK, MessageBoxImage.Error);
                 }
             }

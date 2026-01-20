@@ -30,7 +30,7 @@ public static class Initialization
         "Dani Levy", "Eli Amar", "Yair Cohen", "Ariela Levin", "Dina Klein",
         "Shira Israelof", "Omer Shaked", "Noa Bar", "Itay Mor", "Lior Regev",
         "Maya Ben Haim", "Ronen Azulay", "Gilad Peretz", "Yasmin Tal", "Ben Shani",
-        "Roni Adler", "Eden Moyal", "Yoav Levi", "Tal Mor", "Nadav Ezra"
+        "Roni Adler", "Eden Moyal", "Yoav Levi", "Tal Mor", "Nadav Ezra",
         };
         string[] emails = courierNames
         .Select(n => n.ToLower().Replace(" ", "") + "@gmail.com")
@@ -335,10 +335,9 @@ public static class Initialization
             // Random start time for delivery after the order date
             DateTime startTime;
 
-            // יצירת זמן אקראי כדי להוסיף גיוון
-            TimeSpan randomOffset = new TimeSpan(s_rand.Next(0, 5), s_rand.Next(0, 60), 0); // בין 0 ל-5 שעות ודקות אקראיות
+            TimeSpan randomOffset = new TimeSpan(s_rand.Next(0, 5), s_rand.Next(0, 60), 0); 
 
-            if (s_rand.Next(100) < 40) // 40% מהמשלוחים יהיו מהשבוע האחרון
+            if (s_rand.Next(100) < 40) 
             {
                 startTime = s_dal.Config.Clock
                     .AddDays(-s_rand.Next(1, 5))
@@ -351,7 +350,6 @@ public static class Initialization
                     .Add(randomOffset);
             }
 
-            // הגנה: אם הרנדום יצא לפני זמן יצירת ההזמנה, נקדם אותו
             if (startTime < order.OrderDate)
                 startTime = order.OrderDate.AddHours(2);
             // Set end time only if there is an end type
@@ -361,7 +359,7 @@ public static class Initialization
             // Create the delivery object
             Delivery d = new Delivery
             (
-                Id: 0,               // ID will be assigned internally by DAL
+                Id: 0,    // ID will be assigned internally by DAL
                 OrderID: order.Id,
                 CourierID: selectedCourier.Id,
                 DeliveryType: selectedDeliveryType!.Value,

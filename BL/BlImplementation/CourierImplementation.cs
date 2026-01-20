@@ -11,19 +11,22 @@ internal class CourierImplementation : ICourier
 {
     public void AddCourier(int requesterId, Courier newCourier)
     {
-        
+        AdminManager.ThrowOnSimulatorIsRunning();  //stage 7
+
         // Call the helper function that handles the creation and validation of the courier
         CourierManager.CreateCourier(requesterId, newCourier);
     }
 
     public void DeleteCourier(int requesterId, int courierId)
     {
+        AdminManager.ThrowOnSimulatorIsRunning();  //stage 7
+
         CourierManager.DeleteCourier(requesterId, courierId);
     }
 
-    public Courier GetCourier(int requesterId, int courierId)
+    public async Task<BO.Courier> GetCourier(int requesterId, int courierId)
     {
-        return CourierManager.GetCourier(requesterId, courierId);
+        return await CourierManager.GetCourier(requesterId, courierId);
     }
 
     public IEnumerable<CourierInList> GetCouriers(int requesterId, bool? isActive = null, CourierSortBy? sortBy = null)
@@ -33,14 +36,14 @@ internal class CourierImplementation : ICourier
 
     public UserRole Login(int requesterId, string password)
     {
-        
         return CourierManager.LoginHelper(requesterId, password);
-
     }
 
     public void UpdateCourier(int requesterId, Courier courier)
     {
-         CourierManager.UpdateCourier(requesterId, courier);
+        AdminManager.ThrowOnSimulatorIsRunning();  //stage 7
+
+        CourierManager.UpdateCourier(requesterId, courier);
     }
 
     #region Stage 5

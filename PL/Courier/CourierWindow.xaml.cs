@@ -11,6 +11,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
+using PL.Helpers;
 
 namespace PL.Courier
 {
@@ -26,6 +27,10 @@ namespace PL.Courier
         // Administrator ID used for authorization context in logical operations
         private readonly int requesterId = s_bl.Admin.GetConfig().AdminID;
 
+        private int _targetCourierId = 0;
+
+        // Stage 7: Mutex for synchronizing UI updates for a single entity
+        private readonly ObserverMutex _courierMutex = new();
 
         #region Dependency Properties (WPF Data Binding)
 
@@ -60,46 +65,22 @@ namespace PL.Courier
         /// </summary>
         /// <param name="id">0 for Add mode, non-zero for Update mode</param>
         public CourierWindow(int id = 0)
-
         {
-            // 1. Determine Window Mode (Add vs Update)
-            ActionButtonContent = (id == 0) ? "Add" : "Update";
-            this.Loaded += Window_Loaded;
-            this.Closing += Window_Closing;
-
-            // 2. Initial Setup
             InitializeComponent();
 
-            try
+            ActionButtonContent = (id == 0) ? "Add" : "Update";
+
+            _targetCourierId = id;
+
+            if (id == 0)
             {
-                // Initialize the courier object based on the mode
-                if (id == 0)
-                {
-                    // Add mode: Create a new empty courier object
-                    CurrentCourier = new BO.Courier();
-                }
-                else
-                {
-                    // Update mode: Load existing courier details from the BL layer
-                    CurrentCourier = s_bl.Courier.GetCourier(requesterId, id);
-                    // Sync the PasswordBox: Since PasswordBox doesn't support binding for security, 
-                    // we manually set its initial value.
-                    if (!string.IsNullOrEmpty(CurrentCourier.Password))
-                    {
-                        pbPassword.Password = CurrentCourier.Password;
-                    }
-                }
+                CurrentCourier = new BO.Courier();
             }
 
-            catch (Exception ex)
-            {
-                // If loading fails, show error and close the window
-                MessageBox.Show($"Error: {ex.Message}", "Loading Failed", MessageBoxButton.OK, MessageBoxImage.Error);
-                this.Close();
-                return;
-            }
-            //InitializeComponent();
             this.DataContext = this;
+
+            this.Loaded += Window_Loaded;
+            this.Closing += Window_Closing;
         }
 
         /// <summary>
@@ -199,17 +180,37 @@ namespace PL.Courier
         /// </summary>
         private void courierObserver()
         {
-            // Use Dispatcher to ensure the UI update happens on the main thread
-            Dispatcher.Invoke(() =>
+            // Check if update is in progress
+            if (_courierMutex.CheckAndSetLoadInProgressOrRestartRequired())
+                return;
+
+            Dispatcher.BeginInvoke(async () =>
             {
-                //  Reload the item to ensure data consistency
-                int id = CurrentCourier!.Id;
-                CurrentCourier = null;        // Reset the current object to trigger UI refresh
-                // Fetch the updated details from the Business Logic layer
-                CurrentCourier = s_bl.Courier.GetCourier(requesterId, id);
-                if (CurrentCourier != null && pbPassword.Password != CurrentCourier.Password)
+                try
                 {
-                    pbPassword.Password = CurrentCourier.Password;
+                    if (CurrentCourier != null && CurrentCourier.Id != 0)
+                    {
+                        int id = CurrentCourier.Id;
+
+                        var freshCourier = await s_bl.Courier.GetCourier(requesterId, id);
+
+                        CurrentCourier = null;
+                        CurrentCourier = freshCourier;
+
+                        if (CurrentCourier != null && pbPassword.Password != CurrentCourier.Password)
+                        {
+                            pbPassword.Password = CurrentCourier.Password;
+                        }
+                    }
+                }
+                catch
+                {
+                }
+
+        
+                if (await _courierMutex.UnsetLoadInProgressAndCheckRestartRequested())
+                {
+                    courierObserver(); 
                 }
             });
         }
@@ -218,13 +219,26 @@ namespace PL.Courier
         /// Event handler triggered when the window is loaded.
         /// Registers this window as an observer if we are in Update mode.
         /// </summary>
-        private void Window_Loaded(object sender, RoutedEventArgs e)
+        private async void Window_Loaded(object sender, RoutedEventArgs e)
         {
-            // Only add observer if the courier already exists (ID != 0)
-            if (CurrentCourier?.Id != 0)
+            if (_targetCourierId != 0)
             {
-                // Register the observer method in the BL for this specific ID
-                s_bl.Courier.AddObserver(CurrentCourier!.Id, courierObserver);
+                try
+                {
+                    CurrentCourier = await s_bl.Courier.GetCourier(requesterId, _targetCourierId);
+
+                    if (!string.IsNullOrEmpty(CurrentCourier.Password))
+                    {
+                        pbPassword.Password = CurrentCourier.Password;
+                    }
+
+                    s_bl.Courier.AddObserver(CurrentCourier.Id, courierObserver);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Error loading data: {ex.Message}", "Loading Failed", MessageBoxButton.OK, MessageBoxImage.Error);
+                    this.Close();
+                }
             }
         }
 
@@ -234,7 +248,7 @@ namespace PL.Courier
         /// </summary>
         private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
-            // 9d:e - Remove the observer before the window is destroyed
+            // Remove the observer before the window is destroyed
             if (CurrentCourier?.Id != 0)
             {
                 s_bl.Courier.RemoveObserver(CurrentCourier!.Id, courierObserver);
@@ -262,14 +276,14 @@ namespace PL.Courier
         /// </summary>
         private void btnDelete_Click(object sender, RoutedEventArgs e)
         {
-            // 1. Ask the user for confirmation before deleting
+            // Ask the user for confirmation before deleting
             MessageBoxResult result = MessageBox.Show(
                 "Are you sure you want to delete this courier?\nThis action cannot be undone.",
                 "Confirm Deletion",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Warning);
 
-            // 2. If the user confirms, proceed with deletion
+            // If the user confirms, proceed with deletion
             if (result == MessageBoxResult.Yes)
             {
                 try

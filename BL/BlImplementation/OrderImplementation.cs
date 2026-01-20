@@ -21,28 +21,38 @@ internal class OrderImplementation : IOrder
         return OrderManager.GetOrderStatus(orderId);
     }
 
-    public void AddOrder(int requesterId, BO.Order order)
+    public async Task AddOrder(int requesterId, BO.Order order)
     {
-        OrderManager.AddOrder(requesterId, order);
+        AdminManager.ThrowOnSimulatorIsRunning();  //stage 7
+
+        await OrderManager.AddOrder(requesterId, order);
     }
 
-    public void AssignOrderToCourier(int requesterId, int courierId, int orderId)
+    public async Task AssignOrderToCourier(int requesterId, int courierId, int orderId)
     {
-        OrderManager.AssignOrderToCourier(requesterId, courierId, orderId);
+        AdminManager.ThrowOnSimulatorIsRunning();  //stage 7
+
+        await OrderManager.AssignOrderToCourier(requesterId, courierId, orderId);
     }
 
     public void CancelOrder(int requesterId, int orderId)
     {
+        AdminManager.ThrowOnSimulatorIsRunning();  //stage 7
+
         OrderManager.CancelOrder(requesterId, orderId);
     }
 
     public void CompleteOrderDelivery(int requesterId, int courierId, int deliveryId, BO.DeliveryEndType endType)
     {
+        AdminManager.ThrowOnSimulatorIsRunning();  //stage 7
+
         OrderManager.CompleteOrderDelivery(requesterId, courierId, deliveryId, endType);
     }
 
     public void DeleteOrder(int requesterId, int orderId)
     {
+        AdminManager.ThrowOnSimulatorIsRunning();  //stage 7
+
         // Delegate the call to the helper manager
         OrderManager.DeleteOrder(requesterId, orderId);
     }
@@ -52,9 +62,9 @@ internal class OrderImplementation : IOrder
         return OrderManager.GetClosedDeliveries(requesterId, courierId, filterField, sortField);
     }
 
-    public IEnumerable<OpenOrderInList> GetOpenOrdersForCourier(int requesterId, int courierId, BO.OrderType? filterField = null, OpenOrderInListSortBy? sortField = null)
+    public async Task<IEnumerable<BO.OpenOrderInList>> GetOpenOrdersForCourier(int requesterId, int courierId, BO.OrderType? filterField = null, OpenOrderInListSortBy? sortField = null)
     {
-        return OrderManager.GetOpenOrdersForCourier(requesterId, courierId, filterField, sortField);
+        return await OrderManager.GetOpenOrdersForCourier(requesterId, courierId, filterField, sortField);
     }
 
     public BO.Order GetOrder(int requesterId, int orderId)
@@ -72,9 +82,11 @@ internal class OrderImplementation : IOrder
         return OrderManager.GetOrdersSummary(requesterId);
     }
 
-    public void UpdateOrder(int requesterId, BO.Order order)
+    public async Task UpdateOrder(int requesterId, BO.Order order)
     {
-        OrderManager.UpdateOrder(requesterId, order);
+        AdminManager.ThrowOnSimulatorIsRunning();  //stage 7
+
+        await OrderManager.UpdateOrder(requesterId, order);
     }
 
     #region Stage 5

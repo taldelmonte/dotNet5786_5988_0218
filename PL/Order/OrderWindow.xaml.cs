@@ -14,6 +14,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using System.Text.RegularExpressions;
+using PL.Helpers;
 
 namespace PL.Order
 {
@@ -29,7 +30,8 @@ namespace PL.Order
         // Admin ID retrieved from configuration for permission-based requests
         private readonly int requesterId = s_bl.Admin.GetConfig().AdminID;// admin ID
 
-
+        // Stage 7: Mutex for synchronizing UI updates for a single order entity
+        private readonly ObserverMutex _orderMutex = new();
 
         #region Dependency Properties
         /// <summary>
@@ -92,7 +94,7 @@ namespace PL.Order
                     CurrentOrder = s_bl.Order.GetOrder(requesterId, id);
                 }
             }
-            catch (Exception ex) 
+            catch (Exception ex)
             {
                 // Handle cases where the order might not exist or data loading fails
                 MessageBox.Show(ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
@@ -107,28 +109,36 @@ namespace PL.Order
         /// Handles the primary action button click (Add or Update).
         /// Note: Validation logic is handled in the BL layer; the PL catches and displays exceptions.
         /// </summary>
-        private void btnAction_Click(object sender, RoutedEventArgs e)
+        private async void btnAction_Click(object sender, RoutedEventArgs e)
         {
             try
             {
                 if (ActionButtonContent == "Add Order")
                 {
                     // Call BL to add a new order
-                    s_bl.Order.AddOrder(requesterId, CurrentOrder!);
+                    await s_bl.Order.AddOrder(requesterId, CurrentOrder!);
                     MessageBox.Show("Order added successfully!", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
                 }
                 else
                 {
                     // Call BL to update existing order. BL will throw an exception if the order is already closed.
-                    s_bl.Order.UpdateOrder(requesterId, CurrentOrder!);
+                    await s_bl.Order.UpdateOrder(requesterId, CurrentOrder!);
                     MessageBox.Show("Order updated successfully!", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
                 }
                 this.Close();// Return to previous screen after success
             }
+            catch (BlValidationException ex)
+            {
+                MessageBox.Show(ex.Message, "Validation Error", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+            catch (BlDoesNotExistException ex)
+            {
+                MessageBox.Show(ex.Message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
             catch (Exception ex)
             {
                 // Catch logical exceptions (e.g., trying to update a closed order or invalid data)
-                MessageBox.Show(ex.Message, "Operation Failed", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(ex.Message, "Operation Failed", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -170,21 +180,37 @@ namespace PL.Order
         /// </summary>
         private void RefreshOrder()
         {
-            // Use Dispatcher to ensure the UI update happens on the Main/UI thread
-            Dispatcher.Invoke(() =>
+            // Check if update is already in progress
+            if (_orderMutex.CheckAndSetLoadInProgressOrRestartRequired())
+                return;
+
+            // Execute on UI Thread
+            Dispatcher.BeginInvoke(async () =>
             {
                 try
                 {
                     if (CurrentOrder != null)
                     {
                         // Re-load the item from the Business Logic layer
-                        CurrentOrder = s_bl.Order.GetOrder(requesterId, CurrentOrder.Id);
+                        // Note: Using synchronous GetOrder here inside Dispatcher is acceptable if GetOrder is sync in BL.
+                        // If GetOrder became Async in BL (like GetCourier), you should use 'await' here.
+                        // Assuming GetOrder is synchronous based on previous code snippets:
+                        var freshOrder = s_bl.Order.GetOrder(requesterId, CurrentOrder.Id);
+
+                        CurrentOrder = null; // Trigger UI refresh
+                        CurrentOrder = freshOrder;
                     }
                 }
                 catch
                 {
                     // If the item can no longer be found (e.g., deleted), close the window
                     this.Close();
+                }
+
+                // Check for restart request
+                if (await _orderMutex.UnsetLoadInProgressAndCheckRestartRequested())
+                {
+                    RefreshOrder();
                 }
             });
         }

@@ -134,7 +134,6 @@ static class XMLTools
         {
             return result;
         }
-        // ברירת מחדל במקרה של ערך חסר או קובץ פגום
         return 0;
     }
     #endregion
